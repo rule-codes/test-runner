@@ -59,9 +59,12 @@ extension Tests.History.Storage {
             try _ensureDirectory(at: parent)
         }
 
-        let json = Tests.History.Record.serialize(record)
-        let bytes = json.serialize(layout: .compacted, as: [UInt8].self)
-        let line = Swift.String(decoding: bytes, as: UTF8.self) + "\n"
+        let line: Swift.String
+        do throws(JSON.Error) {
+            line = try record.text() + "\n"
+        } catch {
+            throw .writeFailed(path: filePath, underlying: Swift.String(describing: error))
+        }
 
         do throws(File.System.Write.Append.Error) {
             try File(filePath).write.append(line)
@@ -102,9 +105,8 @@ extension Tests.History.Storage {
 
         var lines: [Swift.String] = []
         for record in kept {
-            let json = Tests.History.Record.serialize(record)
-            let bytes = json.serialize(layout: .compacted, as: [UInt8].self)
-            lines.append(Swift.String(decoding: bytes, as: UTF8.self))
+            guard let line = try? record.text() else { continue }
+            lines.append(line)
         }
         let content = lines.joined(separator: "\n") + "\n"
         do throws(File.System.Write.Atomic.Error) {
@@ -157,8 +159,7 @@ extension Tests.History.Storage {
         for line in content.split(separator: "\n", omittingEmptySubsequences: true) {
             let record: Tests.History.Record
             do throws(JSON.Error) {
-                let json = try JSON.parse(Swift.String(line))
-                record = try Tests.History.Record.deserialize(json)
+                record = try Tests.History.Record.coder.parse(Swift.String(line))
             } catch {
                 continue
             }

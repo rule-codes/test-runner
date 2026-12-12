@@ -1,7 +1,7 @@
 public import JSON
 public import Test
 
-extension Test.Snapshot.Strategy where Value: JSON.Serializable & Sendable, Format == Swift.String {
+extension Test.Snapshot.Strategy where Value: JSON.Coded & Sendable, Format == Swift.String {
     public static var structural: Self {
         structural()
     }
@@ -18,7 +18,7 @@ extension Test.Snapshot.Strategy where Value: JSON.Serializable & Sendable, Form
             pathExtension: "json",
             diffing: .json(sortKeys: sortKeys, pretty: pretty),
             snapshot: { value in
-                value.json.serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
+                Self.tree(value).serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
             }
         )
     }
@@ -44,5 +44,15 @@ extension Test.Snapshot.Strategy where Value == JSON, Format == Swift.String {
                 json.serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
             }
         )
+    }
+}
+
+extension Test.Snapshot.Strategy where Value: JSON.Coded & Sendable, Format == Swift.String {
+    static func tree(_ value: Value) -> JSON {
+        do throws(JSON.Error) {
+            return try value.value()
+        } catch {
+            preconditionFailure("\(Value.self).coder wrote text that is not JSON: \(error)")
+        }
     }
 }

@@ -11,8 +11,7 @@ extension Test::Test.Environment.`Environment Tests`.JSON {
     func `serialize and deserialize preserves all fields`() throws {
         let original = Test::Test.Environment.capture()
 
-        let json = Test::Test.Environment.serialize(original)
-        let roundtripped = try Test::Test.Environment.deserialize(json)
+        let roundtripped = try Test::Test.Environment.coder.parse(try JSON.text(original))
 
         #expect(roundtripped.architecture == original.architecture)
         #expect(roundtripped.processors.physical == original.processors.physical)
@@ -28,8 +27,7 @@ extension Test::Test.Environment.`Environment Tests`.JSON {
     func `features roundtrip correctly`() throws {
         let original = Test::Test.Environment.capture()
 
-        let json = Test::Test.Environment.serialize(original)
-        let roundtripped = try Test::Test.Environment.deserialize(json)
+        let roundtripped = try Test::Test.Environment.coder.parse(try JSON.text(original))
 
         #expect(
             roundtripped.features.nonisolatedNonsendingByDefault
@@ -43,11 +41,8 @@ extension Test::Test.Environment.`Environment Tests`.JSON {
 
     @Test
     func `missing required key throws error`() {
-        let incomplete: JSON = .object([
-            ("architecture", .string("arm64"))
-        ])
         #expect(throws: JSON.Error.self) {
-            _ = try Test::Test.Environment.deserialize(incomplete)
+            _ = try Test::Test.Environment.coder.parse(#"{"architecture":"arm64"}"#)
         }
     }
 }

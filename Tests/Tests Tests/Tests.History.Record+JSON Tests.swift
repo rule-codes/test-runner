@@ -1,3 +1,4 @@
+import JSON
 import Testing
 import Tests_Test_Support
 import Time
@@ -36,8 +37,7 @@ extension `Tests.History.Record Tests`.Test.Unit {
             outliers: 0
         )
 
-        let json = Tests.History.Record.serialize(original)
-        let roundtripped = try Tests.History.Record.deserialize(json)
+        let roundtripped = try Tests.History.Record.coder.parse(try JSON.text(original))
 
         #expect(
             roundtripped.timestamp
@@ -74,8 +74,7 @@ extension `Tests.History.Record Tests`.Test.Unit {
             outliers: nil
         )
 
-        let json = Tests.History.Record.serialize(original)
-        let roundtripped = try Tests.History.Record.deserialize(json)
+        let roundtripped = try Tests.History.Record.coder.parse(try JSON.text(original))
 
         let diff = abs(roundtripped.value.in.seconds - 0.050)
         #expect(diff < 0.000001)
@@ -103,8 +102,7 @@ extension `Tests.History.Record Tests`.Test.Unit {
                 outliers: nil
             )
 
-            let json = Tests.History.Record.serialize(record)
-            let roundtripped = try Tests.History.Record.deserialize(json)
+            let roundtripped = try Tests.History.Record.coder.parse(try JSON.text(record))
 
             #expect(
                 "\(roundtripped.metric)" == "\(metric)",
@@ -132,8 +130,7 @@ extension `Tests.History.Record Tests`.Test.`Edge Case` {
             outliers: nil
         )
 
-        let json = Tests.History.Record.serialize(record)
-        let roundtripped = try Tests.History.Record.deserialize(json)
+        let roundtripped = try Tests.History.Record.coder.parse(try JSON.text(record))
 
         #expect(roundtripped.testID.suite == nil)
     }
@@ -155,8 +152,7 @@ extension `Tests.History.Record Tests`.Test.`Edge Case` {
             outliers: nil
         )
 
-        let json = Tests.History.Record.serialize(record)
-        let roundtripped = try Tests.History.Record.deserialize(json)
+        let roundtripped = try Tests.History.Record.coder.parse(try JSON.text(record))
 
         #expect(roundtripped.coefficientOfVariation == nil)
         #expect(roundtripped.outliers == nil)

@@ -142,22 +142,22 @@ extension `Test.Snapshot.Diffing+Structural Tests`.Unit {
 extension `Test.Snapshot.Diffing+Structural Tests`.Integration {
 
     @Test func `structuralJSON strategy has json extension`() {
-        let strategy = Test::Test.Snapshot.Strategy<Swift.String, Swift.String>
+        let strategy = Test::Test.Snapshot.Strategy<Test::Test.Benchmark.Measurement, Swift.String>
             .structural
         #expect(strategy.pathExtension == "json")
     }
 
     @Test func `structuralJSON strategy is synchronous`() {
-        let strategy = Test::Test.Snapshot.Strategy<Swift.String, Swift.String>
+        let strategy = Test::Test.Snapshot.Strategy<Test::Test.Benchmark.Measurement, Swift.String>
             .structural
         #expect(strategy.isSynchronous)
     }
 
     @Test func `structuralJSON strategy captures JSON string`() {
-        let strategy = Test::Test.Snapshot.Strategy<Swift.String, Swift.String>
+        let strategy = Test::Test.Snapshot.Strategy<Test::Test.Benchmark.Measurement, Swift.String>
             .structural
-        let captured = strategy.synchronous!("raw input")
-        #expect(!captured.isEmpty)
+        let captured = strategy.synchronous!(Test::Test.Benchmark.Measurement(durations: [.milliseconds(500)]))
+        #expect(captured.contains("durations_seconds"))
     }
 
     @Test func `structuralJSON diffing serializes to bytes and back`() {

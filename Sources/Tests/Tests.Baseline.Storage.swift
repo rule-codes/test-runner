@@ -45,8 +45,7 @@ extension Tests.Baseline.Storage {
         do {
             return try file.read.full { span in
                 let bytes: [Byte] = span.withUnsafeBufferPointer { unsafe .init($0) }
-                let json = try JSON.parse(bytes)
-                return try Test.Benchmark.Measurement(json: json)
+                return try Test.Benchmark.Measurement.coder.parse(bytes.span)
             }
         } catch {
             return nil
@@ -79,7 +78,12 @@ extension Tests.Baseline.Storage {
             try ensureDirectory(at: parent)
         }
 
-        let content = measurement.json.serialize(layout: .indented)
+        let content: Swift.String
+        do throws(JSON.Error) {
+            content = try measurement.value().serialize(layout: .indented)
+        } catch {
+            throw Self.Error.writeFailed(path: path, underlying: Swift.String(describing: error))
+        }
         do throws(File.System.Write.Atomic.Error) {
             try File(path).write.atomic(content)
         } catch {

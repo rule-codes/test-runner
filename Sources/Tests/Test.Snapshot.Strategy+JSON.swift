@@ -1,13 +1,13 @@
 public import JSON
 public import Test
 
-extension Test.Snapshot.Strategy where Value: JSON.Serializable & Sendable, Format == String {
+extension Test.Snapshot.Strategy where Value: JSON.Coded & Sendable, Format == String {
     public static var json: Self {
         Test.Snapshot.Strategy(
             pathExtension: "json",
             diffing: Test.Snapshot.Diffing.lines,
             snapshot: { value in
-                value.json.serialize(layout: .indented, keys: .sorted)
+                Self.tree(value).serialize(layout: .indented, keys: .sorted)
             }
         )
     }
@@ -19,7 +19,7 @@ extension Test.Snapshot.Strategy where Value: JSON.Serializable & Sendable, Form
             pathExtension: "json",
             diffing: Test.Snapshot.Diffing.lines,
             snapshot: { value in
-                value.json.serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
+                Self.tree(value).serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
             }
         )
     }

@@ -452,7 +452,7 @@ extension Test.Runner {
                     ("dirty", git.dirty.map { .bool($0) } ?? .null),
                 ])
             ),
-            ("environment", env.json),
+            ("environment", (try? env.value()) ?? .null),
             ("tests", .array(tests)),
             (
                 "counts",

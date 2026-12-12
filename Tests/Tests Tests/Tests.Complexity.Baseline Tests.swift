@@ -249,8 +249,8 @@ extension `Tests.Complexity.Baseline Tests`.Test.Integration {
             rSquared: 0.9987
         )
 
-        let string = original.json.serialize(layout: .indented)
-        let restored = try Tests.Complexity.Baseline(jsonString: string)
+        let string = try JSON.text(original)
+        let restored = try Tests.Complexity.Baseline.coder.parse(string)
 
         #expect(restored.complexity == .linear)
         #expect(abs(restored.exponent - 1.05) < 0.0001)
@@ -268,8 +268,8 @@ extension `Tests.Complexity.Baseline Tests`.Test.Integration {
             rSquared: nil
         )
 
-        let string = original.json.serialize(layout: .indented)
-        let restored = try Tests.Complexity.Baseline(jsonString: string)
+        let string = try JSON.text(original)
+        let restored = try Tests.Complexity.Baseline.coder.parse(string)
 
         #expect(restored.complexity == nil)
         #expect(abs(restored.exponent - 0.3) < 0.0001)
@@ -292,8 +292,8 @@ extension `Tests.Complexity.Baseline Tests`.Test.Integration {
                 rSquared: 0.99
             )
 
-            let string = original.json.serialize(layout: .indented)
-            let restored = try Tests.Complexity.Baseline(jsonString: string)
+            let string = try JSON.text(original)
+            let restored = try Tests.Complexity.Baseline.coder.parse(string)
 
             #expect(restored.confidence == confidence)
         }
@@ -309,8 +309,8 @@ extension `Tests.Complexity.Baseline Tests`.Test.Integration {
                 rSquared: 0.99
             )
 
-            let string = original.json.serialize(layout: .indented)
-            let restored = try Tests.Complexity.Baseline(jsonString: string)
+            let string = try JSON.text(original)
+            let restored = try Tests.Complexity.Baseline.coder.parse(string)
 
             #expect(restored.complexity == cls)
         }
