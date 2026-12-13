@@ -7,18 +7,14 @@ extension Test.Snapshot.Strategy where Value: JSON.Coded & Sendable, Format == S
     }
 
     public static func structural(
-        // swift-linter:disable:next bool public parameter
-        // REASON: the flags are those of JSON.serialize(pretty:sortKeys:) on json's main; they follow json's JSON.Layout and JSON.Order when that branch lands.
-        pretty: Bool = true,
-        // swift-linter:disable:next bool public parameter
-        // REASON: the flags are those of JSON.serialize(pretty:sortKeys:) on json's main; they follow json's JSON.Layout and JSON.Order when that branch lands.
-        sortKeys: Bool = true
+        layout: JSON.Layout = .indented,
+        keys: JSON.Order = .sorted
     ) -> Self {
         Test.Snapshot.Strategy(
             pathExtension: "json",
-            diffing: .json(sortKeys: sortKeys, pretty: pretty),
+            diffing: .json,
             snapshot: { value in
-                Self.tree(value).serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
+                Self.tree(value).serialize(layout: layout, keys: keys)
             }
         )
     }
@@ -30,18 +26,14 @@ extension Test.Snapshot.Strategy where Value == JSON, Format == Swift.String {
     }
 
     public static func structural(
-        // swift-linter:disable:next bool public parameter
-        // REASON: the flags are those of JSON.serialize(pretty:sortKeys:) on json's main; they follow json's JSON.Layout and JSON.Order when that branch lands.
-        pretty: Bool = true,
-        // swift-linter:disable:next bool public parameter
-        // REASON: the flags are those of JSON.serialize(pretty:sortKeys:) on json's main; they follow json's JSON.Layout and JSON.Order when that branch lands.
-        sortKeys: Bool = true
+        layout: JSON.Layout = .indented,
+        keys: JSON.Order = .sorted
     ) -> Self {
         Test.Snapshot.Strategy(
             pathExtension: "json",
-            diffing: .json(sortKeys: sortKeys, pretty: pretty),
+            diffing: .json,
             snapshot: { json in
-                json.serialize(layout: pretty ? .indented : .compacted, keys: sortKeys ? .sorted : .preserved)
+                json.serialize(layout: layout, keys: keys)
             }
         )
     }

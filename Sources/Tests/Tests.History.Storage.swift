@@ -76,7 +76,7 @@ extension Tests.History.Storage {
         }
 
         if let max = maxRecords {
-            _pruneIfNeeded(at: filePath, max: max)
+            _pruneIfNeeded(at: filePath, maximum: max)
         }
     }
 
@@ -96,17 +96,18 @@ extension Tests.History.Storage {
         }
     }
 
-    private static func _pruneIfNeeded(at path: File.Path, max: Int) {
+    private static func _pruneIfNeeded(at path: File.Path, maximum: Int) {
         let records = load(at: path)
-        guard records.count > max else { return }
+        guard records.count > maximum else { return }
 
         let sorted = records.sorted { $0.timestamp < $1.timestamp }
-        let kept = [Tests.History.Record](sorted.suffix(max))
+        let kept = [Tests.History.Record](sorted.suffix(maximum))
 
         var lines: [Swift.String] = []
         for record in kept {
-            guard let line = try? record.text() else { continue }
-            lines.append(line)
+            do throws(JSON.Error) {
+                lines.append(try record.text())
+            } catch {}
         }
         let content = lines.joined(separator: "\n") + "\n"
         do throws(File.System.Write.Atomic.Error) {

@@ -433,6 +433,12 @@ extension Test.Runner {
     fileprivate static func planJSON(_ plan: Test.Plan) -> JSON {
         let git = Test.Git.capture()
         let env = Test.Environment.capture()
+        let environment: JSON
+        do throws(JSON.Error) {
+            environment = try env.value()
+        } catch {
+            environment = .null
+        }
 
         let tests: [JSON] = plan.entries.map { entry in
             .object([
@@ -452,7 +458,7 @@ extension Test.Runner {
                     ("dirty", git.dirty.map { .bool($0) } ?? .null),
                 ])
             ),
-            ("environment", (try? env.value()) ?? .null),
+            ("environment", environment),
             ("tests", .array(tests)),
             (
                 "counts",

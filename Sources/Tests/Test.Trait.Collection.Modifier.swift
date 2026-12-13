@@ -88,10 +88,8 @@ extension Test.Trait.Collection.Modifier {
         warmup: Cardinal = 0,
         threshold: Swift.Duration? = nil,
         metric: Test.Benchmark.Metric = .median,
-        // swift-linter:disable:next bool public parameter
-        // REASON: the flag of Test.Trait.timed(trackAllocations:) on test's main, which this modifier mirrors; it follows test's Test.Benchmark.Allocations when that branch lands.
-        trackAllocations: Bool = false,
-        baselineTolerance: Double? = nil
+        baselineTolerance: Double? = nil,
+        allocations: Test.Benchmark.Allocations = .untracked
     ) -> Self {
         Self {
             $0[Test.Trait.Timed.self] = .init(
@@ -100,7 +98,7 @@ extension Test.Trait.Collection.Modifier {
                     threshold: threshold,
                     metric: metric,
                     baselineTolerance: baselineTolerance,
-                    trackAllocations: trackAllocations
+                    trackAllocations: allocations == .tracked
                 )
             )
         }
@@ -148,8 +146,8 @@ extension Test.Trait.Collection.Modifier {
             warmup: warmup.map { Cardinal(UInt(clamping: $0)) } ?? 0,
             threshold: threshold,
             metric: metric,
-            trackAllocations: trackAllocations,
-            baselineTolerance: baselineTolerance
+            baselineTolerance: baselineTolerance,
+            allocations: trackAllocations ? .tracked : .untracked
         )
     }
 }

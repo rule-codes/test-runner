@@ -5,17 +5,6 @@ internal import Tree_Keyed
 
 extension Test.Snapshot.Diffing where Format == Swift.String {
     public static var json: Self {
-        json()
-    }
-
-    public static func json(
-        // swift-linter:disable:next bool public parameter
-        // REASON: the flags are those of JSON.serialize(pretty:sortKeys:) on json's main; they follow json's JSON.Layout and JSON.Order when that branch lands.
-        sortKeys: Bool = true,
-        // swift-linter:disable:next bool public parameter
-        // REASON: the flags are those of JSON.serialize(pretty:sortKeys:) on json's main; they follow json's JSON.Layout and JSON.Order when that branch lands.
-        pretty: Bool = true
-    ) -> Self {
         Self(
             serialize: { $0.utf8.map(Byte.init(bitPattern:)) },
             parse: { Swift.String(decoding: $0.map(\.bitPattern), as: UTF8.self) },
