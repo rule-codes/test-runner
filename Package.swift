@@ -75,7 +75,6 @@ let package = Package(
             traits: ["Threads"]
         ),
         .package(url: "https://github.com/rule-codes/thread", branch: "main"),
-        .package(url: "https://github.com/rule-codes/io-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main"),
         .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
         .package(
@@ -152,7 +151,6 @@ let package = Package(
                 .product(name: "Memory Mapping", package: "memory-mapping"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Thread", package: "thread"),
-                .product(name: "IO Kernel", package: "io-kernel"),
                 .product(name: "IEC 80000-13 Formatting", package: "iec-80000-13"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Formatter", package: "formatter"),
