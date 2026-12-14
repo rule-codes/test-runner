@@ -5,6 +5,8 @@ public import Test
 
 extension Test.Snapshot {
     public final class Counter: Sendable {
+        // swift-linter:disable:next lock without reason
+        // REASON: a synchronous snapshot assertion takes its next count here; an actor would make every snapshot assertion async.
         private let counts = Mutex<[Swift.String: Int]>([:])
 
         public init() {}

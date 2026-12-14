@@ -55,7 +55,7 @@ extension Test.Runner {
 
         await sender.send(Test.Event(kind: .run.ended, elapsed: elapsed(since: startTime)))
 
-        let diagnostics = Tests.Diagnostic.Collector.shared.drain()
+        let diagnostics = await Tests.Diagnostic.Collector.shared.drain()
         for diagnostic in diagnostics {
             print(diagnostic.formatted())
 

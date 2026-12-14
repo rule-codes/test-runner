@@ -1,6 +1,5 @@
 internal import Console
 import Formatter
-import Synchronization
 public import Test
 import Time
 
@@ -13,9 +12,9 @@ extension Test.Reporter {
 }
 
 extension Test.Reporter {
-    private final class Terminal: Sink.Implementation, Sendable {
+    private actor Terminal: Sink.Implementation {
         private let capability: Console.Capability
-        private let _counts = Mutex((passed: 0, failed: 0, skipped: 0, issues: 0))
+        private var counts = (passed: 0, failed: 0, skipped: 0, issues: 0)
 
         init() {
             self.capability = Console.Capability.detect(stream: .stdout)
@@ -39,17 +38,17 @@ extension Test.Reporter {
                     case .passed:
                         symbol = "✓"
                         style = .success
-                        _counts.withLock { $0.passed += 1 }
+                        counts.passed += 1
 
                     case .failed:
                         symbol = "✗"
                         style = .error
-                        _counts.withLock { $0.failed += 1 }
+                        counts.failed += 1
 
                     case .skipped:
                         symbol = "○"
                         style = .dim
-                        _counts.withLock { $0.skipped += 1 }
+                        counts.skipped += 1
 
                     case nil:
                         symbol = "?"
@@ -66,7 +65,7 @@ extension Test.Reporter {
                 }
 
             case .test.skipped:
-                _counts.withLock { $0.skipped += 1 }
+                counts.skipped += 1
                 if let id = event.id {
                     var message = "  \(dimmed("○")) \(id.name)\(dimmed(" (skipped)"))"
                     if let reason = event.reason {
@@ -76,7 +75,7 @@ extension Test.Reporter {
                 }
 
             case .issueRecorded:
-                _counts.withLock { $0.issues += 1 }
+                counts.issues += 1
                 if let issue = event.issue {
                     print(
                         "    \(Console.Style.warning.apply(to: "⚠", capability: capability)) \(issue.kind)"
@@ -123,7 +122,6 @@ extension Test.Reporter {
                 }
 
             case .run.ended:
-                let counts = _counts.withLock { $0 }
                 print("")
                 print("Test run complete:")
                 print(

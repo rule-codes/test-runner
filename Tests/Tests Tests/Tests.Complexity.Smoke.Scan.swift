@@ -1,9 +1,7 @@
-import Synchronization
-
 extension `Tests.Complexity Tests`.Smoke {
-    final class Scan: Sendable {
+    final class Scan {
         private let values: [Int]
-        private let sink = Mutex(0)
+        private var sink = 0
 
         init(count: Int) {
             values = Array(0..<count)
@@ -15,11 +13,11 @@ extension `Tests.Complexity Tests`.Smoke {
             for value in values.prefix(count) {
                 sum &+= value
             }
-            sink.withLock { $0 = sum }
+            sink = sum
         }
 
         func report() {
-            print("Linear scan sum: \(sink.withLock { $0 })")
+            print("Linear scan sum: \(sink)")
         }
     }
 }

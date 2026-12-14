@@ -232,7 +232,7 @@ extension Test.Trait.Scope.Provider {
             historyAnalysis: historyAnalysis
         )
 
-        Tests.Diagnostic.Collector.shared.append(diagnostic)
+        await Tests.Diagnostic.Collector.shared.append(diagnostic)
 
         if exceeded, let threshold = config.evaluation.threshold {
             throw .benchmarkFailed(

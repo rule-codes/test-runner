@@ -1,7 +1,6 @@
 import JSON
 import Kernel
 public import Path
-import Synchronization
 import Test
 
 extension Test.Reporter {
@@ -13,9 +12,9 @@ extension Test.Reporter {
 }
 
 extension Test.Reporter {
-    private final class StructuredSink: Sink.Implementation, Sendable {
+    private actor StructuredSink: Sink.Implementation {
         private let _path: Swift.String
-        private let _records = Mutex<[JSON]>([])
+        private var records: [JSON] = []
 
         init(path: Swift.String) {
             self._path = path
@@ -23,11 +22,10 @@ extension Test.Reporter {
 
         func send(_ event: Test.Event) async {
             guard let record = Self.record(for: event) else { return }
-            _records.withLock { $0.append(record) }
+            records.append(record)
         }
 
         func finish() async {
-            let records = _records.withLock { $0 }
             guard !records.isEmpty else { return }
 
             var lines: [UInt8] = []

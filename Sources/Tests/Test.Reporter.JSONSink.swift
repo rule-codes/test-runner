@@ -1,7 +1,6 @@
 import JSON
 import Kernel
 public import Path
-import Synchronization
 import Test
 
 extension Test.Reporter {
@@ -13,20 +12,19 @@ extension Test.Reporter {
 }
 
 extension Test.Reporter {
-    private final class JSONSink: Sink.Implementation, Sendable {
+    private actor JSONSink: Sink.Implementation {
         let outputPath: Swift.String?
-        private let _events = Mutex<[Test.Event]>([])
+        private var events: [Test.Event] = []
 
         init(outputPath: Swift.String?) {
             self.outputPath = outputPath
         }
 
         func send(_ event: Test.Event) async {
-            _events.withLock { $0.append(event) }
+            events.append(event)
         }
 
         func finish() async {
-            let events = _events.withLock { $0 }
             let bytes = Array((Test.Reporter.jsonDocument(for: events).serialize(layout: .indented) + "\n").utf8)
 
             if let path = outputPath {
