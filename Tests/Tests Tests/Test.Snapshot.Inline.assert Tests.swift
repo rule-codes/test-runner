@@ -13,10 +13,10 @@
     extension Test::Test.Snapshot.Inline.`Inline Tests`.Unit {
 
         @Test
-        func `snapshot registers passing expectation with collector`() {
+        func `snapshot registers passing expectation with collector`() async {
             let collector = Test::Test.Expectation.Collector()
-            _ = Test::Test.Expectation.Collector.with(collector) {
-                snapshot(as: .lines, record: .never, { "hello" }, matches: { "hello" })
+            _ = await Test::Test.Expectation.Collector.with(collector) {
+                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "hello" })
             }
             let expectations = collector.drain()
             #expect(expectations.count == 1)
@@ -26,10 +26,10 @@
         }
 
         @Test
-        func `snapshot registers failing expectation with collector`() {
+        func `snapshot registers failing expectation with collector`() async {
             let collector = Test::Test.Expectation.Collector()
-            _ = Test::Test.Expectation.Collector.with(collector) {
-                snapshot(as: .lines, record: .never, { "hello" }, matches: { "world" })
+            _ = await Test::Test.Expectation.Collector.with(collector) {
+                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "world" })
             }
             let expectations = collector.drain()
             #expect(expectations.count == 1)
@@ -39,12 +39,12 @@
         }
 
         @Test
-        func `snapshot registers multiple expectations with collector`() {
+        func `snapshot registers multiple expectations with collector`() async {
             let collector = Test::Test.Expectation.Collector()
-            Test::Test.Expectation.Collector.with(collector) {
-                snapshot(as: .lines, record: .never, { "hello" }, matches: { "hello" })
-                snapshot(as: .lines, record: .never, { "hello" }, matches: { "world" })
-                snapshot(as: .lines, record: .never, { "foo" }, matches: { "foo" })
+            await Test::Test.Expectation.Collector.with(collector) {
+                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "hello" })
+                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "world" })
+                await snapshot(as: .lines, record: .never, { "foo" }, matches: { "foo" })
             }
             let expectations = collector.drain()
             #expect(expectations.count == 3)

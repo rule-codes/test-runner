@@ -1,4 +1,5 @@
 #if SwiftSyntax
+    import Snapshot
     public import Test
 
     extension Test::Test.Snapshot.Inline {
@@ -9,7 +10,7 @@
         // swiftlint:disable function_parameter_count
         static func resolve<Value>(
             actual: Swift.String,
-            strategy: Test::Test.Snapshot.Strategy<Value, Swift.String>,
+            strategy: Snapshot.Strategy<Value, Swift.String>,
             expected: (() -> Swift.String)?,
             mode: Test::Test.Snapshot.Recording,
             filePath: Swift.String,
@@ -48,8 +49,8 @@
                         ? "No inline snapshot found. Run with record mode '.missing' or '.all'."
                         : nil
                 }
-                if let diff = strategy.diffing.diff(expectedValue, actual) {
-                    return diff.message(prefix: "Inline snapshot does not match.")
+                if let difference = strategy.comparison.difference(expectedValue, actual) {
+                    return difference.message(prefix: "Inline snapshot does not match.")
                 }
                 return nil
 
@@ -58,9 +59,9 @@
                     register()
                     return nil
                 }
-                if let diff = strategy.diffing.diff(expectedValue, actual) {
+                if let difference = strategy.comparison.difference(expectedValue, actual) {
                     register()
-                    return diff.message(
+                    return difference.message(
                         prefix: "Inline snapshot mismatch. Updated recorded. Re-run to assert."
                     )
                 }

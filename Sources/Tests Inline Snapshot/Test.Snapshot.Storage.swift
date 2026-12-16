@@ -1,11 +1,12 @@
 #if SwiftSyntax
     import File_System
+    import Snapshot
     import Test
 
     extension Test::Test.Snapshot.Storage {
         static func resolve<Value, Format: Sendable>(
             actual: Format,
-            strategy: Test::Test.Snapshot.Strategy<Value, Format>,
+            strategy: Snapshot.Strategy<Value, Format>,
             name: Swift.String,
             mode: Test::Test.Snapshot.Recording,
             filePath: Swift.String,
@@ -18,11 +19,11 @@
                 function: function,
                 name: name,
                 counter: 0,
-                pathExtension: strategy.pathExtension ?? "",
+                pathExtension: strategy.suffix ?? "",
                 directory: directory,
                 subdirectory: subdirectory
             )
-            let actualBytes = strategy.diffing.serialize(actual)
+            let actualBytes = strategy.representation.encode(actual).map(Byte.init(bitPattern:))
             let referenceBytes = reference(at: snapshotPath)
             let pathString = Swift.String("\(snapshotPath)")
 
@@ -38,21 +39,21 @@
             func compare(_ reference: [Byte]) -> Swift.String? {
                 if reference == actualBytes { return nil }
 
-                guard let referenceFormat = strategy.diffing.parse(reference) else {
+                guard let referenceFormat = strategy.representation.decode(reference.map(\.bitPattern)) else {
                     return "Failed to deserialize reference snapshot at: \(pathString)"
                 }
 
-                if let diff = strategy.diffing.diff(referenceFormat, actual) {
+                if let difference = strategy.comparison.difference(referenceFormat, actual) {
                     Test::Test.Attachment.collector.record(
                         .init(
-                            name: "actual.\(strategy.pathExtension ?? "bin")",
+                            name: "actual.\(strategy.suffix ?? "bin")",
                             bytes: actualBytes
                         )
                     )
                     Test::Test.Attachment.collector.record(
-                        .init(name: "snapshot-diff.txt", string: diff.description)
+                        .init(name: "snapshot-diff.txt", string: difference.description)
                     )
-                    return diff.message(
+                    return difference.message(
                         prefix: "Snapshot does not match reference at: \(pathString)"
                     )
                 }

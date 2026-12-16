@@ -15,10 +15,10 @@
     extension Test::Test.Snapshot.`Snapshot Tests`.Unit {
 
         @Test
-        func `HTML strategy renders a document through snapshot`() {
+        func `HTML strategy renders a document through snapshot`() async {
             let collector = Test::Test.Expectation.Collector()
-            _ = Test::Test.Expectation.Collector.with(collector) {
-                snapshot(
+            _ = await Test::Test.Expectation.Collector.with(collector) {
+                await snapshot(
                     as: .html,
                     record: .never,
                     {
@@ -45,10 +45,10 @@
         }
 
         @Test
-        func `snapshot registers passing expectation with collector`() {
+        func `snapshot registers passing expectation with collector`() async {
             let collector = Test::Test.Expectation.Collector()
-            _ = Test::Test.Expectation.Collector.with(collector) {
-                snapshot(
+            _ = await Test::Test.Expectation.Collector.with(collector) {
+                await snapshot(
                     as: .lines,
                     named: "passing",
                     record: .missing,
@@ -65,10 +65,10 @@
         }
 
         @Test
-        func `snapshot registers failing expectation with collector`() {
+        func `snapshot registers failing expectation with collector`() async {
             let collector = Test::Test.Expectation.Collector()
-            _ = Test::Test.Expectation.Collector.with(collector) {
-                snapshot(
+            _ = await Test::Test.Expectation.Collector.with(collector) {
+                await snapshot(
                     as: .lines,
                     named: "failing",
                     record: .never,
@@ -85,10 +85,10 @@
         }
 
         @Test
-        func `snapshot registers multiple expectations with collector`() {
+        func `snapshot registers multiple expectations with collector`() async {
             let collector = Test::Test.Expectation.Collector()
-            Test::Test.Expectation.Collector.with(collector) {
-                snapshot(
+            await Test::Test.Expectation.Collector.with(collector) {
+                await snapshot(
                     as: .lines,
                     named: "multi-pass",
                     record: .missing,
@@ -96,7 +96,7 @@
                     filePath: "/tmp/swift-tests-unit/SnapshotMultipleTest.swift",
                     function: "multipleTest()"
                 )
-                snapshot(
+                await snapshot(
                     as: .lines,
                     named: "multi-fail",
                     record: .never,
@@ -114,10 +114,10 @@
         }
 
         @Test
-        func `record all passes for an inline snapshot as it does for a file-backed one`() {
+        func `record all passes for an inline snapshot as it does for a file-backed one`() async {
             let collector = Test::Test.Expectation.Collector()
-            Test::Test.Expectation.Collector.with(collector) {
-                snapshot(
+            await Test::Test.Expectation.Collector.with(collector) {
+                await snapshot(
                     as: .lines,
                     record: .all,
                     { "hello" },
@@ -125,7 +125,7 @@
                     filePath: "/tmp/swift-tests-unit/SnapshotInlineAll.swift",
                     function: "inlineAll()"
                 )
-                snapshot(
+                await snapshot(
                     as: .lines,
                     named: "record-all",
                     record: .all,
@@ -143,10 +143,10 @@
         }
 
         @Test
-        func `a missing inline snapshot is recorded and passes as a missing file-backed one does`() {
+        func `a missing inline snapshot is recorded and passes as a missing file-backed one does`() async {
             let collector = Test::Test.Expectation.Collector()
-            _ = Test::Test.Expectation.Collector.with(collector) {
-                snapshot(
+            _ = await Test::Test.Expectation.Collector.with(collector) {
+                await snapshot(
                     as: .lines,
                     record: .missing,
                     { "hello" },
@@ -162,14 +162,14 @@
         }
 
         @Test
-        func `a non-String file-backed snapshot is stored under the configured subdirectory`() {
+        func `a non-String file-backed snapshot is stored under the configured subdirectory`() async {
             let filePath = "/tmp/swift-tests-unit/SnapshotSubdirectory.swift"
             let subdirectory = File.Path.Component(unchecked: "Configured")
             let collector = Test::Test.Expectation.Collector()
-            Test::Test.Expectation.Collector.with(collector) {
-                _ = Test::Test.Snapshot.with(.init(recording: .all, subdirectory: subdirectory)) {
-                    snapshot(
-                        as: .data,
+            await Test::Test.Expectation.Collector.with(collector) {
+                _ = await Test::Test.Snapshot.with(.init(recording: .all, subdirectory: subdirectory)) {
+                    await snapshot(
+                        as: .bytes,
                         named: "bytes",
                         { [] },
                         filePath: filePath,

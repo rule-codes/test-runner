@@ -27,6 +27,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/test", branch: "main"),
+        .package(url: "https://github.com/rule-codes/snapshot", branch: "main"),
         .package(url: "https://github.com/rule-codes/source", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/binary",
@@ -112,6 +113,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Source", package: "source"),
                 .product(name: "Test", package: "test"),
+                .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Ownership", package: "ownership"),
                 .product(name: "Dependency", package: "dependency"),
@@ -164,6 +166,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Tests"),
                 .target(name: "Tests Apple Testing Bridge"),
+                .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "SwiftParser", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
                 .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),

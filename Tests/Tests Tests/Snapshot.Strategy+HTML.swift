@@ -2,17 +2,18 @@ import HTML_Render
 import Testing
 import Tests_Test_Support
 
-extension Test::Test.Snapshot.Strategy
-where Value: WHATWG.HTML.Document.`Protocol`, Format == Swift.String {
+extension Snapshot.Strategy
+where Input: WHATWG.HTML.Document.`Protocol`, Output == Swift.String {
     static var html: Self {
         .html()
     }
 
     static func html(configuration: WHATWG.HTML.Context.Configuration = .pretty) -> Self {
-        Test::Test.Snapshot.Strategy(
-            pathExtension: "html",
-            diffing: Test::Test.Snapshot.Diffing.lines,
-            snapshot: { value in
+        Self(
+            suffix: "html",
+            representation: .text,
+            comparison: .lines,
+            capture: { (value: Input) -> Swift.String in
                 WHATWG.HTML.Context.Configuration.$current.withValue(configuration) {
                     do throws(WHATWG.HTML.Context.Configuration.Error) {
                         return try Swift.String(value, configuration: configuration)
@@ -26,16 +27,17 @@ where Value: WHATWG.HTML.Document.`Protocol`, Format == Swift.String {
     }
 }
 
-extension Test::Test.Snapshot.Strategy where Value: WHATWG.HTML.View, Format == Swift.String {
+extension Snapshot.Strategy where Input: WHATWG.HTML.View, Output == Swift.String {
     static var html: Self {
         .html()
     }
 
     static func html(configuration: WHATWG.HTML.Context.Configuration = .pretty) -> Self {
-        Test::Test.Snapshot.Strategy(
-            pathExtension: "html",
-            diffing: Test::Test.Snapshot.Diffing.lines,
-            snapshot: { value in
+        Self(
+            suffix: "html",
+            representation: .text,
+            comparison: .lines,
+            capture: { (value: Input) -> Swift.String in
                 WHATWG.HTML.Context.Configuration.$current.withValue(configuration) {
                     do throws(WHATWG.HTML.Context.Configuration.Error) {
                         return try Swift.String(value, configuration: configuration)
