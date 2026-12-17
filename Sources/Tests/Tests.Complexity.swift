@@ -65,6 +65,58 @@ extension Tests.Complexity {
 }
 
 extension Tests.Complexity {
+    @discardableResult
+    public static func analyze<E: Swift.Error>(
+        sizes: [Int],
+        policy: Policy = .default,
+        baselineKey: Swift.String? = nil,
+        diagnostic output: Diagnostic.Output = .printed,
+        cost: (Int) throws(E) -> Cardinal
+    ) throws(E) -> Diagnostic {
+        var points: [(size: Int, metric: Swift.Duration)] = []
+        points.reserveCapacity(sizes.count)
+        for size in sizes.sorted() {
+            points.append((size: size, metric: _duration(of: try cost(size))))
+        }
+
+        return _finalize(
+            points: points,
+            metric: .median,
+            policy: policy,
+            baselineKey: baselineKey,
+            printDiagnostic: output == .printed
+        )
+    }
+
+    @discardableResult
+    public static func analyze<E: Swift.Error>(
+        sizes: [Int],
+        policy: Policy = .default,
+        baselineKey: Swift.String? = nil,
+        diagnostic output: Diagnostic.Output = .printed,
+        cost: (Int) async throws(E) -> Cardinal
+    ) async throws(E) -> Diagnostic {
+        var points: [(size: Int, metric: Swift.Duration)] = []
+        points.reserveCapacity(sizes.count)
+        for size in sizes.sorted() {
+            points.append((size: size, metric: _duration(of: try await cost(size))))
+        }
+
+        return _finalize(
+            points: points,
+            metric: .median,
+            policy: policy,
+            baselineKey: baselineKey,
+            printDiagnostic: output == .printed
+        )
+    }
+
+    private static func _duration(of cost: Cardinal) -> Swift.Duration {
+        .nanoseconds(Int(clamping: cost))
+    }
+}
+
+extension Tests.Complexity {
     private static func _finalize(
         points: [(size: Int, metric: Swift.Duration)],
         metric: Sample.Metric,

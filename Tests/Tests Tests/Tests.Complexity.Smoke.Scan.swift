@@ -1,3 +1,5 @@
+import Cardinal
+
 extension `Tests.Complexity Tests`.Smoke {
     final class Scan {
         private let values: [Int]
@@ -8,12 +10,15 @@ extension `Tests.Complexity Tests`.Smoke {
         }
 
         @inline(never)
-        func callAsFunction(_ count: Int) {
+        func callAsFunction(_ count: Int) -> Cardinal {
             var sum = 0
+            var read: UInt = 0
             for value in values.prefix(count) {
                 sum &+= value
+                read += 1
             }
             sink = sum
+            return Cardinal(read)
         }
 
         func report() {
