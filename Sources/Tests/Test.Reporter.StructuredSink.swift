@@ -1,53 +1,29 @@
 import JSON
-import Kernel
 public import Path
 import Test
 
 extension Test.Reporter {
     public static func structured(to path: Path::Path) -> Test.Reporter {
         Test.Reporter {
-            Sink(StructuredSink(path: path.string))
+            Sink(StructuredSink(path: path))
         }
     }
 }
 
 extension Test.Reporter {
     private actor StructuredSink: Sink.Implementation {
-        private let _path: Swift.String
-        private var records: [JSON] = []
+        private var destination: Destination
 
-        init(path: Swift.String) {
-            self._path = path
+        init(path: Path::Path) {
+            self.destination = Destination(path: path)
         }
 
         func send(_ event: Test.Event) async {
             guard let record = Self.record(for: event) else { return }
-            records.append(record)
+            destination.write(record.serialize() + "\n")
         }
 
-        func finish() async {
-            guard !records.isEmpty else { return }
-
-            var lines: [UInt8] = []
-            for record in records {
-                lines.append(contentsOf: record.serialize().utf8)
-                lines.append(0x0A)
-            }
-
-            do {
-                let descriptor = try Path.scope(_path) { pathView in
-                    try Kernel.File.Open.open(path: pathView, mode: .write, permissions: .standard, options: [.create, .truncate])
-                }
-                var remaining = lines[...]
-                while !remaining.isEmpty {
-                    let written = try remaining.withUnsafeBytes { buffer in
-                        try unsafe Kernel.IO.Write.write(descriptor, from: buffer)
-                    }
-                    remaining = remaining.dropFirst(written)
-                }
-            } catch {
-            }
-        }
+        func finish() async {}
 
         private static func record(for event: Test.Event) -> JSON? {
             switch event.kind {

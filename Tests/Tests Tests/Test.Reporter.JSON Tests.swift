@@ -1,3 +1,4 @@
+import File_System
 import JSON
 import Testing
 import Tests_Test_Support
@@ -22,10 +23,10 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
             kind: .test.ended,
             result: .passed
         )
-        let document = Test::Test.Reporter.jsonDocument(for: [event])
-        let text = document.serialize(layout: .indented)
+        let record = Test::Test.Reporter.jsonRecord(for: event)
+        let text = record.serialize()
 
-        #expect(try JSON.parse(text) == document)
+        #expect(try JSON.parse(text) == record)
         #expect(text.contains(#"says \"hi\" \\ bye"#))
     }
 
@@ -35,5 +36,71 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         let record = Test::Test.Reporter.jsonRecord(for: event)
 
         #expect(record.serialize().contains(#""elapsed_ns":2500000000"#))
+    }
+}
+
+extension `Test.Reporter.JSON Tests`.Test.Unit {
+
+    @Test(.timeLimit(.minutes(1)))
+    func `the JSON reporter writes each event before the run finishes`() async throws {
+        try await File.Directory.temporary { dir async throws in
+            let path = dir.path / "report.json"
+            let sink = Test::Test.Reporter.json(to: path).sink()
+
+            let first = Test::Test.Event(id: .stub("first"), kind: .test.ended, result: .passed)
+            let second = Test::Test.Event(id: .stub("second"), kind: .test.ended, result: .failed)
+
+            await sink.send(first)
+            #expect(try Self.text(at: path).contains("first"))
+
+            await sink.send(second)
+            #expect(try Self.text(at: path).contains("second"))
+
+            await sink.finish()
+            let expected = JSON.object([
+                (
+                    "events",
+                    .array([
+                        Test::Test.Reporter.jsonRecord(for: first),
+                        Test::Test.Reporter.jsonRecord(for: second),
+                    ])
+                )
+            ])
+            #expect(try JSON.parse(try Self.text(at: path)) == expected)
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `the JSON reporter writes an empty events array when nothing was sent`() async throws {
+        try await File.Directory.temporary { dir async throws in
+            let path = dir.path / "report.json"
+            let sink = Test::Test.Reporter.json(to: path).sink()
+            await sink.finish()
+
+            #expect(try Self.text(at: path) == "{\"events\":[]}\n")
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `the structured reporter writes each record before the run finishes`() async throws {
+        try await File.Directory.temporary { dir async throws in
+            let path = dir.path / "report.jsonl"
+            let sink = Test::Test.Reporter.structured(to: path).sink()
+
+            await sink.send(Test::Test.Event(kind: .run.started))
+            await sink.send(Test::Test.Event(id: .stub("first"), kind: .test.started))
+
+            let lines = try Self.text(at: path).split(separator: "\n")
+            #expect(lines.count == 2)
+            #expect(lines.last?.contains("testStarted") == true)
+
+            await sink.finish()
+        }
+    }
+
+    static func text(at path: File.Path) throws -> Swift.String {
+        try File(path).read.full { span in
+            span.withUnsafeBufferPointer { unsafe Swift.String(decoding: $0, as: UTF8.self) }
+        }
     }
 }

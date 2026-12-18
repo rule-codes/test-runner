@@ -1,66 +1,37 @@
 import JSON
-import Kernel
 public import Path
 import Test
 
 extension Test.Reporter {
     public static func json(to path: Path::Path? = nil) -> Test.Reporter {
         Test.Reporter {
-            Sink(JSONSink(outputPath: path?.string))
+            Sink(JSONSink(outputPath: path))
         }
     }
 }
 
 extension Test.Reporter {
     private actor JSONSink: Sink.Implementation {
-        let outputPath: Swift.String?
-        private var events: [Test.Event] = []
+        private var destination: Destination
+        private var count = 0
 
-        init(outputPath: Swift.String?) {
-            self.outputPath = outputPath
+        init(outputPath: Path::Path?) {
+            self.destination = Destination(path: outputPath)
         }
 
         func send(_ event: Test.Event) async {
-            events.append(event)
+            let record = Test.Reporter.jsonRecord(for: event).serialize()
+            destination.write(count == 0 ? "{\"events\":[\n\(record)" : ",\n\(record)")
+            count += 1
         }
 
         func finish() async {
-            let bytes = Array((Test.Reporter.jsonDocument(for: events).serialize(layout: .indented) + "\n").utf8)
-
-            if let path = outputPath {
-                write(to: path, bytes: bytes)
-            } else {
-                write(stdout: bytes)
-            }
-        }
-
-        private func write(to path: Swift.String, bytes: [UInt8]) {
-            do {
-                let descriptor = try Path.scope(path) { pathView in
-                    try Kernel.File.Open.open(path: pathView, mode: .write, permissions: .standard, options: [.create, .truncate])
-                }
-                var remaining = bytes[...]
-                while !remaining.isEmpty {
-                    let written = try remaining.withUnsafeBytes { buffer in
-                        try unsafe Kernel.IO.Write.write(descriptor, from: buffer)
-                    }
-                    remaining = remaining.dropFirst(written)
-                }
-            } catch {
-            }
-        }
-
-        private func write(stdout bytes: [UInt8]) {
-            print(Swift.String(decoding: bytes, as: UTF8.self), terminator: "")
+            destination.write(count == 0 ? "{\"events\":[]}\n" : "\n]}\n")
         }
     }
 }
 
 extension Test.Reporter {
-    static func jsonDocument(for events: [Test.Event]) -> JSON {
-        .object([("events", .array(events.map { jsonRecord(for: $0) }))])
-    }
-
     static func jsonRecord(for event: Test.Event) -> JSON {
         var fields: [(Swift.String, JSON)] = [("kind", .string(event.kind.underlying))]
 
