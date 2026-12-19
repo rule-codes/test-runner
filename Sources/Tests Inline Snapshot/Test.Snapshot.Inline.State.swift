@@ -1,16 +1,7 @@
 #if SwiftSyntax
     import Synchronization
     public import Test
-
-    #if canImport(Darwin)
-        import Darwin
-    #elseif canImport(Glibc)
-        import Glibc
-    #elseif canImport(Musl)
-        import Musl
-    #elseif canImport(ucrt)
-        import ucrt
-    #endif
+    import ISO_9899
 
     extension Test::Test.Snapshot.Inline {
         public final class State: Sendable {
@@ -24,7 +15,7 @@
 
     extension Test::Test.Snapshot.Inline.State {
         private static let _installExitHandler: Void = {
-            atexit {
+            ISO.`9899`.Stdlib.atexit {
                 let state = Test::Test.Snapshot.Inline.state
                 guard !state.isEmpty else { return }
                 do throws(Test::Test.Snapshot.Inline.Rewriter.Error) {

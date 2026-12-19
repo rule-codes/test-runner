@@ -166,6 +166,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Tests"),
                 .target(name: "Tests Apple Testing Bridge"),
+                .product(name: "ISO 9899", package: "iso-9899"),
                 .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "SwiftParser", package: "swift-syntax"),
                 .product(name: "SwiftSyntax", package: "swift-syntax"),
