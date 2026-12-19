@@ -33,7 +33,11 @@ extension Test.Reporter {
 
 extension Test.Reporter {
     static func jsonRecord(for event: Test.Event) -> JSON {
-        var fields: [(Swift.String, JSON)] = [("kind", .string(event.kind.underlying))]
+        var fields: [(Swift.String, JSON)] = [
+            ("id", .string(event.identifier.description)),
+            ("parent_id", event.parent.map { .string($0.description) } ?? .null),
+            ("kind", .string(event.kind.underlying)),
+        ]
 
         if let id = event.id {
             fields.append(("test_id", .string(id.fullyQualifiedName)))

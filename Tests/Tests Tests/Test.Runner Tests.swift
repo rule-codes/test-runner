@@ -146,4 +146,29 @@ extension Test::Test.Runner.`Runner Tests`.Integration {
         }
         #expect(!issueEvents.isEmpty, ".issueRecorded should be emitted for failures")
     }
+
+    @Test
+    func `events of a run form one tree`() async {
+        var registry = Test::Test.Plan.Registry()
+        registry.add(id: .stub("treeTest")) {
+            expect(false)
+        }
+        let plan = registry.finalize()
+
+        let (reporter, spy) = Test::Test.Reporter.Spy.make()
+        _ = await Test::Test.Runner(reporter: reporter).run(plan)
+
+        let events = spy.events
+        let run = events.first { $0.kind == .run.started }
+        #expect(run?.parent == nil)
+        #expect(Set(events.map(\.identifier)).count == events.count)
+
+        let started = events.first { $0.kind == .test.started }
+        #expect(started?.parent == run?.identifier)
+        for kind in [Test::Test.Event.Kind.expectationChecked, .issueRecorded, .test.ended] {
+            let event = events.first { $0.kind == kind }
+            #expect(event?.parent == started?.identifier)
+        }
+        #expect(events.first { $0.kind == .run.ended }?.parent == run?.identifier)
+    }
 }

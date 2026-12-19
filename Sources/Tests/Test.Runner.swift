@@ -29,11 +29,14 @@ extension Test.Runner {
 
         let startTime = Clock::Clock.Continuous.now
 
-        await sender.send(Test.Event(kind: .run.started, elapsed: .zero))
-        await sender.send(Test.Event(kind: .planCreated, elapsed: elapsed(since: startTime)))
+        let runStarted = Test.Event(kind: .run.started, elapsed: .zero)
+        let run = runStarted.identifier
+        await sender.send(runStarted)
+        await sender.send(Test.Event(parent: run, kind: .planCreated, elapsed: elapsed(since: startTime)))
 
         await sender.send(
             Test.Event(
+                parent: run,
                 kind: .plan,
                 elapsed: elapsed(since: startTime),
                 payload: Self.planJSON(plan).serialize()
@@ -46,6 +49,7 @@ extension Test.Runner {
                     plan.tree,
                     at: root,
                     concurrency: concurrency,
+                    parent: run,
                     sender: sender,
                     startTime: startTime
                 )
@@ -53,7 +57,7 @@ extension Test.Runner {
                 Counters()
             }
 
-        await sender.send(Test.Event(kind: .run.ended, elapsed: elapsed(since: startTime)))
+        await sender.send(Test.Event(parent: run, kind: .run.ended, elapsed: elapsed(since: startTime)))
 
         let diagnostics = await Tests.Diagnostic.Collector.shared.drain()
         for diagnostic in diagnostics {
@@ -61,6 +65,7 @@ extension Test.Runner {
 
             await sender.send(
                 Test.Event(
+                    parent: run,
                     kind: .performance,
                     elapsed: elapsed(since: startTime),
                     payload: diagnostic.json()
@@ -73,6 +78,7 @@ extension Test.Runner {
 
             await sender.send(
                 Test.Event(
+                    parent: run,
                     kind: .benchmarks,
                     elapsed: elapsed(since: startTime)
                 )
@@ -81,6 +87,7 @@ extension Test.Runner {
 
         await sender.send(
             Test.Event(
+                parent: run,
                 kind: .summary,
                 elapsed: elapsed(since: startTime),
                 payload: Self.summaryJSON(counters, elapsed: elapsed(since: startTime)).serialize()
@@ -100,6 +107,7 @@ extension Test.Runner {
         _ tree: __Tree<__TreeColumn.Keyed<Test.Plan.Node?, Swift.String>>,
         at position: __Tree<__TreeColumn.Keyed<Test.Plan.Node?, Swift.String>>.Position,
         concurrency: Concurrency,
+        parent: Test.Event.Identifier,
         sender: Test.Reporter.Sink.Sender,
         startTime: Clock::Clock.Continuous.Instant
     ) async -> Counters {
@@ -113,6 +121,7 @@ extension Test.Runner {
                 childrenOf: position,
                 concurrency: concurrency,
                 traits: nil,
+                parent: parent,
                 sender: sender,
                 startTime: startTime
             )
@@ -124,6 +133,7 @@ extension Test.Runner {
                 await sender.send(
                     Test.Event(
                         id: node.id,
+                        parent: parent,
                         kind: .test.skipped,
                         elapsed: elapsed(since: startTime),
                         reason: reason(disabled: traits)
@@ -133,19 +143,20 @@ extension Test.Runner {
             }
 
             guard node.body != nil else {
-                await sender.send(
-                    Test.Event(
-                        id: node.id,
-                        kind: .test.started,
-                        elapsed: elapsed(since: startTime)
-                    )
+                let started = Test.Event(
+                    id: node.id,
+                    parent: parent,
+                    kind: .test.started,
+                    elapsed: elapsed(since: startTime)
                 )
+                await sender.send(started)
 
                 let counters = await dispatch(
                     tree,
                     childrenOf: position,
                     concurrency: concurrency,
                     traits: traits,
+                    parent: started.identifier,
                     sender: sender,
                     startTime: startTime
                 )
@@ -153,6 +164,7 @@ extension Test.Runner {
                 await sender.send(
                     Test.Event(
                         id: node.id,
+                        parent: started.identifier,
                         kind: .test.ended,
                         elapsed: elapsed(since: startTime),
                         result: counters.failed > 0 ? .failed : .passed
@@ -164,6 +176,7 @@ extension Test.Runner {
             return await execute(
                 node,
                 traits: traits,
+                parent: parent,
                 sender: sender,
                 startTime: startTime
             )
@@ -175,6 +188,7 @@ extension Test.Runner {
         childrenOf position: __Tree<__TreeColumn.Keyed<Test.Plan.Node?, Swift.String>>.Position,
         concurrency: Concurrency,
         traits: Test.Trait.Collection?,
+        parent: Test.Event.Identifier,
         sender: Test.Reporter.Sink.Sender,
         startTime: Clock::Clock.Continuous.Instant
     ) async -> Counters {
@@ -204,6 +218,7 @@ extension Test.Runner {
                     tree,
                     at: childPos,
                     concurrency: effective,
+                    parent: parent,
                     sender: sender,
                     startTime: startTime
                 )
@@ -218,6 +233,7 @@ extension Test.Runner {
                             tree,
                             at: childPos,
                             concurrency: effective,
+                            parent: parent,
                             sender: sender,
                             startTime: startTime
                         )
@@ -242,6 +258,7 @@ extension Test.Runner {
                             tree,
                             at: childPos,
                             concurrency: effective,
+                            parent: parent,
                             sender: sender,
                             startTime: startTime
                         )
@@ -258,6 +275,7 @@ extension Test.Runner {
                                 tree,
                                 at: childPos,
                                 concurrency: effective,
+                                parent: parent,
                                 sender: sender,
                                 startTime: startTime
                             )
@@ -274,16 +292,17 @@ extension Test.Runner {
     private func execute(
         _ node: Test.Plan.Node,
         traits: Test.Trait.Collection,
+        parent: Test.Event.Identifier,
         sender: Test.Reporter.Sink.Sender,
         startTime: Clock::Clock.Continuous.Instant
     ) async -> Counters {
-        await sender.send(
-            Test.Event(
-                id: node.id,
-                kind: .test.started,
-                elapsed: elapsed(since: startTime)
-            )
+        let started = Test.Event(
+            id: node.id,
+            parent: parent,
+            kind: .test.started,
+            elapsed: elapsed(since: startTime)
         )
+        await sender.send(started)
 
         guard let body = node.body else {
             preconditionFailure("only test nodes are executed")
@@ -316,6 +335,7 @@ extension Test.Runner {
                 await sender.send(
                     Test.Event(
                         id: node.id,
+                        parent: started.identifier,
                         kind: .issueRecorded,
                         elapsed: elapsed(since: startTime),
                         issue: Test.Issue(
@@ -337,6 +357,7 @@ extension Test.Runner {
             await sender.send(
                 Test.Event(
                     id: node.id,
+                    parent: started.identifier,
                     kind: .expectationChecked,
                     elapsed: elapsed(since: startTime),
                     expectation: expectation
@@ -347,6 +368,7 @@ extension Test.Runner {
                 await sender.send(
                     Test.Event(
                         id: node.id,
+                        parent: started.identifier,
                         kind: .issueRecorded,
                         elapsed: elapsed(since: startTime),
                         issue: Test.Issue(
@@ -368,6 +390,7 @@ extension Test.Runner {
         await sender.send(
             Test.Event(
                 id: node.id,
+                parent: started.identifier,
                 kind: .test.ended,
                 elapsed: elapsed(since: startTime),
                 result: testResult

@@ -28,10 +28,11 @@ extension Test.Reporter {
         private static func record(for event: Test.Event) -> JSON? {
             switch event.kind {
             case .run.started:
-                return envelope("runStarted")
+                return envelope(event, "runStarted")
 
             case .test.started:
                 return envelope(
+                    event,
                     "testStarted",
                     payload: .object(
                         testFields(event)
@@ -46,14 +47,14 @@ extension Test.Reporter {
                 if let elapsed = event.elapsed {
                     fields.append(("elapsed_seconds", .number(elapsed.in.seconds)))
                 }
-                return envelope("testEnded", payload: .object(fields))
+                return envelope(event, "testEnded", payload: .object(fields))
 
             case .test.skipped:
                 var fields = testFields(event)
                 if let reason = event.reason {
                     fields.append(("reason", .string(reason.plain)))
                 }
-                return envelope("testSkipped", payload: .object(fields))
+                return envelope(event, "testSkipped", payload: .object(fields))
 
             case .expectationChecked:
                 guard let expectation = event.expectation, expectation.isFailing else {
@@ -81,7 +82,7 @@ extension Test.Reporter {
                         fields.append(("actual", .string(actual.string)))
                     }
                 }
-                return envelope("expectationFailed", payload: .object(fields))
+                return envelope(event, "expectationFailed", payload: .object(fields))
 
             case .issueRecorded:
                 guard let issue = event.issue else { return nil }
@@ -99,14 +100,14 @@ extension Test.Reporter {
                         )
                     )
                 }
-                return envelope("issueRecorded", payload: .object(fields))
+                return envelope(event, "issueRecorded", payload: .object(fields))
 
             case .run.ended:
                 var fields: [(Swift.String, JSON)] = []
                 if let elapsed = event.elapsed {
                     fields.append(("elapsed_seconds", .number(elapsed.in.seconds)))
                 }
-                return envelope("runEnded", payload: .object(fields))
+                return envelope(event, "runEnded", payload: .object(fields))
 
             default:
                 if let payload = event.payload {
@@ -116,21 +117,27 @@ extension Test.Reporter {
                     } catch {
                         parsed = .string(payload)
                     }
-                    return envelope(event.kind.underlying, payload: parsed)
+                    return envelope(event, event.kind.underlying, payload: parsed)
                 }
                 return nil
             }
         }
 
-        private static func envelope(_ kind: Swift.String, payload: JSON = .null) -> JSON {
+        private static func envelope(_ event: Test.Event, _ kind: Swift.String, payload: JSON = .null) -> JSON {
+            let id: (Swift.String, JSON) = ("id", .string(event.identifier.description))
+            let parent: (Swift.String, JSON) = ("parent_id", event.parent.map { .string($0.description) } ?? .null)
             if payload.isNull {
                 return .object([
                     ("version", .number(1)),
+                    id,
+                    parent,
                     ("kind", .string(kind)),
                 ])
             }
             return .object([
                 ("version", .number(1)),
+                id,
+                parent,
                 ("kind", .string(kind)),
                 ("payload", payload),
             ])
