@@ -7,8 +7,7 @@ extension Test {
 }
 
 extension Test.Teardown {
-    // swift-linter:disable:next lock without reason
-    // REASON: register is synchronous so that code that is not async can schedule a teardown; an actor would make it async.
+    // SAFETY: register is synchronous so that code that is not async can schedule a teardown; an actor would make it async.
     static let actions = Mutex<[@Sendable () async -> Void]>([])
 
     public static func register(_ action: @Sendable @escaping () async -> Void) {

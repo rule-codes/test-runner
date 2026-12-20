@@ -5,9 +5,8 @@ extension Test {
 }
 
 extension Test {
-    // swift-linter:disable:next unsafe pointer in public signature
-    // REASON: the C signature of swift-testing's test content record accessor, which the @Test macro's expansion emits and the runtime's discovery calls; its layout is fixed by that ABI.
-    public typealias __TestContentRecordAccessor =
+    // SAFETY: the C signature of swift-testing's test content record accessor, which the @Test macro's expansion emits and the runtime's discovery calls; its layout is fixed by that ABI.
+    @unsafe public typealias __TestContentRecordAccessor =
         @convention(c) (
             _ outValue: UnsafeMutableRawPointer,
             _ type: UnsafeRawPointer,

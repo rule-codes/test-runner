@@ -6,8 +6,7 @@
 
     extension Test::Test.Snapshot.Inline {
         public final class State: Sendable {
-            // swift-linter:disable:next lock without reason
-            // REASON: inline snapshot assertions register synchronously, and the atexit handler drains the entries from a C callback that cannot await; an actor would make both async.
+            // SAFETY: inline snapshot assertions register synchronously, and the atexit handler drains the entries from a C callback that cannot await; an actor would make both async.
             private let mutex = Mutex<[File.Path: [Entry]]>([:])
 
             public init() {}

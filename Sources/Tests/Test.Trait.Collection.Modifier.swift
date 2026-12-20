@@ -9,11 +9,7 @@ extension Test.Trait.Collection {
         package let _provideScope:
             (
                 @Sendable @concurrent (
-                    // swift-linter:disable:next untyped throws
-                    // REASON: the closure of `TestScoping.provideScope`, which Swift Testing declares with untyped throws.
                     @Sendable @concurrent () async throws -> Void
-                        // swift-linter:disable:next untyped throws
-                        // REASON: the closure of `TestScoping.provideScope`, which Swift Testing declares with untyped throws.
                 ) async throws -> Void
             )?
 
@@ -26,11 +22,7 @@ extension Test.Trait.Collection {
             apply: @escaping @Sendable (inout Test.Trait.Collection) -> Void,
             provideScope:
                 @escaping @Sendable @concurrent (
-                    // swift-linter:disable:next untyped throws
-                    // REASON: the closure of `TestScoping.provideScope`, which Swift Testing declares with untyped throws.
                     @Sendable @concurrent () async throws -> Void
-                        // swift-linter:disable:next untyped throws
-                        // REASON: the closure of `TestScoping.provideScope`, which Swift Testing declares with untyped throws.
                 ) async throws -> Void
         ) {
             self._apply = apply
@@ -136,8 +128,6 @@ extension Test.Trait.Collection.Modifier {
         warmup: Warmup? = Int?.none,
         threshold: Swift.Duration? = nil,
         metric: Test.Benchmark.Metric = .median,
-        // swift-linter:disable:next bool public parameter
-        // REASON: the flag of Test.Trait.timed(trackAllocations:) on test's main, which this modifier mirrors; it follows test's Test.Benchmark.Allocations when that branch lands.
         trackAllocations: Bool = false,
         baselineTolerance: Double? = nil
     ) -> Self {

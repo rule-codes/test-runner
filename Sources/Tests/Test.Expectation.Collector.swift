@@ -4,8 +4,7 @@ public import Test
 
 extension Test.Expectation {
     public final class Collector: Sendable {
-        // swift-linter:disable:next lock without reason
-        // REASON: #expect and #require record synchronously from any test, also from one that is not async; an actor would make every assertion async.
+        // SAFETY: #expect and #require record synchronously from any test, also from one that is not async; an actor would make every assertion async.
         private let _storage = Mutex<[Test.Expectation]>([])
 
         public init() {}

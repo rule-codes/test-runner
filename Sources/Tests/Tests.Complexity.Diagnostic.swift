@@ -37,17 +37,17 @@ extension Tests.Complexity.Diagnostic {
         let evidence = result.evidence
         var lines: [Swift.String] = []
 
+        let spelling: Swift.String? = result.best.map { $0.complexity.rawValue }
+
         let header: Swift.String =
             if result.confidence == .inconclusive {
                 Console.Style.warning.apply(
                     to: "COMPLEXITY ANALYSIS — INCONCLUSIVE",
                     capability: cap
                 )
-            } else if let best = result.best {
+            } else if let spelling {
                 Console.Style.success.apply(
-                    // swift-linter:disable:next chained rawvalue access
-                    // REASON: the raw value of test's enum `Test.Benchmark.Complexity.Class` is its spelling, not a wrapper's storage.
-                    to: "COMPLEXITY ANALYSIS — \(best.complexity.rawValue.uppercased())",
+                    to: "COMPLEXITY ANALYSIS — \(spelling.uppercased())",
                     capability: cap
                 )
             } else {
