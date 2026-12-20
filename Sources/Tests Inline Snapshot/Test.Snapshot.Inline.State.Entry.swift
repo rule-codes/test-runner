@@ -1,4 +1,5 @@
 #if SwiftSyntax
+    public import File_System
     public import Test
 
     extension Test::Test.Snapshot.Inline.State {
@@ -9,9 +10,7 @@
 
             public let wasRecording: Bool
 
-            // swift-linter:disable:next raw concept
-            // REASON: the #filePath text of the snapshot's call site, kept for the source rewriter; a leaf as Source.Location.filePath is, and File.Path refuses what a #filePath remapping or an empty location may hold.
-            public let filePath: Swift.String
+            public let filePath: File.Path
 
             public let function: Swift.String
 
@@ -23,9 +22,7 @@
                 expected: Swift.String?,
                 actual: Swift.String,
                 wasRecording: Bool,
-                // swift-linter:disable:next raw concept
-                // REASON: the #filePath text of the snapshot's call site, kept for the source rewriter; a leaf as Source.Location.filePath is, and File.Path refuses what a #filePath remapping or an empty location may hold.
-                filePath: Swift.String,
+                filePath: File.Path,
                 function: Swift.String,
                 line: Text.Line.Number,
                 column: Text.Line.Column

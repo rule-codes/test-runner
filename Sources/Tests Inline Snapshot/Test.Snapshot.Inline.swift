@@ -1,4 +1,5 @@
 #if SwiftSyntax
+    import File_System
     import Snapshot
     public import Test
 
@@ -13,7 +14,7 @@
             strategy: Snapshot.Strategy<Value, Swift.String>,
             expected: (() -> Swift.String)?,
             mode: Test::Test.Snapshot.Recording,
-            filePath: Swift.String,
+            filePath: File.Path,
             line: Int,
             column: Int,
             function: Swift.String

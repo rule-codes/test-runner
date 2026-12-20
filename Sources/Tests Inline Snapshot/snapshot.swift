@@ -39,7 +39,7 @@
                     strategy: effective,
                     name: name,
                     mode: mode,
-                    filePath: filePath,
+                    filePath: File.Path(stringLiteral: filePath),
                     function: function,
                     directory: config?.directory,
                     subdirectory: config?.subdirectory
@@ -50,7 +50,7 @@
                     strategy: effective,
                     expected: expected,
                     mode: mode,
-                    filePath: filePath,
+                    filePath: File.Path(stringLiteral: filePath),
                     line: line,
                     column: column,
                     function: function
@@ -88,7 +88,7 @@
             strategy: effective,
             name: name,
             mode: mode,
-            filePath: filePath,
+            filePath: File.Path(stringLiteral: filePath),
             function: function,
             directory: config?.directory,
             subdirectory: config?.subdirectory

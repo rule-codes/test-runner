@@ -5,7 +5,7 @@ import Tests_Test_Support
 extension Test::Test.Runner {
     @Suite
     struct `Runner Tests` {
-        @Suite struct Integration {}
+        @Suite(.timeLimit(.minutes(1))) struct Integration {}
     }
 }
 
@@ -161,7 +161,7 @@ extension Test::Test.Runner.`Runner Tests`.Integration {
         let events = spy.events
         let run = events.first { $0.kind == .run.started }
         #expect(run?.parent == nil)
-        #expect(Set(events.map(\.identifier)).count == events.count)
+        #expect(Swift.Set(events.map(\.identifier)).count == events.count)
 
         let started = events.first { $0.kind == .test.started }
         #expect(started?.parent == run?.identifier)

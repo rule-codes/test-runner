@@ -1,6 +1,4 @@
-public import Source
 import Synchronization
-public import Test
 public import Tests
 
 extension Test::Test.Benchmark.Measurement {

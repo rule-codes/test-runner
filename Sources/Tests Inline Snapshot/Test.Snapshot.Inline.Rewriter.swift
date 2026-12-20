@@ -1,5 +1,5 @@
 #if SwiftSyntax
-    import File_System
+    public import File_System
     import SwiftParser
     import SwiftSyntax
     import SwiftSyntaxBuilder
@@ -12,7 +12,7 @@
 
     extension Test::Test.Snapshot.Inline.Rewriter {
         public static func write(
-            from entries: [Swift.String: [Test::Test.Snapshot.Inline.State.Entry]]
+            from entries: [File.Path: [Test::Test.Snapshot.Inline.State.Entry]]
         ) throws(Error) {
             for (filePath, fileEntries) in entries {
                 try rewriteFile(at: filePath, entries: fileEntries)
@@ -22,23 +22,23 @@
 
     extension Test::Test.Snapshot.Inline.Rewriter {
         private static func rewriteFile(
-            at filePath: Swift.String,
+            at filePath: File.Path,
             entries: [Test::Test.Snapshot.Inline.State.Entry]
         ) throws(Error) {
             let source: Swift.String
             do throws(Either<File.System.Read.Full.Error, Never>) {
-                source = try File(File.Path(stringLiteral: filePath)).read.full { span in
+                source = try File(filePath).read.full { span in
                     span.withUnsafeBufferPointer { buffer in
                         unsafe Swift.String(decoding: buffer, as: UTF8.self)
                     }
                 }
             } catch {
-                throw .readFailed(path: filePath, underlying: Swift.String(describing: error))
+                throw .readFailed(path: Swift.String(describing: filePath), underlying: Swift.String(describing: error))
             }
 
             let sourceFile = Parser.parse(source: source)
             let locationConverter = SourceLocationConverter(
-                fileName: filePath,
+                fileName: Swift.String(describing: filePath),
                 tree: sourceFile
             )
 
@@ -52,9 +52,9 @@
 
             let output = rewritten.description
             do throws(File.System.Write.Atomic.Error) {
-                try File(File.Path(stringLiteral: filePath)).write.atomic(output)
+                try File(filePath).write.atomic(output)
             } catch {
-                throw .writeFailed(path: filePath, underlying: Swift.String(describing: error))
+                throw .writeFailed(path: Swift.String(describing: filePath), underlying: Swift.String(describing: error))
             }
         }
     }

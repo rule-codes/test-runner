@@ -8,8 +8,6 @@ extension Test.Snapshot {
 
 extension Test.Snapshot.Storage {
     public static func path(
-        // swift-linter:disable:next raw concept
-        // REASON: the #filePath text of the test's call site, forwarded by callers that captured it; a leaf as Source.Location.filePath is, and File.Path refuses what a #filePath remapping or an empty location may hold.
         testFilePath: Swift.String,
         function: Swift.String,
         name: Swift.String?,
@@ -127,8 +125,6 @@ extension Test.Snapshot.Storage {
     @available(*, deprecated, message: "counter: is a Cardinal, and snapshotDirectory: is directory:")
     @_disfavoredOverload
     public static func path<C: BinaryInteger>(
-        // swift-linter:disable:next raw concept
-        // REASON: the #filePath text of the test's call site, forwarded by callers that captured it; a leaf as Source.Location.filePath is, and File.Path refuses what a #filePath remapping or an empty location may hold.
         testFilePath: Swift.String,
         function: Swift.String,
         name: Swift.String?,

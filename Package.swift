@@ -106,6 +106,8 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/store", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
+        .package(url: "https://github.com/rule-codes/text", branch: "main"),
+        .package(url: "https://github.com/rule-codes/numeric", branch: "main"),
     ],
     targets: [
         .target(
@@ -166,17 +168,20 @@ let package = Package(
             dependencies: [
                 .target(name: "Tests"),
                 .target(name: "Tests Apple Testing Bridge"),
-                .product(name: "ISO 9899", package: "iso-9899"),
-                .product(name: "Snapshot", package: "snapshot"),
-                .product(name: "SwiftParser", package: "swift-syntax"),
-                .product(name: "SwiftSyntax", package: "swift-syntax"),
-                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax"),
+                .product(name: "ISO 9899", package: "iso-9899", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "File System", package: "file-system", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "Snapshot", package: "snapshot", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "Test", package: "test", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "SwiftSyntax", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "SwiftSyntaxBuilder", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),
             ]
         ),
         .target(
             name: "Tests Apple Testing Bridge",
             dependencies: [
                 .target(name: "Tests"),
+                .product(name: "Test", package: "test"),
                 .product(name: "Environment Test Apple", package: "environment"),
                 .product(name: "Dependency", package: "dependency"),
             ]
@@ -197,6 +202,12 @@ let package = Package(
                 .target(name: "Tests Inline Snapshot"),
                 .target(name: "Tests Test Support"),
                 .product(name: "HTML Render", package: "html-render"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "Time", package: "time"),
+                .product(name: "File System", package: "file-system"),
+                .product(name: "Text", package: "text"),
+                .product(name: "Numeric", package: "numeric"),
+                .product(name: "Cardinal", package: "cardinal"),
             ],
             path: "Tests/Tests Tests"
         ),

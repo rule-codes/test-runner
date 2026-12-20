@@ -1,4 +1,5 @@
 #if SwiftSyntax
+    import File_System
     public import Snapshot
     public import Test
 
@@ -13,6 +14,7 @@
         column: Int = #column,
         function: Swift.String = #function
     ) async -> Swift.String? {
+        let path = File.Path(stringLiteral: filePath)
         let mode = Test::Test.Snapshot.Configuration.resolve(recording: recording)
 
         let primaryActual = await faceted.primary.capture(value)
@@ -23,7 +25,7 @@
             strategy: faceted.primary,
             name: primaryName,
             mode: mode,
-            filePath: filePath,
+            filePath: path,
             function: function
         ) {
             return "[primary] \(failure)"
@@ -40,7 +42,7 @@
                     strategy: facetStrategy,
                     expected: expectedClosure,
                     mode: mode,
-                    filePath: filePath,
+                    filePath: path,
                     line: line,
                     column: column,
                     function: function
@@ -54,7 +56,7 @@
                     strategy: facetStrategy,
                     name: facetFullName,
                     mode: mode,
-                    filePath: filePath,
+                    filePath: path,
                     function: function
                 ) {
                     return "[\(facetName)] \(failure)"

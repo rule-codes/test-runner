@@ -9,13 +9,13 @@
             strategy: Snapshot.Strategy<Value, Format>,
             name: Swift.String,
             mode: Test::Test.Snapshot.Recording,
-            filePath: Swift.String,
+            filePath: File.Path,
             function: Swift.String,
             directory: File.Path? = nil,
             subdirectory: File.Path.Component? = nil
         ) -> Swift.String? {
             let snapshotPath = path(
-                testFilePath: filePath,
+                testFilePath: Swift.String(filePath),
                 function: function,
                 name: name,
                 counter: 0,
