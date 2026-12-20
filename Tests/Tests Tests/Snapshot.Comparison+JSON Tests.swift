@@ -148,7 +148,7 @@ extension `Snapshot.Comparison+JSON Tests`.Integration {
         #expect(strategy.suffix == "json")
     }
 
-    @Test func `structural strategy captures JSON string`() async {
+    @Test(.timeLimit(.minutes(1))) func `structural strategy captures JSON string`() async {
         let strategy = Snapshot.Strategy<Test::Test.Benchmark.Measurement, Swift.String>
             .structural
         let captured = await strategy.capture(Test::Test.Benchmark.Measurement(durations: [.milliseconds(500)]))

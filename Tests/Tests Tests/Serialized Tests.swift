@@ -9,7 +9,7 @@ struct `Serialized Tests` {
         let started = Mutex<[Int]>([])
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     @MainActor
     func `tasks enqueued during the operation run in the order they were made`() async {
         let order = Order()

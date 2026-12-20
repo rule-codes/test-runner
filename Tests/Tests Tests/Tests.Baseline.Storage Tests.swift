@@ -65,7 +65,7 @@ extension `Tests.Baseline.Storage Tests`.Test.Unit {
         #expect(Swift.String(path).hasSuffix("arm64-10c-debug-nnbd-sms.json"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `save and load roundtrip preserves durations`() throws {
         let measurement = Test::Test.Benchmark.Measurement(durations: [
             .seconds(1), .seconds(2), .seconds(3),
@@ -88,7 +88,7 @@ extension `Tests.Baseline.Storage Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `save creates parent directories`() throws {
         let measurement = Test::Test.Benchmark.Measurement(durations: [.seconds(1)])
 

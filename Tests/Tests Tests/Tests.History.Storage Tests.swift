@@ -52,7 +52,7 @@ extension `Tests.History.Storage Tests`.Test.Unit {
         #expect(str.contains("Inner"))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `append and load roundtrip preserves records`() throws {
         let id = Test::Test.ID.stub("benchTest", module: "Mod")
         let measurement = Test::Test.Benchmark.Measurement(durations: [
@@ -90,7 +90,7 @@ extension `Tests.History.Storage Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `append accumulates multiple records`() throws {
         let id = Test::Test.ID.stub("t", module: "M")
         let environment = Test::Test.Environment.capture()
@@ -125,7 +125,7 @@ extension `Tests.History.Storage Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `append creates parent directories`() throws {
         let id = Test::Test.ID.stub("t", module: "Deep")
         let environment = Test::Test.Environment.capture()

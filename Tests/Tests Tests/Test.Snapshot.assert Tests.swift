@@ -14,7 +14,7 @@
 
     extension Test::Test.Snapshot.`Snapshot Tests`.Unit {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `HTML strategy renders a document through snapshot`() async {
             let collector = Test::Test.Expectation.Collector()
             _ = await Test::Test.Expectation.Collector.with(collector) {
@@ -44,7 +44,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `snapshot registers passing expectation with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             _ = await Test::Test.Expectation.Collector.with(collector) {
@@ -64,7 +64,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `snapshot registers failing expectation with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             _ = await Test::Test.Expectation.Collector.with(collector) {
@@ -84,7 +84,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `snapshot registers multiple expectations with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             await Test::Test.Expectation.Collector.with(collector) {
@@ -113,7 +113,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `record all passes for an inline snapshot as it does for a file-backed one`() async {
             let collector = Test::Test.Expectation.Collector()
             await Test::Test.Expectation.Collector.with(collector) {
@@ -142,7 +142,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a missing inline snapshot is recorded and passes as a missing file-backed one does`() async {
             let collector = Test::Test.Expectation.Collector()
             _ = await Test::Test.Expectation.Collector.with(collector) {
@@ -161,7 +161,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a non-String file-backed snapshot is stored under the configured subdirectory`() async {
             let filePath = "/tmp/swift-tests-unit/SnapshotSubdirectory.swift"
             let subdirectory = File.Path.Component(unchecked: "Configured")

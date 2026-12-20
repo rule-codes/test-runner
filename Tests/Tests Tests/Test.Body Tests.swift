@@ -24,7 +24,7 @@ extension Test::Test.Body.`Body Tests`.Unit {
         #expect(!body.isSync)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `sync body run succeeds`() async throws {
         let body = Test::Test.Body.sync {}
         do throws(Test::Test.Body.Error) {
@@ -34,7 +34,7 @@ extension Test::Test.Body.`Body Tests`.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `async body run succeeds`() async throws {
         let body = Test::Test.Body.async {}
         do throws(Test::Test.Body.Error) {
@@ -44,7 +44,7 @@ extension Test::Test.Body.`Body Tests`.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `sync body catches thrown error`() async {
         struct TestError: Swift.Error, Swift.CustomStringConvertible {
             var description: Swift.String { "test failure" }
@@ -64,7 +64,7 @@ extension Test::Test.Body.`Body Tests`.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `async body catches thrown error`() async {
         struct TestError: Swift.Error, Swift.CustomStringConvertible {
             var description: Swift.String { "async failure" }
@@ -86,7 +86,7 @@ extension Test::Test.Body.`Body Tests`.Unit {
 }
 
 extension Test::Test.Body.`Body Tests`.`Edge Case` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `caught error stores type and description`() async {
         struct SpecificError: Swift.Error, Swift.CustomStringConvertible {
             let detail: Swift.String

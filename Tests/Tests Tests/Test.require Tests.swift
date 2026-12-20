@@ -11,7 +11,7 @@ extension Test::Test {
 
 extension Test::Test.`require Tests`.Integration {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `failing require causes test failure`() async {
         var registry = Test::Test.Plan.Registry()
         registry.add(id: .stub("failingRequire")) {
@@ -27,7 +27,7 @@ extension Test::Test.`require Tests`.Integration {
         #expect(result.failed == 1)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `failing require emits expectationChecked event`() async {
         var registry = Test::Test.Plan.Registry()
         registry.add(id: .stub("requireEvent")) {
@@ -48,7 +48,7 @@ extension Test::Test.`require Tests`.Integration {
         )
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `failing require emits issueRecorded with expectationFailed`() async {
         var registry = Test::Test.Plan.Registry()
         registry.add(id: .stub("requireIssue")) {
@@ -71,7 +71,7 @@ extension Test::Test.`require Tests`.Integration {
         )
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `failing require does not emit redundant errorCaught`() async {
         var registry = Test::Test.Plan.Registry()
         registry.add(id: .stub("noRedundant")) {
@@ -94,7 +94,7 @@ extension Test::Test.`require Tests`.Integration {
         )
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `independent throw still emits errorCaught`() async {
         struct TestError: Swift.Error {}
 
@@ -119,7 +119,7 @@ extension Test::Test.`require Tests`.Integration {
         )
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `passing require records passing expectation`() async {
         var registry = Test::Test.Plan.Registry()
         registry.add(id: .stub("passingRequire")) {
