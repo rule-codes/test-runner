@@ -8,14 +8,14 @@ where Input: WHATWG.HTML.Document.`Protocol`, Output == Swift.String {
         .html()
     }
 
-    static func html(configuration: WHATWG.HTML.Context.Configuration = .pretty) -> Self {
+    static func html(configuration: WHATWG.HTML.Render.Configuration = .pretty) -> Self {
         Self(
             suffix: "html",
             representation: .text,
             comparison: .lines,
             capture: { (value: Input) -> Swift.String in
-                WHATWG.HTML.Context.Configuration.$current.withValue(configuration) {
-                    do throws(WHATWG.HTML.Context.Configuration.Error) {
+                WHATWG.HTML.Render.Configuration.$current.withValue(configuration) {
+                    do throws(WHATWG.HTML.Render.Configuration.Error) {
                         return try Swift.String(value, configuration: configuration)
                     } catch {
                         Issue.record("HTML rendering failed: \(error)")
@@ -32,14 +32,14 @@ extension Snapshot.Strategy where Input: WHATWG.HTML.View, Output == Swift.Strin
         .html()
     }
 
-    static func html(configuration: WHATWG.HTML.Context.Configuration = .pretty) -> Self {
+    static func html(configuration: WHATWG.HTML.Render.Configuration = .pretty) -> Self {
         Self(
             suffix: "html",
             representation: .text,
             comparison: .lines,
             capture: { (value: Input) -> Swift.String in
-                WHATWG.HTML.Context.Configuration.$current.withValue(configuration) {
-                    do throws(WHATWG.HTML.Context.Configuration.Error) {
+                WHATWG.HTML.Render.Configuration.$current.withValue(configuration) {
+                    do throws(WHATWG.HTML.Render.Configuration.Error) {
                         return try Swift.String(value, configuration: configuration)
                     } catch {
                         Issue.record("HTML rendering failed: \(error)")
