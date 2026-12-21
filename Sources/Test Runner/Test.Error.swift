@@ -2,7 +2,7 @@ import Binary
 import Dependency
 import Formatter
 import IEC_80000_13_Formatting
-import Memory_Mapping
+import Kernel_Memory_Allocation
 
 extension Test {
     @frozen public enum Error: Swift.Error, CustomStringConvertible {

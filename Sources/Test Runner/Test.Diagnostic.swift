@@ -1,7 +1,7 @@
 public import Cardinal
 import Console
 import Formatter
-public import Memory_Mapping
+public import Kernel_Memory_Allocation
 public import Sample
 import Tagged
 import Time
@@ -30,7 +30,7 @@ extension Test {
 
         public let exceedanceFactor: Double?
 
-        public let allocations: [Memory.Allocation.Statistics]?
+        public let allocations: [Memory.Allocation.Statistics.Delta]?
 
         public let baseline: Test.Benchmark.Measurement?
 
@@ -49,7 +49,7 @@ extension Test {
             trend: Test.Benchmark.Trend,
             threshold: Swift.Duration?,
             exceedanceFactor: Double?,
-            allocations: [Memory.Allocation.Statistics]?,
+            allocations: [Memory.Allocation.Statistics.Delta]?,
             baseline: Test.Benchmark.Measurement? = nil,
             comparison: Test.Comparison? = nil,
             historyAnalysis: Test.History.Analysis? = nil
@@ -87,7 +87,7 @@ extension Test.Diagnostic {
         trend: Test.Benchmark.Trend,
         threshold: Swift.Duration?,
         exceedanceFactor: Double?,
-        allocations: [Memory.Allocation.Statistics]?,
+        allocations: [Memory.Allocation.Statistics.Delta]?,
         baseline: Test.Benchmark.Measurement? = nil,
         comparison: Test.Comparison? = nil,
         historyAnalysis: Test.History.Analysis? = nil

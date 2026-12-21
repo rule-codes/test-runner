@@ -1,7 +1,7 @@
 import Dependency
 import File_System
 import Kernel
-import Memory_Mapping
+import Kernel_Memory_Allocation
 import Thread
 
 #if os(Windows)
@@ -96,7 +96,7 @@ extension Test.Trait.Scope.Provider {
 
         var durations: [Swift.Duration] = []
         durations.reserveCapacity(config.iteration.count)
-        var allocationStats: [Memory.Allocation.Statistics]? =
+        var allocationStats: [Memory.Allocation.Statistics.Delta]? =
             config.evaluation.trackAllocations ? [] : nil
 
         while durations.count < config.iteration.count {

@@ -65,10 +65,6 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/executor", branch: "main"),
-        .package(
-            url: "https://github.com/rule-codes/memory-mapping",
-            branch: "main"
-        ),
         .package(url: "https://github.com/rule-codes/console", branch: "main"),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
         .package(
@@ -153,7 +149,7 @@ let package = Package(
                     condition: .when(platforms: [.windows])
                 ),
                 .product(name: "Console", package: "console"),
-                .product(name: "Memory Mapping", package: "memory-mapping"),
+                .product(name: "Kernel Memory Allocation", package: "kernel"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "Thread", package: "thread"),
                 .product(name: "IEC 80000-13 Formatting", package: "iec-80000-13"),
