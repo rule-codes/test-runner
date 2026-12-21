@@ -105,6 +105,10 @@ public func require<T: Equatable>(
     column: Int = #column
 ) throws(Test.Requirement.Failed) {
     let location = Source.Location(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
+    let collector = Test.Expectation.Collector.current
+    let holds = lhs == rhs
+
+    guard !holds || collector != nil else { return }
 
     let expression = Test.Expression(
         id: _nextExpressionID(),
@@ -117,7 +121,7 @@ public func require<T: Equatable>(
     )
     let expectationID = _nextExpectationID()
 
-    guard lhs == rhs else {
+    guard holds else {
         let message =
             comment
             ?? Test.Text([
@@ -139,7 +143,7 @@ public func require<T: Equatable>(
             isPassing: false,
             failure: failure
         )
-        Test.Expectation.Collector.current?.record(expectation)
+        collector?.record(expectation)
         Test.Expectation._reportExternalFailure(
             comment.map { "Values are not equal: \($0)" }
                 ?? "Values are not equal: expected \(rhs), got \(lhs)",
@@ -155,5 +159,5 @@ public func require<T: Equatable>(
         expression: expression,
         isPassing: true
     )
-    Test.Expectation.Collector.current?.record(expectation)
+    collector?.record(expectation)
 }
