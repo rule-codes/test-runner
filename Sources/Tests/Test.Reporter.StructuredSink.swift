@@ -124,23 +124,23 @@ extension Test.Reporter {
         }
 
         private static func envelope(_ event: Test.Event, _ kind: Swift.String, payload: JSON = .null) -> JSON {
-            let id: (Swift.String, JSON) = ("id", .string(event.identifier.description))
-            let parent: (Swift.String, JSON) = ("parent_id", event.parent.map { .string($0.description) } ?? .null)
-            if payload.isNull {
-                return .object([
-                    ("version", .number(1)),
-                    id,
-                    parent,
-                    ("kind", .string(kind)),
-                ])
-            }
-            return .object([
+            var fields: [(Swift.String, JSON)] = [
                 ("version", .number(1)),
-                id,
-                parent,
+                ("id", .string(event.identifier.description)),
+                ("parent_id", event.parent.map { .string($0.description) } ?? .null),
                 ("kind", .string(kind)),
-                ("payload", payload),
-            ])
+            ]
+            if let wall = event.wall {
+                fields.append(("wall_seconds", .number(Swift.Int(wall.seconds))))
+                fields.append(("wall_nanoseconds", .number(Swift.Int(wall.nanoseconds))))
+            }
+            if let monotonic = event.monotonic {
+                fields.append(("monotonic_ns", .number(Test.Reporter.nanoseconds(monotonic))))
+            }
+            if !payload.isNull {
+                fields.append(("payload", payload))
+            }
+            return .object(fields)
         }
 
         private static func testFields(_ event: Test.Event) -> [(Swift.String, JSON)] {

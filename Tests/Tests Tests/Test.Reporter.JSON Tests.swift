@@ -2,6 +2,7 @@ import File_System
 import JSON
 import Testing
 import Tests_Test_Support
+import Time
 
 @testable import Tests
 
@@ -36,6 +37,25 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         let record = Test::Test.Reporter.jsonRecord(for: event)
 
         #expect(record.serialize().contains(#""elapsed_ns":2500000000"#))
+    }
+
+    @Test
+    func `an event's wall-clock and monotonic times are written`() throws {
+        let wall = try Time::Time.Instant(secondsSinceUnixEpoch: 1_700_000_000, nanosecondFraction: 5)
+        let event = Test::Test.Event(kind: .run.started, wall: wall, monotonic: .milliseconds(1500))
+        let text = Test::Test.Reporter.jsonRecord(for: event).serialize()
+
+        #expect(text.contains(#""wall_seconds":1700000000"#))
+        #expect(text.contains(#""wall_nanoseconds":5"#))
+        #expect(text.contains(#""monotonic_ns":1500000000"#))
+    }
+
+    @Test
+    func `an event without times writes none`() {
+        let text = Test::Test.Reporter.jsonRecord(for: Test::Test.Event(kind: .run.started)).serialize()
+
+        #expect(!text.contains("wall_"))
+        #expect(!text.contains("monotonic_ns"))
     }
 }
 

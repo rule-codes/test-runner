@@ -29,13 +29,13 @@ extension Test.Runner {
 
         let startTime = Clock::Clock.Continuous.now
 
-        let runStarted = Test.Event(kind: .run.started, elapsed: .zero)
+        let runStarted = Test.Event.stamped(kind: .run.started, elapsed: .zero)
         let run = runStarted.identifier
         await sender.send(runStarted)
-        await sender.send(Test.Event(parent: run, kind: .planCreated, elapsed: elapsed(since: startTime)))
+        await sender.send(Test.Event.stamped(parent: run, kind: .planCreated, elapsed: elapsed(since: startTime)))
 
         await sender.send(
-            Test.Event(
+            Test.Event.stamped(
                 parent: run,
                 kind: .plan,
                 elapsed: elapsed(since: startTime),
@@ -57,14 +57,14 @@ extension Test.Runner {
                 Counters()
             }
 
-        await sender.send(Test.Event(parent: run, kind: .run.ended, elapsed: elapsed(since: startTime)))
+        await sender.send(Test.Event.stamped(parent: run, kind: .run.ended, elapsed: elapsed(since: startTime)))
 
         let diagnostics = await Tests.Diagnostic.Collector.shared.drain()
         for diagnostic in diagnostics {
             print(diagnostic.formatted())
 
             await sender.send(
-                Test.Event(
+                Test.Event.stamped(
                     parent: run,
                     kind: .performance,
                     elapsed: elapsed(since: startTime),
@@ -77,7 +77,7 @@ extension Test.Runner {
             Tests.Diagnostic.summary(diagnostics)
 
             await sender.send(
-                Test.Event(
+                Test.Event.stamped(
                     parent: run,
                     kind: .benchmarks,
                     elapsed: elapsed(since: startTime)
@@ -86,7 +86,7 @@ extension Test.Runner {
         }
 
         await sender.send(
-            Test.Event(
+            Test.Event.stamped(
                 parent: run,
                 kind: .summary,
                 elapsed: elapsed(since: startTime),
@@ -131,7 +131,7 @@ extension Test.Runner {
 
             if !isEnabled(traits) {
                 await sender.send(
-                    Test.Event(
+                    Test.Event.stamped(
                         id: node.id,
                         parent: parent,
                         kind: .test.skipped,
@@ -143,7 +143,7 @@ extension Test.Runner {
             }
 
             guard node.body != nil else {
-                let started = Test.Event(
+                let started = Test.Event.stamped(
                     id: node.id,
                     parent: parent,
                     kind: .test.started,
@@ -162,7 +162,7 @@ extension Test.Runner {
                 )
 
                 await sender.send(
-                    Test.Event(
+                    Test.Event.stamped(
                         id: node.id,
                         parent: started.identifier,
                         kind: .test.ended,
@@ -296,7 +296,7 @@ extension Test.Runner {
         sender: Test.Reporter.Sink.Sender,
         startTime: Clock::Clock.Continuous.Instant
     ) async -> Counters {
-        let started = Test.Event(
+        let started = Test.Event.stamped(
             id: node.id,
             parent: parent,
             kind: .test.started,
@@ -333,7 +333,7 @@ extension Test.Runner {
 
             if !isRequirementFailure {
                 await sender.send(
-                    Test.Event(
+                    Test.Event.stamped(
                         id: node.id,
                         parent: started.identifier,
                         kind: .issueRecorded,
@@ -355,7 +355,7 @@ extension Test.Runner {
 
         for expectation in expectations {
             await sender.send(
-                Test.Event(
+                Test.Event.stamped(
                     id: node.id,
                     parent: started.identifier,
                     kind: .expectationChecked,
@@ -366,7 +366,7 @@ extension Test.Runner {
 
             if expectation.isFailing {
                 await sender.send(
-                    Test.Event(
+                    Test.Event.stamped(
                         id: node.id,
                         parent: started.identifier,
                         kind: .issueRecorded,
@@ -388,7 +388,7 @@ extension Test.Runner {
             }
 
         await sender.send(
-            Test.Event(
+            Test.Event.stamped(
                 id: node.id,
                 parent: started.identifier,
                 kind: .test.ended,

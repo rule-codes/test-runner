@@ -47,14 +47,25 @@ extension Test.Reporter {
             fields.append(("result", .string("\(result)")))
         }
 
+        if let wall = event.wall {
+            fields.append(("wall_seconds", .number(Swift.Int(wall.seconds))))
+            fields.append(("wall_nanoseconds", .number(Swift.Int(wall.nanoseconds))))
+        }
+
+        if let monotonic = event.monotonic {
+            fields.append(("monotonic_ns", .number(nanoseconds(monotonic))))
+        }
+
         if let duration = event.elapsed {
-            let components = duration.components
-            let nanoseconds =
-                Swift.Int(components.seconds) * 1_000_000_000
-                + Swift.Int(components.attoseconds / 1_000_000_000)
-            fields.append(("elapsed_ns", .number(nanoseconds)))
+            fields.append(("elapsed_ns", .number(nanoseconds(duration))))
         }
 
         return .object(fields)
+    }
+
+    static func nanoseconds(_ duration: Swift.Duration) -> Swift.Int {
+        let components = duration.components
+        return Swift.Int(components.seconds) * 1_000_000_000
+            + Swift.Int(components.attoseconds / 1_000_000_000)
     }
 }
