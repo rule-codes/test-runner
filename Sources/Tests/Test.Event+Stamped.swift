@@ -28,7 +28,8 @@ extension Test.Event {
         reason: Test.Text? = nil,
         expectation: Test.Expectation? = nil,
         issue: Test.Issue? = nil,
-        payload: Swift.String? = nil
+        payload: Swift.String? = nil,
+        attachment: Test.Attachment? = nil
     ) -> Test.Event {
         Test.Event(
             id: id,
@@ -43,7 +44,8 @@ extension Test.Event {
             reason: reason,
             expectation: expectation,
             issue: issue,
-            payload: payload
+            payload: payload,
+            attachment: attachment
         )
     }
 }

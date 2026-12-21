@@ -44,13 +44,13 @@
                 }
 
                 if let difference = strategy.comparison.difference(referenceFormat, actual) {
-                    Test::Test.Attachment.collector.record(
+                    Test::Test.Attachment.record(
                         .init(
                             name: "actual.\(strategy.suffix ?? "bin")",
                             bytes: actualBytes
                         )
                     )
-                    Test::Test.Attachment.collector.record(
+                    Test::Test.Attachment.record(
                         .init(name: "snapshot-diff.txt", string: difference.description)
                     )
                     return difference.message(

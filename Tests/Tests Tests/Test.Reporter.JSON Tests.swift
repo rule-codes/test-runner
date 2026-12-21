@@ -118,6 +118,26 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         }
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func `an attachment is written to its own file named after its event and the record refers to it`() async throws {
+        try await File.Directory.temporary { dir async throws in
+            let path = dir.path / "report.jsonl"
+            let sink = Test::Test.Reporter.structured(to: path).sink()
+            let event = Test::Test.Event(
+                kind: .attachmentRecorded,
+                attachment: Test::Test.Attachment(name: "diff.txt", string: "hello")
+            )
+
+            await sink.send(event)
+
+            let file = "\(event.identifier.description).txt"
+            #expect(try Self.text(at: dir.path / File.Path.Component(unchecked: file)) == "hello")
+            #expect(try Self.text(at: path).contains(file))
+
+            await sink.finish()
+        }
+    }
+
     static func text(at path: File.Path) throws -> Swift.String {
         try File(path).read.full { span in
             span.withUnsafeBufferPointer { unsafe Swift.String(decoding: $0, as: UTF8.self) }

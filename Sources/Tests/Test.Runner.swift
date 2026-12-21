@@ -314,12 +314,29 @@ extension Test.Runner {
         )
 
         let collector = Test.Expectation.Collector()
+        let (attachments, attachmentContinuation) = AsyncStream.makeStream(of: Test.Attachment.self)
+        let attachmentCollector = Test.Attachment.Collector(observer: { attachmentContinuation.yield($0) })
+        let forwarder = Task {
+            for await attachment in attachments {
+                await sender.send(
+                    Test.Event.stamped(
+                        id: node.id,
+                        parent: started.identifier,
+                        kind: .attachmentRecorded,
+                        elapsed: elapsed(since: startTime),
+                        attachment: attachment
+                    )
+                )
+            }
+        }
         var bodyThrew = false
 
         let testResult: Test.Event.Result
         do throws(Self.Error) {
             try await Test.Expectation.Collector.with(collector) { () async throws(Self.Error) in
-                try await run(entry, traits: traits)
+                try await Test.Attachment.with(attachmentCollector) { () async throws(Self.Error) in
+                    try await run(entry, traits: traits)
+                }
             }
         } catch {
             bodyThrew = true
@@ -349,6 +366,9 @@ extension Test.Runner {
                 )
             }
         }
+
+        attachmentContinuation.finish()
+        await forwarder.value
 
         let expectations = collector.drain()
         let hasExpectationFailures = expectations.contains(where: \.isFailing)

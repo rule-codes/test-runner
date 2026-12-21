@@ -39,6 +39,31 @@ extension Test.Reporter.Destination {
 }
 
 extension Test.Reporter.Destination {
+    mutating func write(_ attachment: Test.Attachment, of event: Test.Event) -> Swift.String? {
+        guard let path, let directory = path.parent else { return nil }
+        let name = Self.fileName(for: attachment, of: event)
+        let file = directory / File.Path.Component(unchecked: name)
+        do throws(File.System.Write.Atomic.Error) {
+            try File(file).write.atomic(contentsOf: attachment.bytes)
+            return name
+        } catch {
+            report(error, path: file)
+            return nil
+        }
+    }
+
+    private static func fileName(for attachment: Test.Attachment, of event: Test.Event) -> Swift.String {
+        let identifier = event.identifier.description
+        guard let dot = attachment.name.lastIndex(of: "."), dot != attachment.name.startIndex else {
+            return identifier
+        }
+        let suffix = attachment.name[dot...]
+        guard suffix.count > 1, !suffix.contains("/") else { return identifier }
+        return identifier + suffix
+    }
+}
+
+extension Test.Reporter.Destination {
     private mutating func report(_ error: some Swift.Error, path: Path::Path) {
         guard !failed else { return }
         failed = true

@@ -19,14 +19,25 @@ extension Test.Reporter {
         }
 
         func send(_ event: Test.Event) async {
-            guard let record = Self.record(for: event) else { return }
+            let file = event.attachment.flatMap { destination.write($0, of: event) }
+            guard let record = Self.record(for: event, attachmentFile: file) else { return }
             destination.write(record.serialize() + "\n")
         }
 
         func finish() async {}
 
-        private static func record(for event: Test.Event) -> JSON? {
+        private static func record(for event: Test.Event, attachmentFile: Swift.String? = nil) -> JSON? {
             switch event.kind {
+            case .attachmentRecorded:
+                guard let attachment = event.attachment else { return nil }
+                return envelope(
+                    event,
+                    "attachmentRecorded",
+                    payload: .object(
+                        testFields(event) + Test.Reporter.attachmentFields(attachment, file: attachmentFile)
+                    )
+                )
+
             case .run.started:
                 return envelope(event, "runStarted")
 
