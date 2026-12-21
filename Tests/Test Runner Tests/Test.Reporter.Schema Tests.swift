@@ -138,11 +138,11 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
     }
 
     static let document = object(
-        [JSON_Schema.Member(name: "events", schema: .object(.init([.type(.one(.array)), .items(schema(of: Test::Test.Reporter.Record.coder.shape))])))],
+        [JSON_Schema::JSON_Schema.Member(name: "events", schema: .object(.init([.type(.one(.array)), .items(schema(of: Test::Test.Reporter.Record.coder.shape))])))],
         required: ["events"]
     )
 
-    static let record = JSON_Schema.object(
+    static let record = JSON_Schema::JSON_Schema.object(
         .init([
             .oneOf([
                 kind("runStarted", payload: nil),
@@ -171,7 +171,7 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
         )
     }
 
-    static func object(_ members: [JSON_Schema.Member], required: [Swift.String]) -> JSON_Schema {
+    static func object(_ members: [JSON_Schema::JSON_Schema.Member], required: [Swift.String]) -> JSON_Schema {
         .object(.init([.type(.one(.object)), .properties(members), .required(required), .additionalProperties(.boolean(false))]))
     }
 
