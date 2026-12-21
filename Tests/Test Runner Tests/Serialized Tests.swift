@@ -6,6 +6,7 @@ import Testing
 struct `Serialized Tests` {
 
     final class Order: Sendable {
+        // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         let started = Mutex<[Int]>([])
     }
 
