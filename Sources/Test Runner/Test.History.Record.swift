@@ -6,7 +6,7 @@ extension Test.History {
     @frozen public struct Record: Sendable {
         public let timestamp: Time::Time.Instant
 
-        public let testID: Test.ID
+        public let test: Test.ID
 
         public let metric: Test.Benchmark.Metric
 
@@ -22,7 +22,7 @@ extension Test.History {
 
         public init(
             timestamp: Time::Time.Instant,
-            testID: Test.ID,
+            test: Test.ID,
             metric: Test.Benchmark.Metric,
             value: Swift.Duration,
             measurement: Test.Benchmark.Measurement,
@@ -31,7 +31,7 @@ extension Test.History {
             outliers: Cardinal?
         ) {
             self.timestamp = timestamp
-            self.testID = testID
+            self.test = test
             self.metric = metric
             self.value = value
             self.measurement = measurement
@@ -46,7 +46,7 @@ extension Test.History.Record {
     @available(*, deprecated, message: "the metric's value is value:, and outliers: is a Cardinal?")
     public init(
         timestamp: Time::Time.Instant,
-        testID: Test.ID,
+        test: Test.ID,
         metric: Test.Benchmark.Metric,
         metricValue: Swift.Duration,
         measurement: Test.Benchmark.Measurement,
@@ -56,7 +56,7 @@ extension Test.History.Record {
     ) {
         self.init(
             timestamp: timestamp,
-            testID: testID,
+            test: test,
             metric: metric,
             value: metricValue,
             measurement: measurement,

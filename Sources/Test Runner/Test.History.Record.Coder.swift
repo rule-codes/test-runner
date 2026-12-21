@@ -37,7 +37,7 @@ extension Test.History.Record {
                     secondsSinceUnixEpoch: Int64(whole),
                     nanosecondFraction: Int32((output.0 - whole) * 1_000_000_000)
                 ),
-                testID: Test.ID(
+                test: Test.ID(
                     module: id.0,
                     suite: id.1,
                     name: id.2,
@@ -57,7 +57,7 @@ extension Test.History.Record {
             try object.serialize(
                 (
                     seconds,
-                    (output.testID.module, output.testID.suite, output.testID.name),
+                    (output.test.module, output.test.suite, output.test.name),
                     "\(output.metric)",
                     output.value.in.seconds,
                     output.measurement.durations.map { $0.in.seconds },

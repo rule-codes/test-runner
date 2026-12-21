@@ -184,7 +184,7 @@ extension Test.Trait.Scope.Provider {
         if Test.History.Storage.isEnabled {
             let record = Test.History.Record(
                 timestamp: Test.Event.realtime(),
-                testID: entry.id,
+                test: entry.id,
                 metric: config.evaluation.metric,
                 value: metricValue,
                 measurement: measurement,

@@ -28,7 +28,7 @@ extension `Test.History.Record Tests`.Test.Unit {
                 secondsSinceUnixEpoch: 1_710_100_000,
                 nanosecondFraction: 500_000_000
             ),
-            testID: id,
+            test: id,
             metric: .median,
             value: .milliseconds(11),
             measurement: measurement,
@@ -47,9 +47,9 @@ extension `Test.History.Record Tests`.Test.Unit {
                     nanosecondFraction: 500_000_000
                 ))
         )
-        #expect(roundtripped.testID.module == "MyModule")
-        #expect(roundtripped.testID.suite == "MySuite")
-        #expect(roundtripped.testID.name == "benchTest")
+        #expect(roundtripped.test.module == "MyModule")
+        #expect(roundtripped.test.suite == "MySuite")
+        #expect(roundtripped.test.name == "benchTest")
         #expect(roundtripped.measurement.durations.count == 3)
         #expect(roundtripped.coefficientOfVariation == 3.2)
         #expect(roundtripped.outliers == 0)
@@ -65,7 +65,7 @@ extension `Test.History.Record Tests`.Test.Unit {
 
         let original = Test::Test.History.Record(
             timestamp: Time::Time.Instant(secondsSinceUnixEpoch: 1_710_100_000),
-            testID: id,
+            test: id,
             metric: .p95,
             value: .milliseconds(50),
             measurement: measurement,
@@ -93,7 +93,7 @@ extension `Test.History.Record Tests`.Test.Unit {
         for metric in metrics {
             let record = Test::Test.History.Record(
                 timestamp: Time::Time.Instant(secondsSinceUnixEpoch: 1),
-                testID: id,
+                test: id,
                 metric: metric,
                 value: .seconds(1),
                 measurement: measurement,
@@ -121,7 +121,7 @@ extension `Test.History.Record Tests`.Test.`Edge Case` {
 
         let record = Test::Test.History.Record(
             timestamp: Time::Time.Instant(secondsSinceUnixEpoch: 1),
-            testID: id,
+            test: id,
             metric: .median,
             value: .seconds(1),
             measurement: measurement,
@@ -132,7 +132,7 @@ extension `Test.History.Record Tests`.Test.`Edge Case` {
 
         let roundtripped = try Test::Test.History.Record.coder.parse(try JSON.text(record))
 
-        #expect(roundtripped.testID.suite == nil)
+        #expect(roundtripped.test.suite == nil)
     }
 
     @Test
@@ -143,7 +143,7 @@ extension `Test.History.Record Tests`.Test.`Edge Case` {
 
         let record = Test::Test.History.Record(
             timestamp: Time::Time.Instant(secondsSinceUnixEpoch: 1),
-            testID: id,
+            test: id,
             metric: .median,
             value: .seconds(1),
             measurement: measurement,

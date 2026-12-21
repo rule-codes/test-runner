@@ -24,7 +24,7 @@ private func _makeRecord(
 
     return Test::Test.History.Record(
         timestamp: Time::Time.Instant(secondsSinceUnixEpoch: secondsSinceUnixEpoch),
-        testID: id,
+        test: id,
         metric: .median,
         value: value,
         measurement: measurement,

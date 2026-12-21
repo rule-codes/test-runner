@@ -61,7 +61,7 @@ extension JSON {
         func `a history record leaves out what it has not measured`() throws {
             let record = Test::Test.History.Record(
                 timestamp: try Time::Time.Instant(secondsSinceUnixEpoch: 1, nanosecondFraction: 500_000_000),
-                testID: Test::Test.ID.stub("t", module: "M"),
+                test: Test::Test.ID.stub("t", module: "M"),
                 metric: .median,
                 value: .milliseconds(500),
                 measurement: Test::Test.Benchmark.Measurement(durations: [.milliseconds(500)]),
@@ -75,8 +75,8 @@ extension JSON {
             #expect(try JSON.text(record) == text)
             let read = try Test::Test.History.Record.coder.parse(text)
             #expect(read.timestamp == record.timestamp)
-            #expect(read.testID.module == "M")
-            #expect(read.testID.suite == nil)
+            #expect(read.test.module == "M")
+            #expect(read.test.suite == nil)
             #expect(read.environment == Self.environment)
             #expect(read.coefficientOfVariation == nil)
             #expect(read.outliers == nil)

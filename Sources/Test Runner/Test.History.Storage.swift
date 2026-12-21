@@ -50,7 +50,7 @@ extension Test.History.Storage {
     ) throws(Error) {
         let filePath = path(
             root: root,
-            testID: record.testID,
+            testID: record.test,
             fingerprint: record.environment.fingerprint
         )
 

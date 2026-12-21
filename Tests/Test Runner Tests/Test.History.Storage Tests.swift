@@ -62,7 +62,7 @@ extension `Test.History.Storage Tests`.Test.Unit {
 
         let record = Test::Test.History.Record(
             timestamp: Time::Time.Instant(secondsSinceUnixEpoch: 1_710_100_000),
-            testID: id,
+            test: id,
             metric: .median,
             value: .milliseconds(11),
             measurement: measurement,
@@ -83,7 +83,7 @@ extension `Test.History.Storage Tests`.Test.Unit {
             )
 
             #expect(records.count == 1)
-            #expect(records.first?.testID.name == "benchTest")
+            #expect(records.first?.test.name == "benchTest")
             #expect(
                 records.first?.timestamp == Time::Time.Instant(secondsSinceUnixEpoch: 1_710_100_000)
             )
@@ -104,7 +104,7 @@ extension `Test.History.Storage Tests`.Test.Unit {
                 ])
                 let record = Test::Test.History.Record(
                     timestamp: Time::Time.Instant(secondsSinceUnixEpoch: Int64(1_710_100_000 + i)),
-                    testID: id,
+                    test: id,
                     metric: .median,
                     value: .milliseconds(10 + i),
                     measurement: measurement,
@@ -133,7 +133,7 @@ extension `Test.History.Storage Tests`.Test.Unit {
 
         let record = Test::Test.History.Record(
             timestamp: Time::Time.Instant(secondsSinceUnixEpoch: 1),
-            testID: id,
+            test: id,
             metric: .median,
             value: .seconds(1),
             measurement: measurement,

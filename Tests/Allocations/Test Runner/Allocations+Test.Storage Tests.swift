@@ -17,7 +17,7 @@
         private static let environment = Test::Test.Environment.capture()
         private static let record = Test::Test.History.Record(
             timestamp: Time::Time.Instant(secondsSinceUnixEpoch: 1),
-            testID: Self.id,
+            test: Self.id,
             metric: .median,
             value: .milliseconds(1),
             measurement: Self.measurement,
@@ -123,13 +123,13 @@
         @Test
         func `Test.History.Record.init by hand`() {
             Self.record(
-                "Test.History.Record.init(timestamp:testID:metric:value:measurement:environment:coefficientOfVariation:outliers:)",
+                "Test.History.Record.init(timestamp:test:metric:value:measurement:environment:coefficientOfVariation:outliers:)",
                 expected: 0
             ) {
                 Benchmark.consume(
                     Test::Test.History.Record(
                         timestamp: Time::Time.Instant(secondsSinceUnixEpoch: 1),
-                        testID: Self.id,
+                        test: Self.id,
                         metric: .median,
                         value: .milliseconds(1),
                         measurement: Self.measurement,
