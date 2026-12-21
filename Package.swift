@@ -200,6 +200,7 @@ let package = Package(
             name: "Test Runner Tests",
             dependencies: [
                 .target(name: "Test Runner"),
+                .target(name: "Test Apple Testing Bridge"),
                 .target(name: "Test Inline Snapshot"),
                 .target(name: "Test Runner Test Support"),
                 .product(name: "HTML Render", package: "html-render"),

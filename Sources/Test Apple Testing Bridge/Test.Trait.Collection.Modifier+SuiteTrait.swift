@@ -13,8 +13,8 @@
             testCase: Testing.Test.Case?,
             performing function: @Sendable @concurrent () async throws -> Void
         ) async throws {
-            if let provideScope = _provideScope {
-                try await provideScope(function)
+            if let snapshots {
+                try await Test::Test.Snapshot.with(snapshots, operation: function)
             } else {
                 try await function()
             }

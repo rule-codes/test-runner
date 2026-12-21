@@ -1,32 +1,20 @@
 public import Cardinal
-import Dependency
 public import Sample
 
 extension Test.Trait.Collection {
     @frozen public struct Modifier: Sendable {
         internal let _apply: @Sendable (inout Test.Trait.Collection) -> Void
 
-        package let _provideScope:
-            (
-                @Sendable @concurrent (
-                    @Sendable @concurrent () async throws -> Void
-                ) async throws -> Void
-            )?
+        package let snapshots: Test.Snapshot.Configuration?
 
         public init(_ apply: @escaping @Sendable (inout Test.Trait.Collection) -> Void) {
             self._apply = apply
-            self._provideScope = nil
+            self.snapshots = nil
         }
 
-        package init(
-            apply: @escaping @Sendable (inout Test.Trait.Collection) -> Void,
-            provideScope:
-                @escaping @Sendable @concurrent (
-                    @Sendable @concurrent () async throws -> Void
-                ) async throws -> Void
-        ) {
-            self._apply = apply
-            self._provideScope = provideScope
+        internal init(snapshots configuration: Test.Snapshot.Configuration) {
+            self._apply = { $0[Test.Trait.Snapshot.self] = .init(configuration: configuration) }
+            self.snapshots = configuration
         }
     }
 }
@@ -99,19 +87,7 @@ extension Test.Trait.Collection.Modifier {
 
 extension Test.Trait.Collection.Modifier {
     public static func snapshots(configuration: Test.Snapshot.Configuration) -> Self {
-        Self(
-            apply: { collection in
-                collection[Test.Trait.Snapshot.self] = Test.Trait.Snapshot(
-                    configuration: configuration
-                )
-            },
-            provideScope: { function in
-                try await Dependency.Scope.with(
-                    { $0[Test.Snapshot.Configuration.Key.self] = configuration },
-                    operation: function
-                )
-            }
-        )
+        Self(snapshots: configuration)
     }
 
     public static func snapshots(record recording: Test.Snapshot.Recording) -> Self {
