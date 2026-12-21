@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "tests",
+    name: "test-runner",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
@@ -12,13 +12,13 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Tests", targets: ["Tests"]),
-        .library(name: "Tests Inline Snapshot", targets: ["Tests Inline Snapshot"]),
-        .library(name: "Tests Apple Testing Bridge", targets: ["Tests Apple Testing Bridge"]),
-        .library(name: "Tests Test Support", targets: ["Tests Test Support"]),
+        .library(name: "Test Runner", targets: ["Test Runner"]),
+        .library(name: "Test Inline Snapshot", targets: ["Test Inline Snapshot"]),
+        .library(name: "Test Apple Testing Bridge", targets: ["Test Apple Testing Bridge"]),
+        .library(name: "Test Runner Test Support", targets: ["Test Runner Test Support"]),
     ],
     traits: [
-        .trait(name: "SwiftSyntax", description: "Inline snapshots, which rewrite the test's source with swift-syntax")
+        .trait(name: "SwiftSyntax", description: "Test Inline Snapshot: inline snapshots, which rewrite the test's source with swift-syntax")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
@@ -112,7 +112,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "Tests",
+            name: "Test Runner",
             dependencies: [
                 .product(name: "Source", package: "source"),
                 .product(name: "Test", package: "test"),
@@ -165,10 +165,10 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Tests Inline Snapshot",
+            name: "Test Inline Snapshot",
             dependencies: [
-                .target(name: "Tests"),
-                .target(name: "Tests Apple Testing Bridge"),
+                .target(name: "Test Runner"),
+                .target(name: "Test Apple Testing Bridge"),
                 .product(name: "ISO 9899", package: "iso-9899", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "Snapshot", package: "snapshot", condition: .when(traits: ["SwiftSyntax"])),
@@ -179,29 +179,29 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Tests Apple Testing Bridge",
+            name: "Test Apple Testing Bridge",
             dependencies: [
-                .target(name: "Tests"),
+                .target(name: "Test Runner"),
                 .product(name: "Test", package: "test"),
                 .product(name: "Environment Test Apple", package: "environment"),
                 .product(name: "Dependency", package: "dependency"),
             ]
         ),
         .target(
-            name: "Tests Test Support",
+            name: "Test Runner Test Support",
             dependencies: [
-                .target(name: "Tests"),
+                .target(name: "Test Runner"),
                 .product(name: "Kernel Test Support", package: "kernel"),
                 .product(name: "File System Test Support", package: "file-system"),
             ],
             path: "Tests/Support"
         ),
         .testTarget(
-            name: "Tests Tests",
+            name: "Test Runner Tests",
             dependencies: [
-                .target(name: "Tests"),
-                .target(name: "Tests Inline Snapshot"),
-                .target(name: "Tests Test Support"),
+                .target(name: "Test Runner"),
+                .target(name: "Test Inline Snapshot"),
+                .target(name: "Test Runner Test Support"),
                 .product(name: "HTML Render", package: "html-render"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "JSON Schema", package: "json-schema"),
@@ -210,8 +210,7 @@ let package = Package(
                 .product(name: "Text", package: "text"),
                 .product(name: "Numeric", package: "numeric"),
                 .product(name: "Cardinal", package: "cardinal"),
-            ],
-            path: "Tests/Tests Tests"
+            ]
         ),
     ],
     swiftLanguageModes: [.v6]

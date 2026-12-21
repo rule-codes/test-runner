@@ -1,0 +1,46 @@
+import Test_Runner_Test_Support
+import Testing
+
+extension Test::Test.Environment {
+    @Suite
+    struct `Environment Tests` {
+        @Suite struct Unit {}
+    }
+}
+
+extension Test::Test.Environment.`Environment Tests`.Unit {
+    @Test
+    func `capture Returns Non Zero Values`() {
+        let env = Test::Test.Environment.capture()
+        #expect(!env.architecture.isEmpty)
+        #expect(env.processors.physical > 0)
+        #expect(env.processors.logical > 0)
+        #expect(env.memoryBytes > 0)
+        #expect(!env.version.system.isEmpty)
+        #expect(!env.version.swift.isEmpty)
+    }
+
+    @Test
+    func `optimization Matches Build Configuration`() {
+        let opt = Test::Test.Environment.Optimization.current
+        #if DEBUG
+            #expect(opt == .debug)
+        #else
+            #expect(opt == .release)
+        #endif
+    }
+}
+
+extension Test::Test.Environment.`Environment Tests`.Unit {
+    @Test
+    func `fingerprint Contains Architecture`() {
+        let env = Test::Test.Environment.capture()
+        #expect(env.fingerprint.contains(env.architecture))
+    }
+
+    @Test
+    func `fingerprint Contains Optimization`() {
+        let env = Test::Test.Environment.capture()
+        #expect(env.fingerprint.contains(env.optimization.rawValue))
+    }
+}

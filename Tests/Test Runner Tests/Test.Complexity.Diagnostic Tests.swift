@@ -1,0 +1,195 @@
+import Test_Runner_Test_Support
+import Testing
+
+private typealias SUT = Test::Test
+
+enum `Test.Complexity.Diagnostic Tests` {}
+
+extension `Test.Complexity.Diagnostic Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+    }
+}
+
+extension `Test.Complexity.Diagnostic Tests`.Test {
+    static let defaultSizes = [
+        100, 300, 1_000, 3_000, 10_000,
+        30_000, 100_000, 300_000, 1_000_000, 3_000_000,
+    ]
+
+    fileprivate static func linearDiagnostic() -> Test::Test.Complexity.Diagnostic {
+        let points: [(size: Int, metric: Swift.Duration)] = defaultSizes.map { n in
+            (size: n, metric: Swift.Duration.seconds(1e-8 * Double(n)))
+        }
+        let evidence = SUT.Benchmark.Complexity.evidence(
+            from: points,
+            classes: [.constant, .logarithmic, .linear, .linearithmic, .quadratic, .cubic]
+        )
+        let result = Test::Test.Complexity.classify(evidence)
+
+        return Test::Test.Complexity.Diagnostic(
+            result: result,
+            points: points,
+            metric: .median,
+            policy: .default
+        )
+    }
+
+    fileprivate static func inconclusiveDiagnostic() -> Test::Test.Complexity.Diagnostic {
+        let points: [(size: Int, metric: Swift.Duration)] = [
+            (size: 100, metric: .milliseconds(1)),
+            (size: 200, metric: .milliseconds(1)),
+        ]
+        let evidence = SUT.Benchmark.Complexity.evidence(
+            from: points,
+            classes: [.constant, .logarithmic, .linear, .quadratic]
+        )
+        let result = Test::Test.Complexity.classify(evidence)
+
+        return Test::Test.Complexity.Diagnostic(
+            result: result,
+            points: points,
+            metric: .median,
+            policy: .default
+        )
+    }
+}
+
+extension `Test.Complexity.Diagnostic Tests`.Test.Unit {
+
+    @Test
+    func `linear diagnostic contains expected sections`() {
+        let diagnostic = `Test.Complexity.Diagnostic Tests`.Test.linearDiagnostic()
+        let output = diagnostic.formatted()
+
+        #expect(output.contains("COMPLEXITY ANALYSIS"))
+        #expect(output.contains("Continuous Exponent"))
+        #expect(output.contains("Best Candidate"))
+        #expect(output.contains("Confidence"))
+        #expect(output.contains("Measurements"))
+        #expect(output.contains("Top Candidates"))
+    }
+
+    @Test
+    func `inconclusive diagnostic shows inconclusive header`() {
+        let diagnostic = `Test.Complexity.Diagnostic Tests`.Test.inconclusiveDiagnostic()
+        let output = diagnostic.formatted()
+
+        #expect(output.contains("INCONCLUSIVE"))
+        #expect(output.contains("Continuous Exponent"))
+        #expect(output.contains("Measurements"))
+    }
+
+    @Test
+    func `baseline comparison appears in formatted output`() {
+        var diagnostic = `Test.Complexity.Diagnostic Tests`.Test.linearDiagnostic()
+        diagnostic.baselineComparison = Test::Test.Complexity.Baseline.Comparison(
+            previous: Test::Test.Complexity.Baseline(
+                complexity: .quadratic,
+                exponent: 2.0,
+                confidence: .high,
+                rSquared: 0.99
+            ),
+            current: Test::Test.Complexity.Baseline(
+                complexity: .linear,
+                exponent: 1.0,
+                confidence: .high,
+                rSquared: 0.99
+            )
+        )
+        let output = diagnostic.formatted()
+
+        #expect(output.contains("Baseline Comparison"))
+        #expect(output.contains("Previous"))
+        #expect(output.contains("Current"))
+        #expect(output.contains("IMPROVED"))
+    }
+
+    @Test
+    func `regression baseline shows regression label`() {
+        var diagnostic = `Test.Complexity.Diagnostic Tests`.Test.linearDiagnostic()
+        diagnostic.baselineComparison = Test::Test.Complexity.Baseline.Comparison(
+            previous: Test::Test.Complexity.Baseline(
+                complexity: .linear,
+                exponent: 1.0,
+                confidence: .high,
+                rSquared: 0.99
+            ),
+            current: Test::Test.Complexity.Baseline(
+                complexity: .quadratic,
+                exponent: 2.0,
+                confidence: .high,
+                rSquared: 0.99
+            )
+        )
+        let output = diagnostic.formatted()
+
+        #expect(output.contains("REGRESSION"))
+    }
+
+    @Test
+    func `reasons section appears when reasons exist`() {
+        let diagnostic = `Test.Complexity.Diagnostic Tests`.Test.inconclusiveDiagnostic()
+        let output = diagnostic.formatted()
+
+        #expect(output.contains("Reasons"))
+    }
+}
+
+extension `Test.Complexity.Diagnostic Tests`.Test.Unit {
+
+    @Test
+    func `JSON block contains delimiters`() {
+        let diagnostic = `Test.Complexity.Diagnostic Tests`.Test.linearDiagnostic()
+        let json = diagnostic.json()
+
+        #expect(json.contains("<!-- COMPLEXITY_DIAGNOSTIC_BEGIN -->"))
+        #expect(json.contains("<!-- COMPLEXITY_DIAGNOSTIC_END -->"))
+    }
+
+    @Test
+    func `JSON block contains required fields`() {
+        let diagnostic = `Test.Complexity.Diagnostic Tests`.Test.linearDiagnostic()
+        let json = diagnostic.json()
+
+        #expect(json.contains("\"exponent\""))
+        #expect(json.contains("\"best\""))
+        #expect(json.contains("\"confidence\""))
+        #expect(json.contains("\"candidates\""))
+        #expect(json.contains("\"points\""))
+        #expect(json.contains("\"growth_ratios\""))
+    }
+
+    @Test
+    func `JSON block includes baseline when present`() {
+        var diagnostic = `Test.Complexity.Diagnostic Tests`.Test.linearDiagnostic()
+        diagnostic.baselineComparison = Test::Test.Complexity.Baseline.Comparison(
+            previous: Test::Test.Complexity.Baseline(
+                complexity: .linear,
+                exponent: 1.0,
+                confidence: .high,
+                rSquared: 0.99
+            ),
+            current: Test::Test.Complexity.Baseline(
+                complexity: .quadratic,
+                exponent: 2.0,
+                confidence: .high,
+                rSquared: 0.99
+            )
+        )
+        let json = diagnostic.json()
+
+        #expect(json.contains("\"baseline\""))
+        #expect(json.contains("\"previous_class\""))
+        #expect(json.contains("\"class_regressed\": true"))
+    }
+
+    @Test
+    func `JSON block has null baseline when absent`() {
+        let diagnostic = `Test.Complexity.Diagnostic Tests`.Test.linearDiagnostic()
+        let json = diagnostic.json()
+
+        #expect(json.contains("\"baseline\": null"))
+    }
+}

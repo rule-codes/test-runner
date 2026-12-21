@@ -1,0 +1,139 @@
+import Test_Runner_Test_Support
+import Testing
+
+extension Test::Test.Benchmark.Measurement {
+    @Suite
+    struct `Measurement Tests` {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+    }
+}
+
+extension Test::Test.Benchmark.Measurement.`Measurement Tests`.Unit {
+    @Test
+    func `init stores durations`() {
+        let durations: [Swift.Duration] = [.milliseconds(10), .milliseconds(20), .milliseconds(30)]
+        let measurement = Test::Test.Benchmark.Measurement(durations: durations)
+        #expect(measurement.durations.count == 3)
+    }
+
+    @Test
+    func `min returns smallest duration`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [
+            .milliseconds(10), .milliseconds(5), .milliseconds(20),
+        ])
+        #expect(measurement.min == .milliseconds(5))
+    }
+
+    @Test
+    func `max returns largest duration`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [
+            .milliseconds(10), .milliseconds(5), .milliseconds(20),
+        ])
+        #expect(measurement.max == .milliseconds(20))
+    }
+
+    @Test
+    func `median returns middle value for odd count`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [
+            .seconds(3), .seconds(1), .seconds(2),
+        ])
+        #expect(measurement.median == .seconds(2))
+    }
+
+    @Test
+    func `mean computes average`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [
+            .seconds(1), .seconds(2), .seconds(3),
+        ])
+        #expect(measurement.mean == .seconds(2))
+    }
+
+    @Test
+    func `p50 equals median`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [
+            .seconds(3), .seconds(1), .seconds(2),
+        ])
+        #expect(measurement.p50 == measurement.median)
+    }
+
+    @Test
+    func `percentile with 100 values`() {
+        let durations = (0..<100).map { Swift.Duration.milliseconds($0) }
+        let measurement = Test::Test.Benchmark.Measurement(durations: durations)
+
+        #expect(measurement.p75 == .milliseconds(75))
+        #expect(measurement.p90 == .milliseconds(90))
+        #expect(measurement.p95 == .milliseconds(95))
+        #expect(measurement.p99 == .milliseconds(99))
+    }
+
+    @Test
+    func `standardDeviation is zero for identical durations`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [
+            .seconds(5), .seconds(5), .seconds(5),
+        ])
+        #expect(measurement.deviation.standard == .zero)
+    }
+
+    @Test
+    func `Comparable orders by median`() {
+        let a = Test::Test.Benchmark.Measurement(durations: [
+            .seconds(1), .seconds(2), .seconds(3),
+        ])
+        let b = Test::Test.Benchmark.Measurement(durations: [
+            .seconds(4), .seconds(5), .seconds(6),
+        ])
+        #expect(a < b)
+        #expect(!(b < a))
+    }
+}
+
+extension Test::Test.Benchmark.Measurement.`Measurement Tests`.`Edge Case` {
+    @Test
+    func `empty durations returns zero for all metrics`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [])
+        #expect(measurement.min == .zero)
+        #expect(measurement.max == .zero)
+        #expect(measurement.median == .zero)
+        #expect(measurement.mean == .zero)
+        #expect(measurement.p50 == .zero)
+        #expect(measurement.p75 == .zero)
+        #expect(measurement.p90 == .zero)
+        #expect(measurement.p95 == .zero)
+        #expect(measurement.p99 == .zero)
+        #expect(measurement.p999 == .zero)
+        #expect(measurement.deviation.standard == .zero)
+    }
+
+    @Test
+    func `single duration returns that value for all metrics`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [.milliseconds(42)])
+        #expect(measurement.min == .milliseconds(42))
+        #expect(measurement.max == .milliseconds(42))
+        #expect(measurement.median == .milliseconds(42))
+        #expect(measurement.mean == .milliseconds(42))
+    }
+
+    @Test
+    func `standardDeviation returns zero for single element`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [.seconds(1)])
+        #expect(measurement.deviation.standard == .zero)
+    }
+
+    @Test
+    func `percentile zero returns minimum`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [
+            .seconds(3), .seconds(1), .seconds(2),
+        ])
+        #expect(measurement.percentile(0.0) == .seconds(1))
+    }
+
+    @Test
+    func `percentile one returns maximum`() {
+        let measurement = Test::Test.Benchmark.Measurement(durations: [
+            .seconds(3), .seconds(1), .seconds(2),
+        ])
+        #expect(measurement.percentile(1.0) == .seconds(3))
+    }
+}
