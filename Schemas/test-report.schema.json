@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/rule-codes/tests/main/Schemas/test-report.schema.json",
+  "title": "Test.Reporter.json report",
+  "description": "The document that Test.Reporter.json writes: one object with the events of the run, in the order they were sent.",
+  "type": "object",
+  "required": ["events"],
+  "additionalProperties": false,
+  "properties": {
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "description": "A lowercase UUID string, as Swift Structured Results proposal SSR-0001 uses.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "event": {
+      "type": "object",
+      "required": ["id", "parent_id", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "parent_id": {
+          "description": "The identifier of the parent event, or null for the first event of a run.",
+          "oneOf": [{ "$ref": "#/$defs/identifier" }, { "type": "null" }]
+        },
+        "kind": {
+          "description": "The kind of the event, such as runStarted, testEnded or attachmentRecorded.",
+          "type": "string",
+          "minLength": 1
+        },
+        "test_id": {
+          "description": "The fully qualified name of the test.",
+          "type": "string"
+        },
+        "result": { "enum": ["passed", "failed", "skipped"] },
+        "wall_seconds": {
+          "description": "Wall-clock time of the event: whole seconds since the Unix epoch.",
+          "type": "integer"
+        },
+        "wall_nanoseconds": {
+          "description": "Wall-clock time of the event: nanoseconds after wall_seconds.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999999999
+        },
+        "monotonic_ns": {
+          "description": "Monotonic time of the event, in nanoseconds. It orders events and measures durations.",
+          "type": "integer"
+        },
+        "elapsed_ns": {
+          "description": "The time the event's test or run took, in nanoseconds.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "attachment_name": {
+          "description": "The name of the attachment that the event records.",
+          "type": "string"
+        },
+        "attachment_type": {
+          "description": "The content type of the attachment.",
+          "type": "string"
+        },
+        "attachment_file": {
+          "description": "The file next to the report that holds the attachment's bytes, named after the event's identifier.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "dependentRequired": {
+        "wall_seconds": ["wall_nanoseconds"],
+        "wall_nanoseconds": ["wall_seconds"],
+        "attachment_type": ["attachment_name"],
+        "attachment_file": ["attachment_name"]
+      }
+    }
+  }
+}

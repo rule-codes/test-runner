@@ -27,6 +27,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/test", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json-schema", branch: "main"),
         .package(url: "https://github.com/rule-codes/snapshot", branch: "main"),
         .package(url: "https://github.com/rule-codes/source", branch: "main"),
         .package(
@@ -203,6 +204,7 @@ let package = Package(
                 .target(name: "Tests Test Support"),
                 .product(name: "HTML Render", package: "html-render"),
                 .product(name: "JSON", package: "json"),
+                .product(name: "JSON Schema", package: "json-schema"),
                 .product(name: "Time", package: "time"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "Text", package: "text"),
