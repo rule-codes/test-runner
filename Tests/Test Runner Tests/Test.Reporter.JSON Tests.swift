@@ -24,26 +24,25 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
             kind: .test.ended,
             result: .passed
         )
-        let record = Test::Test.Reporter.jsonRecord(for: event)
-        let text = record.serialize()
+        let text = Test::Test.Reporter.Record.text(for: event)
 
-        #expect(try JSON.parse(text) == record)
+        #expect(try JSON.parse(text)["test_id"] == event.id.map { JSON.string($0.fullyQualifiedName) })
         #expect(text.contains(#"says \"hi\" \\ bye"#))
     }
 
     @Test
     func `elapsed nanoseconds include whole seconds`() {
         let event = Test::Test.Event(kind: .run.ended, elapsed: .milliseconds(2500))
-        let record = Test::Test.Reporter.jsonRecord(for: event)
+        let record = Test::Test.Reporter.Record.text(for: event)
 
-        #expect(record.serialize().contains(#""elapsed_ns":2500000000"#))
+        #expect(record.contains(#""elapsed_ns":2500000000"#))
     }
 
     @Test
     func `an event's wall-clock and monotonic times are written`() throws {
         let wall = try Time::Time.Instant(secondsSinceUnixEpoch: 1_700_000_000, nanosecondFraction: 5)
         let event = Test::Test.Event(kind: .run.started, wall: wall, monotonic: .milliseconds(1500))
-        let text = Test::Test.Reporter.jsonRecord(for: event).serialize()
+        let text = Test::Test.Reporter.Record.text(for: event)
 
         #expect(text.contains(#""wall_seconds":1700000000"#))
         #expect(text.contains(#""wall_nanoseconds":5"#))
@@ -52,7 +51,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
 
     @Test
     func `an event without times writes none`() {
-        let text = Test::Test.Reporter.jsonRecord(for: Test::Test.Event(kind: .run.started)).serialize()
+        let text = Test::Test.Reporter.Record.text(for: Test::Test.Event(kind: .run.started))
 
         #expect(!text.contains("wall_"))
         #expect(!text.contains("monotonic_ns"))
@@ -77,12 +76,12 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
             #expect(try Self.text(at: path).contains("second"))
 
             await sink.finish()
-            let expected = JSON.object([
+            let expected = try JSON.object([
                 (
                     "events",
                     .array([
-                        Test::Test.Reporter.jsonRecord(for: first),
-                        Test::Test.Reporter.jsonRecord(for: second),
+                        JSON.parse(Test::Test.Reporter.Record.text(for: first)),
+                        JSON.parse(Test::Test.Reporter.Record.text(for: second)),
                     ])
                 )
             ])

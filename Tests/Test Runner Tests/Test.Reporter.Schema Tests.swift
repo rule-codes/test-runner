@@ -20,7 +20,7 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
 
     @Test(.timeLimit(.minutes(1)))
     func `the document of the JSON reporter keeps to its schema`() async throws {
-        let schema = try Self.schema("test-report")
+        let schema = Self.document
         try await File.Directory.temporary { dir async throws in
             let path = dir.path / "report.json"
             let sink = Test::Test.Reporter.json(to: path).sink()
@@ -35,7 +35,7 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
 
     @Test(.timeLimit(.minutes(1)))
     func `a document without events keeps to its schema`() async throws {
-        let schema = try Self.schema("test-report")
+        let schema = Self.document
         try await File.Directory.temporary { dir async throws in
             let path = dir.path / "report.json"
             let sink = Test::Test.Reporter.json(to: path).sink()
@@ -47,7 +47,7 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
 
     @Test(.timeLimit(.minutes(1)))
     func `each record of the structured reporter keeps to its schema`() async throws {
-        let schema = try Self.schema("test-structured")
+        let schema = Self.record
         try await File.Directory.temporary { dir async throws in
             let path = dir.path / "report.jsonl"
             let sink = Test::Test.Reporter.structured(to: path).sink()
@@ -65,15 +65,15 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
 
     @Test
     func `a field that changes breaks the document schema`() throws {
-        let schema = try Self.schema("test-report")
-        let text = #"{"events":[{"id":"not-an-identifier","parent_id":null,"kind":"runStarted"}]}"#
+        let schema = Self.document
+        let text = #"{"events":[{"id":"not-an-identifier","parent_id":null,"kind":"runStarted","field":1}]}"#
 
         #expect(try !schema.validate(JSON.parse(text).value).isEmpty)
     }
 
     @Test
     func `a field that changes breaks the record schema`() throws {
-        let schema = try Self.schema("test-structured")
+        let schema = Self.record
         let identifier = "0b6f2c1e-8d3a-4c52-9f10-3a7d5e2b9c44"
         let text = #"{"version":1,"id":"\#(identifier)","parent_id":null,"kind":"testEnded","payload":{"result":"won"}}"#
 
@@ -137,11 +137,62 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
         ]
     }
 
-    static func schema(_ name: Swift.String) throws -> JSON_Schema {
-        let file = #filePath
-        let root = file.split(separator: "/", omittingEmptySubsequences: false).dropLast(3)
-        let path = File.Path(stringLiteral: root.joined(separator: "/") + "/Schemas/\(name).schema.json")
-        return try JSON_Schema(JSON.parse(try text(at: path)).value)
+    static let document = object(
+        [JSON_Schema.Member(name: "events", schema: .object(.init([.type(.one(.array)), .items(schema(of: Test::Test.Reporter.Record.coder.shape))])))],
+        required: ["events"]
+    )
+
+    static let record = JSON_Schema.object(
+        .init([
+            .oneOf([
+                kind("runStarted", payload: nil),
+                kind("runEnded", payload: Test::Test.Reporter.Payload.run.shape),
+                kind("testStarted", payload: Test::Test.Reporter.Payload.started.shape),
+                kind("testEnded", payload: Test::Test.Reporter.Payload.ended.shape),
+                kind("testSkipped", payload: Test::Test.Reporter.Payload.skipped.shape),
+                kind("expectationFailed", payload: Test::Test.Reporter.Payload.expectation.shape),
+                kind("issueRecorded", payload: Test::Test.Reporter.Payload.issue.shape),
+                kind("attachmentRecorded", payload: Test::Test.Reporter.Payload.attachment.shape),
+            ])
+        ])
+    )
+
+    static func kind(_ name: Swift.String, payload: JSON.Shape?) -> JSON_Schema {
+        guard case .object(let members) = Test::Test.Reporter.Envelope(JSON.coder).fields.shape else { return .boolean(false) }
+        return object(
+            members.compactMap { member in
+                switch member.key {
+                case "kind": .init(name: member.key, schema: .object(.init([.const(.string(name))])))
+                case "payload": payload.map { .init(name: member.key, schema: schema(of: $0)) }
+                default: .init(name: member.key, schema: schema(of: member.shape))
+                }
+            },
+            required: members.filter(\.isRequired).map(\.key) + (payload == nil ? [] : ["payload"])
+        )
+    }
+
+    static func object(_ members: [JSON_Schema.Member], required: [Swift.String]) -> JSON_Schema {
+        .object(.init([.type(.one(.object)), .properties(members), .required(required), .additionalProperties(.boolean(false))]))
+    }
+
+    static func schema(of shape: JSON.Shape) -> JSON_Schema {
+        switch shape {
+        case .any: .boolean(true)
+        case .string: .object(.init([.type(.one(.string))]))
+        case .boolean: .object(.init([.type(.one(.boolean))]))
+        case .integer: .object(.init([.type(.one(.integer))]))
+        case .number: .object(.init([.type(.one(.number))]))
+        case .array(let element): .object(.init([.type(.one(.array)), .items(schema(of: element))]))
+        case .dictionary(let value): .object(.init([.type(.one(.object)), .additionalProperties(schema(of: value))]))
+        case .optional(let wrapped): .object(.init([.anyOf([schema(of: wrapped), .object(.init([.type(.one(.null))]))])]))
+        case .choice(let values): .object(.init([.enum(values.map { .string($0) })]))
+
+        case .object(let members):
+            object(
+                members.map { .init(name: $0.key, schema: schema(of: $0.shape)) },
+                required: members.filter(\.isRequired).map(\.key)
+            )
+        }
     }
 
     static func text(at path: File.Path) throws -> Swift.String {

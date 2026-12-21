@@ -6,7 +6,6 @@
 !/Sources
 !/Tests
 !/Package.swift
-!/Schemas
 !/.spi.yml
 !/LICENSE.md
 !/LICENSE-COMMERCIAL.md
@@ -31,6 +30,3 @@
 /Tests/**
 !/Tests/**/
 !/Tests/**/*.swift
-
-/Schemas/*
-!/Schemas/*.schema.json
