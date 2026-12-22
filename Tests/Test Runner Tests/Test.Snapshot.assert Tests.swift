@@ -1,6 +1,6 @@
 #if SwiftSyntax
     import File_System
-    import HTML_Render
+    import WHATWG_HTML_Render
     import Testing
     import Test_Runner_Inline_Snapshot
     import Test_Runner_Test_Support

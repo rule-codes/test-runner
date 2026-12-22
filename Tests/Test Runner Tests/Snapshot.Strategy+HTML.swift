@@ -1,6 +1,6 @@
-import HTML_Render
 import Test_Runner_Test_Support
 import Testing
+import WHATWG_HTML_Render
 
 extension Snapshot.Strategy
 where Input: WHATWG.HTML.Document.`Protocol`, Output == Swift.String {
