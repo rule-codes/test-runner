@@ -46,7 +46,7 @@ extension Test.Environment {
                 logical: Cardinal(UInt(clamping: Int(CPU.Logical.count)))
             ),
             memoryBytes: memory,
-            version: .init(system: system, swift: _swiftVersion),
+            version: .init(system: system, swift: _swiftRelease),
             optimization: .current,
             features: .current
         )
@@ -74,7 +74,7 @@ extension Test.Environment {
         #endif
     }
 
-    private static var _swiftVersion: Swift.String {
+    private static var _swiftRelease: Swift.String {
         #if swift(>=6.2)
             "6.2"
         #elseif swift(>=6.1)

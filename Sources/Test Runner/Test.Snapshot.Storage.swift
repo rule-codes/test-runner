@@ -8,7 +8,7 @@ extension Test.Snapshot {
 
 extension Test.Snapshot.Storage {
     public static func path(
-        testFilePath: Swift.String,
+        testFilePath: File.Path,
         function: Swift.String,
         name: Swift.String?,
         counter: Cardinal,
@@ -16,8 +16,7 @@ extension Test.Snapshot.Storage {
         directory: File.Path? = nil,
         subdirectory: File.Path.Component? = nil
     ) -> File.Path {
-        let testPath: File.Path = File.Path(stringLiteral: testFilePath)
-        let testDir = testPath.parent ?? testPath
+        let testDir = testFilePath.parent ?? testFilePath
 
         var snapshotDir = directory ?? (testDir / ".snapshots")
         if let subdirectory {
@@ -100,7 +99,7 @@ extension Test.Snapshot.Storage {
     @available(*, deprecated, message: "counter: is a Cardinal, and snapshotDirectory: is directory:")
     @_disfavoredOverload
     public static func path<C: BinaryInteger>(
-        testFilePath: Swift.String,
+        testFilePath: File.Path,
         function: Swift.String,
         name: Swift.String?,
         counter: C,

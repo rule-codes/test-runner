@@ -1,3 +1,4 @@
+import File_System
 import JSON
 
 extension Test.Reporter {
@@ -31,7 +32,7 @@ extension Test.Reporter.Record {
 }
 
 extension Test.Reporter.Record {
-    static func text(for event: Test.Event, attachmentFile: Swift.String? = nil) -> Swift.String {
+    static func text(for event: Test.Event, attachmentFile: File.Path.Component? = nil) -> Swift.String {
         text(
             (
                 event.identifier.description,
@@ -45,7 +46,7 @@ extension Test.Reporter.Record {
                 event.elapsed.map(nanoseconds),
                 event.attachment?.name,
                 event.attachment?.contentType.map { "\($0)" },
-                attachmentFile
+                attachmentFile.map(\.string)
             ),
             by: coder
         )
