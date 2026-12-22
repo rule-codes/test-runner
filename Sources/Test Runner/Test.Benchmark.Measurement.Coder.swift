@@ -6,16 +6,18 @@ extension Test.Benchmark.Measurement {
         let object = JSON.Object(JSON.Member("durations_seconds", JSON.Array(JSON.Number<Double>())))
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension Test.Benchmark.Measurement.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Test.Benchmark.Measurement {
-            Test.Benchmark.Measurement(durations: try object.parse(&input).map { .seconds($0) })
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Test.Benchmark.Measurement {
+        Test.Benchmark.Measurement(durations: try object.parse(&input).map { .seconds($0) })
+    }
 
-        public func serialize(_ output: borrowing Test.Benchmark.Measurement, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(output.durations.map { $0.in.seconds }, into: &buffer)
-        }
+    public func serialize(_ output: borrowing Test.Benchmark.Measurement, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(output.durations.map { $0.in.seconds }, into: &buffer)
     }
 }
 

@@ -10,25 +10,27 @@ extension Test.Complexity.Baseline {
         )
 
         public init() {}
+    }
+}
 
-        public var shape: JSON.Shape { object.shape }
+extension Test.Complexity.Baseline.Coder {
+    public var shape: JSON.Shape { object.shape }
 
-        public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Test.Complexity.Baseline {
-            let output = try object.parse(&input)
-            return Test.Complexity.Baseline(
-                complexity: output.0.flatMap { Test.Benchmark.Complexity.Class(rawValue: $0) },
-                exponent: output.1,
-                confidence: Test.Complexity.Confidence(rawValue: output.2) ?? .inconclusive,
-                rSquared: output.3
-            )
-        }
+    public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Test.Complexity.Baseline {
+        let output = try object.parse(&input)
+        return Test.Complexity.Baseline(
+            complexity: output.0.flatMap { Test.Benchmark.Complexity.Class(rawValue: $0) },
+            exponent: output.1,
+            confidence: Test.Complexity.Confidence(rawValue: output.2) ?? .inconclusive,
+            rSquared: output.3
+        )
+    }
 
-        public func serialize(_ output: borrowing Test.Complexity.Baseline, into buffer: inout [UInt8]) throws(JSON.Error) {
-            try object.serialize(
-                (output.complexity?.description, output.exponent, output.confidence.description, output.rSquared),
-                into: &buffer
-            )
-        }
+    public func serialize(_ output: borrowing Test.Complexity.Baseline, into buffer: inout [UInt8]) throws(JSON.Error) {
+        try object.serialize(
+            (output.complexity?.description, output.exponent, output.confidence.description, output.rSquared),
+            into: &buffer
+        )
     }
 }
 

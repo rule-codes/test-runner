@@ -9,8 +9,10 @@ extension Test.Reporter {
 }
 
 extension Test.Reporter {
-    private final class NullSink: Sink.Implementation, Sendable {
-        func send(_ event: Test.Event) async {}
-        func finish() async {}
-    }
+    fileprivate final class NullSink: Sink.Implementation, Sendable {}
+}
+
+extension Test.Reporter.NullSink {
+    func send(_ event: Test.Event) async {}
+    func finish() async {}
 }
