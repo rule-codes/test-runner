@@ -36,28 +36,28 @@
 
         @Test
         func `Snapshot.Strategy.json by hand`() {
-            Self.record("Snapshot.Strategy.json", expected: 2) {
+            Self.record("Snapshot.Strategy.json where Input == JSON, Output == Swift.String", expected: 2) {
                 Benchmark.consume(Snapshot.Strategy<JSON, Swift.String>.json)
             }
         }
 
         @Test
         func `Snapshot.Strategy.json(layout:keys:) by hand`() {
-            Self.record("Snapshot.Strategy.json(layout: JSON.Layout, keys: JSON.Order)", expected: 2) {
+            Self.record("Snapshot.Strategy.json(layout: JSON.Layout, keys: JSON.Order) where Input == JSON, Output == Swift.String", expected: 2) {
                 Benchmark.consume(Snapshot.Strategy<JSON, Swift.String>.json())
             }
         }
 
         @Test
         func `Snapshot.Strategy.structural by hand`() {
-            Self.record("Snapshot.Strategy.structural", expected: 2) {
+            Self.record("Snapshot.Strategy.structural where Input == JSON, Output == Swift.String", expected: 2) {
                 Benchmark.consume(Snapshot.Strategy<JSON, Swift.String>.structural)
             }
         }
 
         @Test
         func `Snapshot.Strategy.structural(layout:keys:) by hand`() {
-            Self.record("Snapshot.Strategy.structural(layout: JSON.Layout, keys: JSON.Order)", expected: 2) {
+            Self.record("Snapshot.Strategy.structural(layout: JSON.Layout, keys: JSON.Order) where Input == JSON, Output == Swift.String", expected: 2) {
                 Benchmark.consume(Snapshot.Strategy<JSON, Swift.String>.structural())
             }
         }
