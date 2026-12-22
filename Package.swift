@@ -55,10 +55,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/byte",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/tree",
             branch: "main",
             traits: ["Dictionary"]
@@ -135,7 +131,6 @@ let package = Package(
                 .product(name: "File System", package: "file-system"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "ISO 9899 String", package: "iso-9899"),
-                .product(name: "Byte", package: "byte"),
                 .product(name: "Sample", package: "sample"),
                 .product(name: "Time", package: "time"),
                 .product(
