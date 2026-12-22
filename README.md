@@ -1,24 +1,142 @@
 # test-runner
 
-Use this package when your tests need more than plain assertions: snapshots kept in files or inline in the test source, timed benchmarks checked against stored baselines, or a check that an algorithm grows no faster than a given complexity class. Take the `Test Runner` product for expectations, the runner, reporters, snapshot strategies and performance. The snapshot assertion itself, `snapshot(as:named:record:redacting:_:matches:fileID:filePath:line:column:function:)`, file-backed or inline, is in `Test Runner Inline Snapshot`; inline snapshots need the trait `SwiftSyntax`. Add `Test Runner Apple Testing Bridge` to run under Apple's Swift Testing. For complexity, start from `Test.Complexity.analyze(sizes:warmup:iterations:metric:policy:baselineKey:printDiagnostic:operation:)`. If you only need the test model types, use [test](https://github.com/rule-codes/test).
+Use this package when your tests need more than plain assertions: snapshots kept in files or inline in the test source, timed benchmarks checked against stored baselines, or a check that an algorithm grows no faster than a given complexity class.
 
-## Laws
+Class: composition.
 
-- The snapshot recording mode is, in order: the `record:` argument, the mode of the enclosing `Test.Snapshot.Configuration`, the `SWIFT_SNAPSHOT_RECORD` environment variable, and otherwise `.missing`.
-- A file-backed snapshot lives in a `.snapshots` folder next to the test file, as its name plus the strategy's extension. With `.missing` a reference is written when there is none and compared otherwise. With `.never` a missing reference fails. With `.all` the reference is always rewritten and the check passes. With `.failed` a mismatch rewrites the reference and still fails.
-- References match when their bytes are equal. Otherwise the strategy's diff decides. On a mismatch the actual value and the diff are attached to the test.
-- Recording an inline snapshot always fails the check, asking you to run again. The source file is rewritten when the process exits: the `matches:` closure of the `snapshot` call on that line is replaced, using a raw string with as many `#` as the value needs to stay literal. Passing both `named:` and `matches:` fails.
-- JSON snapshots are pretty printed with sorted keys. The structural JSON diff reports each changed leaf with its path, such as `user.tags[0]`. If either side isn't valid JSON or repeats a member name, it falls back to a line diff.
-- A JSON redaction path is dot separated, with array indices as numbers. `*` matches one level and `**` any depth. A path that isn't there, or input that isn't valid JSON, is left unchanged. A redacted document is re-serialized pretty with sorted keys, and a dynamic replacement always produces a string.
-- Within this package's runner, `expect` and `require` record into the running test. Outside it, a failure is reported to Swift Testing when the bridge module is linked. A failing `require` throws, and the test counts it once, as a failed expectation.
-- A test fails when its body throws or any expectation fails. A disabled test is skipped with its comment. Traits on a suite apply to everything inside it. Children of a `.serialized` suite run one at a time in source order; otherwise they run concurrently.
-- Tests in the same exclusive group never overlap, and waiting tests start in the order they arrived. `.exclusive` without a group uses one global group.
-- On a timed test, each warmup and measured iteration runs the body inside its own time limit and exclusive access, so a time limit bounds one iteration, not the whole measurement. A time limit cancels the body when it runs out.
-- `.timed` measures 10 iterations with no warmup and compares the median by default. It fails only when the metric is strictly above the threshold.
-- Baselines are used only when a tolerance is given. They live under `.benchmarks`, or `SWIFT_BENCHMARK_DIR`, per test and per machine fingerprint: architecture, physical core count, debug or release, and enabled feature flags. With `SWIFT_BENCHMARK_RECORD` unset a baseline is written only when missing, `all` rewrites it after comparing, and `never` fails when it's missing. A regression is a relative slowdown of the metric beyond the tolerance.
-- Every timed run appends a line to a JSON Lines history next to the baseline, unless `SWIFT_BENCHMARK_HISTORY` is `false`. `SWIFT_BENCHMARK_HISTORY_MAX` keeps only the newest records. A trend is reported from three records on. Failures to write baselines or history are ignored.
-- A measurement with no durations reports zero for every metric.
-- Complexity analysis measures sizes from small to large. The default policy needs at least 5 sizes spanning a factor of 100, or the result is inconclusive. Timings that vary less than 10% with no monotone trend are classified as constant. Close candidates are kept as ambiguous, and `Test.Complexity.Result.isNoWorseThan(_:)` holds only if every one of them is within the bound. An inconclusive result never passes it.
-- A complexity baseline key saves the result on the first run, and on every run with `SWIFT_BENCHMARK_RECORD=all`. A later result is a regression when its class is worse or its exponent grew by more than 0.3.
-- `withSerialExecutor(operation:)` sends every task started while it runs to the main actor, so they run in a fixed order. Where the runtime hook isn't available it has no effect.
-- `Test.Reporter.json` writes one object with the events of the run, and `Test.Reporter.structured` one record on each line. Each format is one coder in Swift, which writes the records. A test generates a JSON Schema (dialect 2020-12) from the coders' shapes and checks the reporters' output against it, so a record that leaves its declared fields fails that test.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/test-runner", branch: "main")`
+- `.product(name: "Test Runner", package: "test-runner")`
+- `.product(name: "Test Runner Inline Snapshot", package: "test-runner")`
+- `.product(name: "Test Runner Apple Testing Bridge", package: "test-runner")`
+- `.product(name: "Test Runner Test Support", package: "test-runner")`
+
+## Products
+
+- `Test Runner` (library)
+- `Test Runner Inline Snapshot` (library)
+- `Test Runner Apple Testing Bridge` (library)
+- `Test Runner Test Support` (library)
+
+## Traits
+
+- `SwiftSyntax`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Test_Runner
+
+- `Test.Attachment.Key` (enum)
+- `Test.Baseline` (enum)
+- `Test.Baseline.Recording` (enum)
+- `Test.Baseline.Storage` (enum)
+- `Test.Baseline.Storage.Error` (enum)
+- `Test.Benchmark.Measurement.Coder` (struct)
+- `Test.Benchmark.Suite` (struct)
+- `Test.Body` (struct)
+- `Test.Body.Error` (enum)
+- `Test.Box` (typealias)
+- `Test.Comparison` (struct)
+- `Test.Complexity` (enum)
+- `Test.Complexity.Baseline` (struct)
+- `Test.Complexity.Baseline.Coder` (struct)
+- `Test.Complexity.Baseline.Comparison` (struct)
+- `Test.Complexity.Confidence` (enum)
+- `Test.Complexity.Diagnostic` (struct)
+- `Test.Complexity.Diagnostic.Output` (enum)
+- `Test.Complexity.Policy` (struct)
+- `Test.Complexity.Reason` (enum)
+- `Test.Complexity.Result` (struct)
+- `Test.Diagnostic` (struct)
+- `Test.Diagnostic.Collector` (class)
+- `Test.Diagnostic.Name` (struct)
+- `Test.Environment` (struct)
+- `Test.Environment.Coder` (struct)
+- `Test.Environment.Features` (struct)
+- `Test.Environment.Optimization` (struct)
+- `Test.Environment.Processors` (struct)
+- `Test.Environment.Version` (struct)
+- `Test.Error` (enum)
+- `Test.Exclusion` (enum)
+- `Test.Exclusion.Controller` (class)
+- `Test.Expectation.Collector` (class)
+- `Test.Expectation.Collector.Key` (enum)
+- `Test.Git` (struct)
+- `Test.History` (enum)
+- `Test.History.Analysis` (struct)
+- `Test.History.Record` (struct)
+- `Test.History.Record.Coder` (struct)
+- `Test.History.Storage` (enum)
+- `Test.History.Storage.Error` (enum)
+- `Test.Plan` (struct)
+- `Test.Plan.Entry` (struct)
+- `Test.Plan.Node` (struct)
+- `Test.Plan.Registry` (struct)
+- `Test.Registration` (struct)
+- `Test.Reporter` (struct)
+- `Test.Reporter.Sink` (struct)
+- `Test.Reporter.Sink.Implementation` (protocol)
+- `Test.Reporter.Sink.Sender` (struct)
+- `Test.Requirement` (enum)
+- `Test.Requirement.Failed` (struct)
+- `Test.Runner` (struct)
+- `Test.Runner.Concurrency` (enum)
+- `Test.Runner.Error` (typealias)
+- `Test.Runner.Result` (struct)
+- `Test.Snapshot.Configuration` (struct)
+- `Test.Snapshot.Configuration.Key` (enum)
+- `Test.Snapshot.Counter` (class)
+- `Test.Snapshot.Counter.Key` (enum)
+- `Test.Snapshot.Counter.Key.Value` (typealias)
+- `Test.Snapshot.Storage` (enum)
+- `Test.Snapshot.Storage.Error` (enum)
+- `Test.Suite` (enum)
+- `Test.Suite.Registration` (struct)
+- `Test.Teardown` (enum)
+- `Test.Trait.Bug` (struct)
+- `Test.Trait.Bug.Value` (typealias)
+- `Test.Trait.Collection` (struct)
+- `Test.Trait.Collection.Modifier` (struct)
+- `Test.Trait.Enabled` (struct)
+- `Test.Trait.Enabled.Value` (typealias)
+- `Test.Trait.Exclusive` (struct)
+- `Test.Trait.Exclusive.Value` (typealias)
+- `Test.Trait.Scope` (enum)
+- `Test.Trait.Scope.Provider` (struct)
+- `Test.Trait.Scope.Provider.Error` (enum)
+- `Test.Trait.Serialized` (struct)
+- `Test.Trait.Serialized.Value` (typealias)
+- `Test.Trait.Snapshot` (struct)
+- `Test.Trait.Snapshot.Value` (typealias)
+- `Test.Trait.Tag` (struct)
+- `Test.Trait.Tag.Value` (typealias)
+- `Test.Trait.Timed` (struct)
+- `Test.Trait.Timed.Value` (typealias)
+- `Test.Trait.Timeout` (struct)
+- `Test.Trait.Timeout.Value` (typealias)
+
+### Test_Runner_Apple_Testing_Bridge
+
+- `Test.Snapshot.Recording.Trait` (struct)
+
+### Test_Runner_Inline_Snapshot
+
+- `Test.Snapshot.Inline.Rewriter` (enum)
+- `Test.Snapshot.Inline.Rewriter.Error` (enum)
+- `Test.Snapshot.Inline.State` (class)
+- `Test.Snapshot.Inline.State.Entry` (struct)
+
+### Test_Runner_Test_Support
+
+- `Test.Reporter.Spy` (class)
