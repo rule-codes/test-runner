@@ -1,7 +1,7 @@
 #if SwiftSyntax
     import Testing
 
-    @testable import Test_Inline_Snapshot
+    @testable import Test_Runner_Inline_Snapshot
 
     extension Test::Test.Snapshot.Inline.Rewriter {
         @Suite

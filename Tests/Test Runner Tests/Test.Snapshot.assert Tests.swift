@@ -2,7 +2,7 @@
     import File_System
     import HTML_Render
     import Testing
-    import Test_Inline_Snapshot
+    import Test_Runner_Inline_Snapshot
     import Test_Runner_Test_Support
 
     extension Test::Test.Snapshot {

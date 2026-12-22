@@ -3,7 +3,7 @@
     import File_System
     import Snapshot
     import Test
-    import Test_Inline_Snapshot
+    import Test_Runner_Inline_Snapshot
     import Testing
 
     extension Allocations {

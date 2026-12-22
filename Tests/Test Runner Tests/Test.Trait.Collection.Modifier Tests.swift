@@ -1,4 +1,4 @@
-import Test_Apple_Testing_Bridge
+import Test_Runner_Apple_Testing_Bridge
 import Test_Runner_Test_Support
 import Testing
 

@@ -13,12 +13,12 @@ let package = Package(
     ],
     products: [
         .library(name: "Test Runner", targets: ["Test Runner"]),
-        .library(name: "Test Inline Snapshot", targets: ["Test Inline Snapshot"]),
-        .library(name: "Test Apple Testing Bridge", targets: ["Test Apple Testing Bridge"]),
+        .library(name: "Test Runner Inline Snapshot", targets: ["Test Runner Inline Snapshot"]),
+        .library(name: "Test Runner Apple Testing Bridge", targets: ["Test Runner Apple Testing Bridge"]),
         .library(name: "Test Runner Test Support", targets: ["Test Runner Test Support"]),
     ],
     traits: [
-        .trait(name: "SwiftSyntax", description: "Test Inline Snapshot: inline snapshots, which rewrite the test's source with swift-syntax")
+        .trait(name: "SwiftSyntax", description: "Test Runner Inline Snapshot: inline snapshots, which rewrite the test's source with swift-syntax")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
@@ -165,10 +165,10 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Test Inline Snapshot",
+            name: "Test Runner Inline Snapshot",
             dependencies: [
                 .target(name: "Test Runner"),
-                .target(name: "Test Apple Testing Bridge"),
+                .target(name: "Test Runner Apple Testing Bridge"),
                 .product(name: "ISO 9899", package: "iso-9899", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "Snapshot", package: "snapshot", condition: .when(traits: ["SwiftSyntax"])),
@@ -179,7 +179,7 @@ let package = Package(
             ]
         ),
         .target(
-            name: "Test Apple Testing Bridge",
+            name: "Test Runner Apple Testing Bridge",
             dependencies: [
                 .target(name: "Test Runner"),
                 .product(name: "Test", package: "test"),
@@ -200,8 +200,8 @@ let package = Package(
             name: "Test Runner Tests",
             dependencies: [
                 .target(name: "Test Runner"),
-                .target(name: "Test Apple Testing Bridge"),
-                .target(name: "Test Inline Snapshot"),
+                .target(name: "Test Runner Apple Testing Bridge"),
+                .target(name: "Test Runner Inline Snapshot"),
                 .target(name: "Test Runner Test Support"),
                 .product(name: "HTML Render", package: "html-render"),
                 .product(name: "JSON", package: "json"),

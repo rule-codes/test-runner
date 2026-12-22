@@ -1,7 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Test
-    import Test_Apple_Testing_Bridge
+    import Test_Runner_Apple_Testing_Bridge
     import Testing
 
     extension Allocations {
