@@ -1,4 +1,4 @@
-public import Dependency
+import Dependency
 import Synchronization
 public import Test
 
@@ -12,9 +12,6 @@ extension Test.Expectation {
 }
 
 extension Test.Expectation.Collector {
-    @frozen public enum Key: Dependency.Key {
-    }
-
     public static var current: Test.Expectation.Collector? {
         Dependency.Scope.current[Key.self]
     }
@@ -34,11 +31,6 @@ extension Test.Expectation.Collector {
     public var hasFailures: Bool {
         _storage.withLock { $0.contains { $0.isFailing } }
     }
-}
-
-extension Test.Expectation.Collector.Key {
-    public static var liveValue: Test.Expectation.Collector? { nil }
-    public static var testValue: Test.Expectation.Collector? { nil }
 }
 
 extension Test.Expectation.Collector {

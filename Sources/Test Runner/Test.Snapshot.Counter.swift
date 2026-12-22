@@ -1,5 +1,5 @@
 public import Cardinal
-public import Dependency
+import Dependency
 import Synchronization
 public import Test
 
@@ -32,17 +32,6 @@ extension Test.Snapshot.Counter {
     public func reset(for key: Swift.String) {
         _ = counts.withLock { $0.removeValue(forKey: key) }
     }
-}
-
-extension Test.Snapshot.Counter {
-    @frozen public enum Key: Dependency.Key {
-    }
-}
-
-extension Test.Snapshot.Counter.Key {
-    public typealias Value = Test.Snapshot.Counter
-    public static var liveValue: Value { Value() }
-    public static var testValue: Value { Value() }
 }
 
 extension Test.Snapshot.Counter {

@@ -52,18 +52,4 @@ extension Test.Reporter.Sink {
     public var sender: Sender {
         Sender(_send: _send)
     }
-
-    @frozen public struct Sender: Sendable {
-        private let _send: @Sendable (Test.Event) async -> Void
-
-        fileprivate init(_send: @escaping @Sendable (Test.Event) async -> Void) {
-            self._send = _send
-        }
-    }
-}
-
-extension Test.Reporter.Sink.Sender {
-    public func send(_ event: Test.Event) async {
-        await _send(event)
-    }
 }

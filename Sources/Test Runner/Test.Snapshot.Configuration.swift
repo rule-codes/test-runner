@@ -1,4 +1,4 @@
-public import Dependency
+import Dependency
 public import File_System
 internal import ISO_9899_String
 internal import Kernel
@@ -30,17 +30,9 @@ extension Test.Snapshot.Configuration {
         Self()
     }
 
-    @frozen public enum Key: Dependency.Key {
-    }
-
     public static var current: Self? {
         Dependency.Scope.current[Key.self]
     }
-}
-
-extension Test.Snapshot.Configuration.Key {
-    public static var liveValue: Test.Snapshot.Configuration? { nil }
-    public static var testValue: Test.Snapshot.Configuration? { nil }
 }
 
 extension Test.Snapshot.Configuration {

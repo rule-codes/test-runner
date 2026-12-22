@@ -67,18 +67,3 @@ extension Test.Body {
         return false
     }
 }
-
-extension Test.Body {
-    @usableFromInline internal enum Kind: Sendable {
-        case sync(@Sendable () throws(Test.Body.Error) -> Void)
-        case `async`(@Sendable () async throws(Test.Body.Error) -> Void)
-    }
-}
-
-extension Test.Body {
-    @frozen public enum Error: Swift.Error, Sendable {
-        case caught(type: Swift.String, description: Swift.String)
-
-        case requirementFailed
-    }
-}
