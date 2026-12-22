@@ -82,10 +82,10 @@ extension Test.Plan {
         Self(entries: entries.filter(isIncluded))
     }
 
-    public func filter(tags: Test.Trait.Tag.Value) -> Self {
+    public func filter(tags: Test.Trait.Tags) -> Self {
         filter { entry in
             let collection = Test.Trait.Collection(modifiers: entry.modifiers)
-            let entryTags = collection[Test.Trait.Tag.self]
+            let entryTags = collection.tags
             var matches = false
             func match(_ tag: borrowing Swift.String) {
                 if entryTags.contains(tag) { matches = true }

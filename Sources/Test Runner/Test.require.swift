@@ -1,4 +1,5 @@
 public import Test
+import Test_Runner_Dependency
 
 public func require(
     _ condition: @autoclosure () -> Bool,

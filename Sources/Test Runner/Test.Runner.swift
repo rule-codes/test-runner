@@ -1,7 +1,8 @@
-import Dependency
+import Git
 import JSON
 import Kernel
 import Standard_Library_Extensions
+import Test_Runner_Dependency
 import Tree_Keyed
 
 extension Test {
@@ -198,7 +199,7 @@ extension Test.Runner {
 
         let effective: Concurrency
         effective =
-            if let traits, traits[Test.Trait.Serialized.self] {
+            if let traits, traits.isSerialized {
                 .serial
             } else {
                 concurrency
@@ -427,14 +428,14 @@ extension Test.Runner {
     }
 
     private func isEnabled(_ traits: Test.Trait.Collection) -> Bool {
-        guard let enabled = traits[Test.Trait.Enabled.self] else {
+        guard let enabled = traits.enabled else {
             return true
         }
         return enabled.isEnabled
     }
 
     private func reason(disabled traits: Test.Trait.Collection) -> Test.Text? {
-        traits[Test.Trait.Enabled.self].flatMap { !$0.isEnabled ? $0.comment : nil }
+        traits.enabled.flatMap { !$0.isEnabled ? $0.comment : nil }
     }
 
     private func sourceLocation(
@@ -496,8 +497,8 @@ extension Test.Runner {
             (
                 "git",
                 .object([
-                    ("sha", git.sha.map { .string($0) } ?? .null),
-                    ("branch", git.branch.map { .string($0) } ?? .null),
+                    ("sha", git.sha.map { .string($0.description) } ?? .null),
+                    ("branch", git.branch.map { .string(Swift.String($0.description.dropFirst(Test.Git.branches.count))) } ?? .null),
                     ("dirty", git.dirty.map { .bool($0) } ?? .null),
                 ])
             ),

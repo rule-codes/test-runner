@@ -1,6 +1,7 @@
 internal import Environment_Test
 import Synchronization
 public import Test
+import Test_Runner_Dependency
 
 private let _expressionCounter = Atomic<UInt64>(0)
 private let _expectationCounter = Atomic<UInt64>(0)

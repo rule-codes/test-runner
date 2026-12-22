@@ -1,7 +1,7 @@
 #if canImport(Testing)
     public import Test
     public import Testing
-    import Dependency
+    import Test_Runner_Dependency
 
     extension Test::Test.Snapshot.Recording {
         @frozen public struct Trait: Testing.SuiteTrait, Testing.TestTrait, Sendable {
@@ -21,10 +21,7 @@
             performing function: @Sendable @concurrent () async throws -> Void
         ) async throws {
             let config = Test::Test.Snapshot.Configuration(recording: recording)
-            try await Dependency.Scope.with(
-                { $0[Test::Test.Snapshot.Configuration.Key.self] = config },
-                operation: function
-            )
+            try await Test::Test.Snapshot.with(config, operation: function)
         }
     }
 

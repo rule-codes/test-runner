@@ -39,10 +39,10 @@ extension Test.Reporter.Destination {
 }
 
 extension Test.Reporter.Destination {
-    mutating func write(_ attachment: Test.Attachment, of event: Test.Event) -> Swift.String? {
+    mutating func write(_ attachment: Test.Attachment, of event: Test.Event) -> File.Path.Component? {
         guard let path, let directory = path.parent else { return nil }
-        let name = Self.fileName(for: attachment, of: event)
-        let file = directory / File.Path.Component(unchecked: name)
+        let name = File.Path.Component(unchecked: Self.fileName(for: attachment, of: event))
+        let file = directory / name
         do throws(File.System.Write.Atomic.Error) {
             try File(file).write.atomic(contentsOf: attachment.bytes)
             return name

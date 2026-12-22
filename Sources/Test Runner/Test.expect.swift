@@ -1,4 +1,5 @@
 public import Test
+import Test_Runner_Dependency
 
 @discardableResult
 public func expect(

@@ -67,7 +67,7 @@ extension Test::Test.Plan.`Plan Tests`.Unit {
         )
         let plan = registry.finalize()
 
-        var tagFilter = Test::Test.Trait.Tag.liveValue
+        var tagFilter = Test::Test.Trait.Tags()
         tagFilter.insert("smoke")
         let filtered = plan.filter(tags: tagFilter)
         #expect(filtered.count == 1)

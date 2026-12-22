@@ -4,6 +4,7 @@
     import Testing
     import Test_Runner_Inline_Snapshot
     import Test_Runner_Test_Support
+    import Test_Runner_Dependency
 
     extension Test::Test.Snapshot {
         @Suite
@@ -184,7 +185,7 @@
             }
 
             let path = Test::Test.Snapshot.Storage.path(
-                testFilePath: filePath,
+                testFilePath: File.Path(stringLiteral: filePath),
                 function: "subdirectory()",
                 name: "bytes",
                 counter: 0,

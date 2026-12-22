@@ -1,5 +1,6 @@
 public import Cardinal
 import Dependency
+public import File_System
 import Synchronization
 public import Test
 
@@ -35,8 +36,8 @@ extension Test.Snapshot.Counter {
 }
 
 extension Test.Snapshot.Counter {
-    public static func key(filePath: Swift.String, function: Swift.String) -> Swift.String {
-        "\(filePath)/\(function)"
+    public static func key(filePath: File.Path, function: Swift.String) -> Swift.String {
+        "\(filePath.string)/\(function)"
     }
 }
 

@@ -1,6 +1,7 @@
 #if canImport(Testing)
     public import Testing
     public import Test
+    import Test_Runner_Dependency
 
     extension Test::Test.Trait.Collection.Modifier:
         Testing.SuiteTrait, Testing.TestScoping
@@ -13,11 +14,25 @@
             testCase: Testing.Test.Case?,
             performing function: @Sendable @concurrent () async throws -> Void
         ) async throws {
-            if let snapshots {
-                try await Test::Test.Snapshot.with(snapshots, operation: function)
+            if isScoped {
+                try await scoped(performing: function)
             } else {
                 try await function()
             }
+        }
+
+        @inline(never)
+        private var isScoped: Bool {
+            if case .none = snapshots { false } else { true }
+        }
+
+        @inline(never)
+        @concurrent
+        private func scoped(
+            performing function: @Sendable @concurrent () async throws -> Void
+        ) async throws {
+            guard let snapshots else { return try await function() }
+            try await Test::Test.Snapshot.with(snapshots, operation: function)
         }
     }
 #endif

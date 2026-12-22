@@ -2,6 +2,7 @@
     import File_System
     import Snapshot
     import Test
+    import Test_Runner_Dependency
 
     extension Test::Test.Snapshot.Storage {
         static func resolve<Value, Format: Sendable>(
@@ -15,7 +16,7 @@
             subdirectory: File.Path.Component? = nil
         ) -> Swift.String? {
             let snapshotPath = path(
-                testFilePath: Swift.String(filePath),
+                testFilePath: filePath,
                 function: function,
                 name: name,
                 counter: 0,

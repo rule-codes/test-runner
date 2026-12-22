@@ -5,6 +5,7 @@
     import Source
     import Test
     import Test_Runner
+    import Test_Runner_Dependency
     import Test_Runner_Test_Support
     import Testing
     import Time
@@ -322,13 +323,6 @@
         func `Test.Trait.Collection.Modifier.time(limit:) by hand`() {
             Self.record("Test.Trait.Collection.Modifier.time(limit:)", expected: 1) {
                 Benchmark.consume(Test::Test.Trait.Collection.Modifier.time(limit: .seconds(1)))
-            }
-        }
-
-        @Test
-        func `Test.Trait.Collection.subscript(_:) by hand`() {
-            Self.record("Test.Trait.Collection.subscript(_:)", expected: 1) {
-                Benchmark.consume(Test::Test.Trait.Collection()[Test::Test.Trait.Tag.self])
             }
         }
 
