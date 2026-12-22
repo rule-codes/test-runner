@@ -3,7 +3,7 @@ extension Test.Trait.Scope.Provider {
         Self(
             id: "timeLimit",
             priority: 100,
-            shouldActivate: { $0[Test.Trait.Timeout.self] != nil },
+            shouldActivate: { $0.timeLimit != nil },
             provide: _timeLimitScope
         )
     }
@@ -12,7 +12,7 @@ extension Test.Trait.Scope.Provider {
         Self(
             id: "exclusive",
             priority: 200,
-            shouldActivate: { $0[Test.Trait.Exclusive.self] != nil },
+            shouldActivate: { $0.exclusive != nil },
             provide: _exclusiveScope
         )
     }
@@ -25,7 +25,7 @@ extension Test.Trait.Scope.Provider {
         _ traits: Test.Trait.Collection,
         _ operation: @Sendable () async throws(Error) -> Void
     ) async throws(Error) {
-        guard let limit = traits[Test.Trait.Timeout.self] else {
+        guard let limit = traits.timeLimit else {
             preconditionFailure("the time-limit scope runs only for entries carrying the trait")
         }
         // WHEN TO REMOVE: When rethrows supports typed throw inference.
@@ -52,7 +52,7 @@ extension Test.Trait.Scope.Provider {
         _ traits: Test.Trait.Collection,
         _ operation: @Sendable () async throws(Error) -> Void
     ) async throws(Error) {
-        guard let exclusive = traits[Test.Trait.Exclusive.self] else {
+        guard let exclusive = traits.exclusive else {
             preconditionFailure("the exclusive scope runs only for entries carrying the trait")
         }
         let group = exclusive.group

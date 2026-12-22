@@ -1,27 +1,20 @@
 public import Buffer
 public import Buffer_Linear
 public import Buffer_Sharing
-public import Dependency
 public import Hash_Table
 public import Hash_Table_Indexed
 public import Memory
 import Set
 public import Set_Ordered
 public import Storage
+public import Test
 
 extension Test.Trait {
-    @frozen public struct Tag: Sendable {}
-}
-
-extension Test.Trait.Tag: Dependency.Key {
-    public typealias Value = __SetOrdered<
+    public typealias Tags = __SetOrdered<
         Buffer<
             Hash.Indexed<
                 Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Swift.String>>.Linear
             >
         >.Shared
     >
-
-    @inlinable
-    public static var liveValue: Value { .init() }
 }

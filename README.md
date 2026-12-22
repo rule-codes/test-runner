@@ -10,6 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/test-runner", branch: "main")`
 - `.product(name: "Test Runner", package: "test-runner")`
+- `.product(name: "Test Runner Dependency", package: "test-runner")`
 - `.product(name: "Test Runner Inline Snapshot", package: "test-runner")`
 - `.product(name: "Test Runner Apple Testing Bridge", package: "test-runner")`
 - `.product(name: "Test Runner Test Support", package: "test-runner")`
@@ -17,6 +18,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ## Products
 
 - `Test Runner` (library)
+- `Test Runner Dependency` (library)
 - `Test Runner Inline Snapshot` (library)
 - `Test Runner Apple Testing Bridge` (library)
 - `Test Runner Test Support` (library)

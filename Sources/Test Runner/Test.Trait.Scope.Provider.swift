@@ -1,4 +1,3 @@
-import Dependency
 import File_System
 import Kernel
 import Kernel_Memory_Allocation
@@ -8,6 +7,7 @@ import Thread
     import Microsoft_Windows_32_Kernel_Time
 #else
     import ISO_9945_Kernel_Time
+    import Test_Runner_Dependency
 #endif
 
 extension Test.Trait.Scope {
@@ -49,7 +49,7 @@ extension Test.Trait.Scope.Provider {
         Self(
             id: "snapshot",
             priority: 300,
-            shouldActivate: { $0[Test.Trait.Snapshot.self] != nil },
+            shouldActivate: { $0.snapshot != nil },
             provide: _snapshotScope
         )
     }
@@ -60,13 +60,10 @@ extension Test.Trait.Scope.Provider {
         _ traits: Test.Trait.Collection,
         _ operation: @Sendable () async throws(Error) -> Void
     ) async throws(Error) {
-        guard let snapshot = traits[Test.Trait.Snapshot.self] else {
+        guard let snapshot = traits.snapshot else {
             preconditionFailure("the snapshot scope runs only for entries carrying the trait")
         }
-        try await Dependency.Scope.with(
-            { $0[Test.Snapshot.Configuration.Key.self] = snapshot.configuration },
-            operation: operation
-        )
+        try await Test.Snapshot.with(snapshot.configuration, operation: operation)
     }
 }
 
@@ -75,7 +72,7 @@ extension Test.Trait.Scope.Provider {
         Self(
             id: "timed",
             priority: 50,
-            shouldActivate: { $0[Test.Trait.Timed.self] != nil },
+            shouldActivate: { $0.timed != nil },
             provide: _timedScope
         )
     }
@@ -86,7 +83,7 @@ extension Test.Trait.Scope.Provider {
         _ traits: Test.Trait.Collection,
         _ operation: @Sendable () async throws(Error) -> Void
     ) async throws(Error) {
-        guard let config = traits[Test.Trait.Timed.self] else {
+        guard let config = traits.timed else {
             preconditionFailure("the timed scope runs only for entries carrying the trait")
         }
 

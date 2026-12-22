@@ -84,6 +84,6 @@ extension Test::Test.Plan.Registry.`Registry Tests`.Unit {
 
         let node: Test::Test.Plan.Node? = plan.tree["M", "MySuite", "testFoo"]
         #expect(node != nil)
-        #expect(node?.traits[Test::Test.Trait.Serialized.self] == true)
+        #expect(node?.traits.isSerialized == true)
     }
 }

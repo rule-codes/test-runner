@@ -13,6 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "Test Runner", targets: ["Test Runner"]),
+        .library(name: "Test Runner Dependency", targets: ["Test Runner Dependency"]),
         .library(name: "Test Runner Inline Snapshot", targets: ["Test Runner Inline Snapshot"]),
         .library(name: "Test Runner Apple Testing Bridge", targets: ["Test Runner Apple Testing Bridge"]),
         .library(name: "Test Runner Test Support", targets: ["Test Runner Test Support"]),
@@ -104,14 +105,23 @@ let package = Package(
     ],
     targets: [
         .target(
+            name: "Test Runner Dependency",
+            dependencies: [
+                .product(name: "Test", package: "test"),
+                .product(name: "Dependency", package: "dependency"),
+                .product(name: "File System", package: "file-system"),
+                .product(name: "Cardinal", package: "cardinal"),
+            ]
+        ),
+        .target(
             name: "Test Runner",
             dependencies: [
+                .target(name: "Test Runner Dependency"),
                 .product(name: "Source", package: "source"),
                 .product(name: "Test", package: "test"),
                 .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Ownership", package: "ownership"),
-                .product(name: "Dependency", package: "dependency"),
                 .product(name: "Executor", package: "executor"),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Environment", package: "environment"),
@@ -160,6 +170,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Test Runner"),
                 .target(name: "Test Runner Apple Testing Bridge"),
+                .target(name: "Test Runner Dependency"),
                 .product(name: "ISO 9899", package: "iso-9899", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "Snapshot", package: "snapshot", condition: .when(traits: ["SwiftSyntax"])),
@@ -175,7 +186,7 @@ let package = Package(
                 .target(name: "Test Runner"),
                 .product(name: "Test", package: "test"),
                 .product(name: "Environment Test Apple", package: "environment"),
-                .product(name: "Dependency", package: "dependency"),
+                .target(name: "Test Runner Dependency"),
             ]
         ),
         .target(
@@ -193,6 +204,7 @@ let package = Package(
                 .target(name: "Test Runner"),
                 .target(name: "Test Runner Apple Testing Bridge"),
                 .target(name: "Test Runner Inline Snapshot"),
+                .target(name: "Test Runner Dependency"),
                 .target(name: "Test Runner Test Support"),
                 .product(name: "HTML Render", package: "html-render"),
                 .product(name: "JSON", package: "json"),

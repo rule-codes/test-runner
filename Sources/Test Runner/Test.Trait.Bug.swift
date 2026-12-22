@@ -1,4 +1,5 @@
-public import Dependency
+public import Test
+
 extension Test.Trait {
     @frozen public struct Bug: Sendable {
         public let id: Swift.String
@@ -10,11 +11,4 @@ extension Test.Trait {
             self.comment = comment
         }
     }
-}
-
-extension Test.Trait.Bug: Dependency.Key {
-    public typealias Value = Test.Trait.Bug?
-
-    @inlinable
-    public static var liveValue: Test.Trait.Bug? { nil }
 }

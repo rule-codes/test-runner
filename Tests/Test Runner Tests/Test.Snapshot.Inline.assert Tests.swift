@@ -2,6 +2,7 @@
     import Testing
     import Test_Runner_Inline_Snapshot
     import Test_Runner_Test_Support
+    import Test_Runner_Dependency
 
     extension Test::Test.Snapshot.Inline {
         @Suite

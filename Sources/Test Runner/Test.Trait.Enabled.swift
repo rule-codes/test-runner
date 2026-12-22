@@ -1,4 +1,5 @@
-public import Dependency
+public import Test
+
 extension Test.Trait {
     @frozen public struct Enabled: Sendable {
         public let isEnabled: Bool
@@ -10,11 +11,4 @@ extension Test.Trait {
             self.comment = comment
         }
     }
-}
-
-extension Test.Trait.Enabled: Dependency.Key {
-    public typealias Value = Test.Trait.Enabled?
-
-    @inlinable
-    public static var liveValue: Test.Trait.Enabled? { nil }
 }

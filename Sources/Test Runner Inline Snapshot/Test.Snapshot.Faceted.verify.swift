@@ -2,6 +2,7 @@
     import File_System
     public import Snapshot
     public import Test
+    import Test_Runner_Dependency
 
     public func verify<Value: Sendable>(
         of value: Value,

@@ -5,12 +5,12 @@
     import Snapshot
     import Test
     import Test_Runner
+    import Test_Runner_Dependency
     import Testing
 
     extension Allocations {
         private static let text = "a"
         private static let path: File.Path = "a"
-        private static let counter = Test.Snapshot.Counter()
         private static let bytes: [Byte] = [Byte(bitPattern: 1)]
 
         @Test
@@ -126,16 +126,6 @@
         }
 
         @Test
-        func `Test.Snapshot.Counter.Key.liveValue by hand`() {
-            Self.record("Test.Snapshot.Counter.Key.liveValue", expected: 1) { Benchmark.consume(Test.Snapshot.Counter.Key.liveValue) }
-        }
-
-        @Test
-        func `Test.Snapshot.Counter.Key.testValue by hand`() {
-            Self.record("Test.Snapshot.Counter.Key.testValue", expected: 1) { Benchmark.consume(Test.Snapshot.Counter.Key.testValue) }
-        }
-
-        @Test
         func `Test.Snapshot.Storage.path by hand`() {
             Self.record(
                 "Test.Snapshot.Storage.path(testFilePath:function:name:counter:pathExtension:directory:subdirectory:)",
@@ -157,20 +147,6 @@
         func `Test.Snapshot.Storage.write(bytes:to:) by hand`() {
             Self.record("Test.Snapshot.Storage.write(bytes:to:)", expected: 14) {
                 do { try Test.Snapshot.Storage.write(bytes: Self.bytes, to: Self.path) } catch {}
-            }
-        }
-
-        @Test
-        func `Test.Snapshot.with(_:operation:) by hand`() {
-            Self.record("Test.Snapshot.with(_: Counter, operation: () throws(E) -> T)", expected: 4) {
-                Benchmark.consume(Test.Snapshot.with(Self.counter, operation: { 1 }) as Swift.Int)
-            }
-        }
-
-        @Test
-        func `Test.Snapshot.with(_:operation:) async by hand`() {
-            Self.record("Test.Snapshot.with(_: Counter, operation: () async throws(E) -> T)", expected: 4) {
-                Benchmark.consume(await Test.Snapshot.with(Self.counter, operation: { 1 }) as Swift.Int)
             }
         }
 
@@ -229,11 +205,6 @@
             ) {
                 Benchmark.consume(Test.Trait.Collection.Modifier.timed())
             }
-        }
-
-        @Test
-        func `Test.Trait.Tag.liveValue by hand`() {
-            Self.record("Test.Trait.Tag.liveValue", expected: 3) { Benchmark.consume(Test.Trait.Tag.liveValue) }
         }
     }
 #endif

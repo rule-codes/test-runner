@@ -2,6 +2,7 @@
     import File_System
     import Snapshot
     import Test
+    import Test_Runner_Dependency
 
     extension Test::Test.Snapshot.Storage {
         static func resolve<Value, Format: Sendable>(

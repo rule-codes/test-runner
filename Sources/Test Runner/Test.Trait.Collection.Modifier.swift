@@ -1,5 +1,6 @@
 public import Cardinal
 public import Sample
+public import Test_Runner_Dependency
 
 extension Test.Trait.Collection {
     @frozen public struct Modifier: Sendable {
@@ -13,7 +14,7 @@ extension Test.Trait.Collection {
         }
 
         internal init(snapshots configuration: Test.Snapshot.Configuration) {
-            self._apply = { $0[Test.Trait.Snapshot.self] = .init(configuration: configuration) }
+            self._apply = { $0.snapshot = .init(configuration: configuration) }
             self.snapshots = configuration
         }
     }
@@ -27,32 +28,28 @@ extension Test.Trait.Collection.Modifier {
 
 extension Test.Trait.Collection.Modifier {
     public static func time(limit duration: Swift.Duration) -> Self {
-        Self { $0[Test.Trait.Timeout.self] = duration }
+        Self { $0.timeLimit = duration }
     }
 
     public static func tag(_ name: Swift.String) -> Self {
-        Self { collection in
-            var tags = collection[Test.Trait.Tag.self]
-            tags.insert(name)
-            collection[Test.Trait.Tag.self] = tags
-        }
+        Self { $0.tags.insert(name) }
     }
 
     public static func enabled(if condition: @autoclosure () -> Bool, _ comment: Test.Text? = nil) -> Self {
         let isEnabled = condition()
-        return Self { $0[Test.Trait.Enabled.self] = .init(isEnabled: isEnabled, comment: comment) }
+        return Self { $0.enabled = .init(isEnabled: isEnabled, comment: comment) }
     }
 
     public static func disabled(_ comment: Test.Text? = nil) -> Self {
-        Self { $0[Test.Trait.Enabled.self] = .init(isEnabled: false, comment: comment) }
+        Self { $0.enabled = .init(isEnabled: false, comment: comment) }
     }
 
     public static func bug(_ id: Swift.String, _ comment: Test.Text? = nil) -> Self {
-        Self { $0[Test.Trait.Bug.self] = .init(id: id, comment: comment) }
+        Self { $0.bug = .init(id: id, comment: comment) }
     }
 
     public static var serialized: Self {
-        Self { $0[Test.Trait.Serialized.self] = true }
+        Self { $0.isSerialized = true }
     }
 
     public static var exclusive: Self {
@@ -60,7 +57,7 @@ extension Test.Trait.Collection.Modifier {
     }
 
     public static func exclusive(group: Swift.String) -> Self {
-        Self { $0[Test.Trait.Exclusive.self] = .init(group: group) }
+        Self { $0.exclusive = .init(group: group) }
     }
 
     public static func timed(
@@ -72,7 +69,7 @@ extension Test.Trait.Collection.Modifier {
         allocations: Test.Benchmark.Allocations = .untracked
     ) -> Self {
         Self {
-            $0[Test.Trait.Timed.self] = .init(
+            $0.timed = .init(
                 iteration: .init(count: iterations, warmup: warmup),
                 evaluation: .init(
                     threshold: threshold,

@@ -122,7 +122,7 @@
 
         @Test
         func `Test.Plan.filter(tags:) by hand`() {
-            Self.record("Test.Plan.filter(tags:)", expected: 15) { Benchmark.consume(Self.plan.filter(tags: Test::Test.Trait.Tag.liveValue)) }
+            Self.record("Test.Plan.filter(tags:)", expected: 15) { Benchmark.consume(Self.plan.filter(tags: Test::Test.Trait.Tags())) }
         }
 
         @Test

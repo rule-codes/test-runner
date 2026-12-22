@@ -1,6 +1,7 @@
 #if canImport(Testing)
     public import Testing
     public import Test
+    import Test_Runner_Dependency
 
     extension Test::Test.Trait.Collection.Modifier:
         Testing.SuiteTrait, Testing.TestScoping
