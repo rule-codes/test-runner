@@ -16,7 +16,7 @@
             subdirectory: File.Path.Component? = nil
         ) -> Swift.String? {
             let snapshotPath = path(
-                testFilePath: Swift.String(filePath),
+                testFilePath: filePath,
                 function: function,
                 name: name,
                 counter: 0,

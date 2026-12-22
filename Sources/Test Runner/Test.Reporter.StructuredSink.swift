@@ -1,3 +1,4 @@
+import File_System
 import JSON
 public import Path
 import Test
@@ -29,7 +30,7 @@ extension Test.Reporter.StructuredSink {
 
     func finish() async {}
 
-    private static func record(for event: Test.Event, attachmentFile: Swift.String?) -> Swift.String? {
+    private static func record(for event: Test.Event, attachmentFile: File.Path.Component?) -> Swift.String? {
         let testID = event.id?.fullyQualifiedName
         switch event.kind {
         case .attachmentRecorded:
@@ -37,7 +38,7 @@ extension Test.Reporter.StructuredSink {
             return Test.Reporter.Envelope(Test.Reporter.Payload.attachment).text(
                 for: event,
                 kind: "attachmentRecorded",
-                payload: (testID, attachment.name, attachment.contentType.map { "\($0)" }, attachmentFile)
+                payload: (testID, attachment.name, attachment.contentType.map { "\($0)" }, attachmentFile.map(\.string))
             )
 
         case .run.started:

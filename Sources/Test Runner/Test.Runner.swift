@@ -1,3 +1,4 @@
+import Git
 import JSON
 import Kernel
 import Standard_Library_Extensions
@@ -496,8 +497,8 @@ extension Test.Runner {
             (
                 "git",
                 .object([
-                    ("sha", git.sha.map { .string($0) } ?? .null),
-                    ("branch", git.branch.map { .string($0) } ?? .null),
+                    ("sha", git.sha.map { .string($0.description) } ?? .null),
+                    ("branch", git.branch.map { .string(Swift.String($0.description.dropFirst(Test.Git.branches.count))) } ?? .null),
                     ("dirty", git.dirty.map { .bool($0) } ?? .null),
                 ])
             ),

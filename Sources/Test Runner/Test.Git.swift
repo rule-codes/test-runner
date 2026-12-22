@@ -1,16 +1,19 @@
 import File_System
+public import Git
 
 extension Test {
     @frozen public struct Git: Sendable {
-        public let sha: Swift.String?
+        public let sha: Git::Git.Object.ID?
 
-        public let branch: Swift.String?
+        public let branch: Git::Git.Ref.Name?
 
         public let dirty: Bool?
     }
 }
 
 extension Test.Git {
+    static let branches = "refs/heads/"
+
     public static func capture() -> Self {
         guard let head = _read(".git/HEAD") else {
             return Self(sha: nil, branch: nil, dirty: nil)
@@ -19,21 +22,17 @@ extension Test.Git {
         let refPrefix = "ref: "
         if head.hasPrefix(refPrefix) {
             let ref = Swift.String(head.dropFirst(refPrefix.count))
-            let sha = _read(".git/\(ref)")
-            let branchPrefix = "refs/heads/"
-            let branch =
-                ref.hasPrefix(branchPrefix)
-                ? Swift.String(ref.dropFirst(branchPrefix.count))
-                : nil
-            return Self(sha: sha, branch: branch, dirty: nil)
+            let sha = _read(File.Path(stringLiteral: ".git/\(ref)"))
+            let branch = ref.hasPrefix(Self.branches) ? Git::Git.Ref.Name(rawValue: ref) : nil
+            return Self(sha: sha.flatMap(Git::Git.Object.ID.init(rawValue:)), branch: branch, dirty: nil)
         }
 
-        return Self(sha: head, branch: nil, dirty: nil)
+        return Self(sha: Git::Git.Object.ID(rawValue: head), branch: nil, dirty: nil)
     }
 }
 
-private func _read(_ path: Swift.String) -> Swift.String? {
-    let file = File(File.Path(stringLiteral: path))
+private func _read(_ path: File.Path) -> Swift.String? {
+    let file = File(path)
     guard file.stat.exists else { return nil }
     let result: Swift.String
     do throws(Either<File.System.Read.Full.Error, Never>) {

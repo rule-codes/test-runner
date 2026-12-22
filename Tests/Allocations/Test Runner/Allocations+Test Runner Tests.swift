@@ -10,6 +10,7 @@
 
     extension Allocations {
         private static let text = "a"
+        private static let file: File.Path = "a"
         private static let path: File.Path = "a"
         private static let bytes: [Byte] = [Byte(bitPattern: 1)]
 
@@ -133,7 +134,7 @@
             ) {
                 Benchmark.consume(
                     Test.Snapshot.Storage.path(
-                        testFilePath: Self.text,
+                        testFilePath: Self.file,
                         function: Self.text,
                         name: Self.text,
                         counter: 1,

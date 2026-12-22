@@ -28,6 +28,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/test", branch: "main"),
+        .package(url: "https://github.com/rule-codes/git", branch: "main"),
         .package(url: "https://github.com/rule-codes/json-schema", branch: "main"),
         .package(url: "https://github.com/rule-codes/snapshot", branch: "main"),
         .package(url: "https://github.com/rule-codes/source", branch: "main"),
@@ -119,6 +120,7 @@ let package = Package(
                 .target(name: "Test Runner Dependency"),
                 .product(name: "Source", package: "source"),
                 .product(name: "Test", package: "test"),
+                .product(name: "Git", package: "git"),
                 .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "ASCII", package: "ascii"),
                 .product(name: "Ownership", package: "ownership"),

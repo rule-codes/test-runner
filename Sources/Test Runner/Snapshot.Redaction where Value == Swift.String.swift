@@ -3,20 +3,20 @@ public import Snapshot
 
 extension Snapshot.Redaction where Value == Swift.String {
     public static func json(
-        path: Swift.String,
+        path jsonPath: Swift.String,
         replacement: Swift.String
     ) -> Self {
-        let segments = path.split(separator: ".").map(Swift.String.init)
+        let segments = jsonPath.split(separator: ".").map(Swift.String.init)
         return Self { jsonString in
             _redactJSON(jsonString, at: segments, replacement: .string(replacement))
         }
     }
 
     public static func json(
-        path: Swift.String,
+        path jsonPath: Swift.String,
         replacement: @escaping @Sendable (Swift.String) -> Swift.String
     ) -> Self {
-        let segments = path.split(separator: ".").map(Swift.String.init)
+        let segments = jsonPath.split(separator: ".").map(Swift.String.init)
         return Self { jsonString in
             _redactJSON(jsonString, at: segments, dynamicReplacement: replacement)
         }

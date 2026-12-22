@@ -185,7 +185,7 @@
             }
 
             let path = Test::Test.Snapshot.Storage.path(
-                testFilePath: filePath,
+                testFilePath: File.Path(stringLiteral: filePath),
                 function: "subdirectory()",
                 name: "bytes",
                 counter: 0,
