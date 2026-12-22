@@ -1,5 +1,6 @@
 #if SwiftSyntax
     import File_System
+    public import Path
     public import Snapshot
     public import Test
     import Test_Runner_Dependency
@@ -13,7 +14,7 @@
         _ value: () -> Value,
         matches expected: (() -> Swift.String)? = nil,
         fileID: Swift.String = #fileID,
-        filePath: Swift.String = #filePath,
+        filePath: Path = #filePath,
         line: Int = #line,
         column: Int = #column,
         function: Swift.String = #function
@@ -40,7 +41,7 @@
                     strategy: effective,
                     name: name,
                     mode: mode,
-                    filePath: File.Path(stringLiteral: filePath),
+                    filePath: filePath,
                     function: function,
                     directory: config?.directory,
                     subdirectory: config?.subdirectory
@@ -51,7 +52,7 @@
                     strategy: effective,
                     expected: expected,
                     mode: mode,
-                    filePath: File.Path(stringLiteral: filePath),
+                    filePath: filePath,
                     line: line,
                     column: column,
                     function: function
@@ -72,7 +73,7 @@
         redacting redactions: [Snapshot.Redaction<Format>] = [],
         _ value: () -> Value,
         fileID: Swift.String = #fileID,
-        filePath: Swift.String = #filePath,
+        filePath: Path = #filePath,
         line: Int = #line,
         column: Int = #column,
         function: Swift.String = #function
@@ -89,7 +90,7 @@
             strategy: effective,
             name: name,
             mode: mode,
-            filePath: File.Path(stringLiteral: filePath),
+            filePath: filePath,
             function: function,
             directory: config?.directory,
             subdirectory: config?.subdirectory

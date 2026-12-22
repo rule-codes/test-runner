@@ -172,6 +172,7 @@ let package = Package(
                 .target(name: "Test Runner Dependency"),
                 .product(name: "ISO 9899", package: "iso-9899", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["SwiftSyntax"])),
+                .product(name: "Path", package: "path", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "Snapshot", package: "snapshot", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "Test", package: "test", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "SwiftParser", package: "swift-syntax", condition: .when(traits: ["SwiftSyntax"])),

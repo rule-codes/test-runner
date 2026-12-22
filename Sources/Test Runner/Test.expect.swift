@@ -1,3 +1,4 @@
+public import Path
 public import Test
 import Test_Runner_Dependency
 
@@ -6,7 +7,7 @@ public func expect(
     _ condition: @autoclosure () -> Bool,
     _ comment: Test.Text? = nil,
     fileID: Swift.String = #fileID,
-    filePath: Swift.String = #filePath,
+    filePath: Path = #filePath,
     line: Int = #line,
     column: Int = #column
 ) -> Test.Expectation {
@@ -58,7 +59,7 @@ public func expect<T: Equatable>(
     equals rhs: T,
     _ comment: Test.Text? = nil,
     fileID: Swift.String = #fileID,
-    filePath: Swift.String = #filePath,
+    filePath: Path = #filePath,
     line: Int = #line,
     column: Int = #column
 ) -> Test.Expectation {

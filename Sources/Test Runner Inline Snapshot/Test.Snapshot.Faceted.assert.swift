@@ -1,4 +1,5 @@
 #if SwiftSyntax
+    public import Path
     public import Snapshot
     public import Test
 
@@ -10,7 +11,7 @@
         record recording: Test::Test.Snapshot.Recording? = nil,
         matches: [Swift.String: () -> Swift.String] = [:],
         fileID: Swift.String = #fileID,
-        filePath: Swift.String = #filePath,
+        filePath: Path = #filePath,
         line: Int = #line,
         column: Int = #column,
         function: Swift.String = #function

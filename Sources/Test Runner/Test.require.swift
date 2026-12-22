@@ -1,3 +1,4 @@
+public import Path
 public import Test
 import Test_Runner_Dependency
 
@@ -5,7 +6,7 @@ public func require(
     _ condition: @autoclosure () -> Bool,
     _ comment: Test.Text? = nil,
     fileID: Swift.String = #fileID,
-    filePath: Swift.String = #filePath,
+    filePath: Path = #filePath,
     line: Int = #line,
     column: Int = #column
 ) throws(Test.Requirement.Failed) {
@@ -52,7 +53,7 @@ public func require<T>(
     _ optional: T?,
     _ comment: Test.Text? = nil,
     fileID: Swift.String = #fileID,
-    filePath: Swift.String = #filePath,
+    filePath: Path = #filePath,
     line: Int = #line,
     column: Int = #column
 ) throws(Test.Requirement.Failed) -> T {
@@ -101,7 +102,7 @@ public func require<T: Equatable>(
     equals rhs: T,
     _ comment: Test.Text? = nil,
     fileID: Swift.String = #fileID,
-    filePath: Swift.String = #filePath,
+    filePath: Path = #filePath,
     line: Int = #line,
     column: Int = #column
 ) throws(Test.Requirement.Failed) {

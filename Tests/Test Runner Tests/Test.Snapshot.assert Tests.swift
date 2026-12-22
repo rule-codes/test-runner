@@ -164,7 +164,7 @@
 
         @Test(.timeLimit(.minutes(1)))
         func `a non-String file-backed snapshot is stored under the configured subdirectory`() async {
-            let filePath = "/tmp/swift-tests-unit/SnapshotSubdirectory.swift"
+            let filePath: File.Path = "/tmp/swift-tests-unit/SnapshotSubdirectory.swift"
             let subdirectory = File.Path.Component(unchecked: "Configured")
             let collector = Test::Test.Expectation.Collector()
             await Test::Test.Expectation.Collector.with(collector) {
@@ -185,7 +185,7 @@
             }
 
             let path = Test::Test.Snapshot.Storage.path(
-                testFilePath: File.Path(stringLiteral: filePath),
+                testFilePath: filePath,
                 function: "subdirectory()",
                 name: "bytes",
                 counter: 0,
