@@ -78,7 +78,6 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/environment", branch: "main", traits: [.defaults, "Test", "TestApple"]),
-        .package(url: "https://github.com/rule-codes/whatwg-html", branch: "main", traits: ["Render"]),
         .package(url: "https://github.com/rule-codes/iec-80000-13", branch: "main", traits: ["Formatter"]),
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "604.0.0"..<"605.0.0"),
         .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Ring", "Sharing"]),
@@ -206,7 +205,6 @@ let package = Package(
                 .target(name: "Test Runner Inline Snapshot"),
                 .target(name: "Test Runner Dependency"),
                 .target(name: "Test Runner Test Support"),
-                .product(name: "WHATWG HTML Render", package: "whatwg-html"),
                 .product(name: "JSON", package: "json"),
                 .product(name: "JSON Schema", package: "json-schema"),
                 .product(name: "Time", package: "time"),

@@ -1,6 +1,5 @@
 #if SwiftSyntax
     import File_System
-    import WHATWG_HTML_Render
     import Testing
     import Test_Runner_Inline_Snapshot
     import Test_Runner_Test_Support
@@ -14,36 +13,6 @@
     }
 
     extension Test::Test.Snapshot.`Snapshot Tests`.Unit {
-
-        @Test(.timeLimit(.minutes(1)))
-        func `HTML strategy renders a document through snapshot`() async {
-            let collector = Test::Test.Expectation.Collector()
-            _ = await Test::Test.Expectation.Collector.with(collector) {
-                await snapshot(
-                    as: .html,
-                    record: .never,
-                    {
-                        WHATWG.HTML.Document { "Hello" }
-                    },
-                    matches: {
-                        """
-                        <!doctype html>
-                        <html>
-                          <head>
-                          </head>
-                          <body>Hello
-                          </body>
-                        </html>
-                        """
-                    }
-                )
-            }
-            let expectations = collector.drain()
-            #expect(expectations.count == 1)
-            if expectations.count == 1 {
-                #expect(expectations[0].isPassing)
-            }
-        }
 
         @Test(.timeLimit(.minutes(1)))
         func `snapshot registers passing expectation with collector`() async {
