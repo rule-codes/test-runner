@@ -17,8 +17,4 @@ extension Test.Diagnostic.Collector {
         defer { diagnostics.removeAll() }
         return diagnostics
     }
-
-    public var isEmpty: Bool {
-        diagnostics.isEmpty
-    }
 }

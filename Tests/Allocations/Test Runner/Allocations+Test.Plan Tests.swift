@@ -16,7 +16,7 @@
             registry.add(id: Self.id, body: Self.body)
             return registry.finalize()
         }()
-        private static let runner = Test::Test.Runner(reporter: .null)
+        private static let runner = Test::Test.Runner(reporter: .structured(to: "/dev/null"))
         private static let result: Test::Test.Runner.Result = {
             // SAFETY: written once by the task before the semaphore signals, and read only after the wait.
             nonisolated(unsafe) var result: Test::Test.Runner.Result?
@@ -41,16 +41,6 @@
             Self.record("Test.Plan.Node.init(id:modifiers:body:traits:)", expected: 0) {
                 Benchmark.consume(Test::Test.Plan.Node(id: Self.id, body: Self.body))
             }
-        }
-
-        @Test
-        func `Test.Plan.Node.isSuite by hand`() {
-            Self.record("Test.Plan.Node.isSuite", expected: 0) { Benchmark.consume(Self.node.isSuite) }
-        }
-
-        @Test
-        func `Test.Plan.Node.isTest by hand`() {
-            Self.record("Test.Plan.Node.isTest", expected: 0) { Benchmark.consume(Self.node.isTest) }
         }
 
         @Test
@@ -136,13 +126,6 @@
         }
 
         @Test
-        func `Test.Registration.init by hand`() {
-            Self.record("Test.Registration.init(id:modifiers:body:suiteID:)", expected: 0) {
-                Benchmark.consume(Test::Test.Registration(id: Self.id, body: Self.body))
-            }
-        }
-
-        @Test
         func `Test.Suite.Registration.init by hand`() {
             Self.record("Test.Suite.Registration.init(id:modifiers:)", expected: 0) {
                 Benchmark.consume(Test::Test.Suite.Registration(id: Self.id))
@@ -176,11 +159,6 @@
             Self.record("Test.Runner.run(_:concurrency:)", expected: 140) {
                 Benchmark.consume(await Self.runner.run(Self.plan, concurrency: .automatic))
             }
-        }
-
-        @Test
-        func `Test.Runner.Result.total by hand`() {
-            Self.record("Test.Runner.Result.total", expected: 0) { Benchmark.consume(Self.result.total) }
         }
 
         @Test

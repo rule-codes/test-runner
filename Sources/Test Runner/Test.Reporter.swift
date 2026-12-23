@@ -15,9 +15,3 @@ extension Test.Reporter {
         _makeSink()
     }
 }
-
-extension Test.Reporter {
-    public static func tee(_ first: Test.Reporter, _ second: Test.Reporter) -> Test.Reporter {
-        Test.Reporter { .tee(first.sink(), second.sink()) }
-    }
-}

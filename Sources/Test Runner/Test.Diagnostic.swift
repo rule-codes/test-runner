@@ -73,48 +73,6 @@ extension Test {
 }
 
 extension Test.Diagnostic {
-    @available(*, deprecated, message: "the names are name: .init(test:suite:qualified:), and outliers: is a Cardinal?")
-    public init(
-        testName: Swift.String,
-        suiteName: Swift.String? = nil,
-        qualifiedName: Swift.String,
-        metric: Test.Benchmark.Metric,
-        measurement: Test.Benchmark.Measurement,
-        environment: Test.Environment,
-        coefficientOfVariation: Double?,
-        medianAbsoluteDeviation: Swift.Duration?,
-        outlierCount: Int?,
-        trend: Test.Benchmark.Trend,
-        threshold: Swift.Duration?,
-        exceedanceFactor: Double?,
-        allocations: [Memory.Allocation.Statistics.Delta]?,
-        baseline: Test.Benchmark.Measurement? = nil,
-        comparison: Test.Comparison? = nil,
-        historyAnalysis: Test.History.Analysis? = nil
-    ) {
-        self.init(
-            name: .init(test: testName, suite: suiteName, qualified: qualifiedName),
-            metric: metric,
-            measurement: measurement,
-            environment: environment,
-            coefficientOfVariation: coefficientOfVariation,
-            medianAbsoluteDeviation: medianAbsoluteDeviation,
-            outliers: outlierCount.map { Cardinal(UInt(clamping: $0)) },
-            trend: trend,
-            threshold: threshold,
-            exceedanceFactor: exceedanceFactor,
-            allocations: allocations,
-            baseline: baseline,
-            comparison: comparison,
-            historyAnalysis: historyAnalysis
-        )
-    }
-
-    @available(*, deprecated, message: "outliers is a Cardinal?")
-    public var outlierCount: Int? { outliers.map { Int(clamping: $0) } }
-}
-
-extension Test.Diagnostic {
 
     public func formatted() -> Swift.String {
         let m = measurement

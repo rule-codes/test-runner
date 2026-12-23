@@ -9,14 +9,5 @@ extension Test.Trait {
             self.configuration = configuration
         }
 
-        public init(recording: Test.Snapshot.Recording) {
-            self.init(configuration: .init(recording: recording))
-        }
-    }
-}
-
-extension Test.Trait.Snapshot {
-    public var recording: Test.Snapshot.Recording {
-        configuration.recording
     }
 }

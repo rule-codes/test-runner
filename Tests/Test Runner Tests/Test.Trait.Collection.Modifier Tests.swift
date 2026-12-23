@@ -22,6 +22,11 @@ extension Test::Test.Trait.Collection.Modifier.`Modifier Tests` {
     }
 
     @Test
+    func `a suite's modifier applies to its nested suites too`() {
+        #expect(Test::Test.Trait.Collection.Modifier.serialized.isRecursive)
+    }
+
+    @Test
     func `a modifier without a configuration provides none`() async throws {
         let test = try #require(Testing.Test.current)
         try await Test::Test.Trait.Collection.Modifier.serialized

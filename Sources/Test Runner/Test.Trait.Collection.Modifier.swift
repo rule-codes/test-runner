@@ -91,26 +91,3 @@ extension Test.Trait.Collection.Modifier {
         .snapshots(configuration: .init(recording: recording))
     }
 }
-
-extension Test.Trait.Collection.Modifier {
-
-    @available(*, deprecated, message: "iterations: and warmup: are Cardinal")
-    @_disfavoredOverload
-    public static func timed<Iterations: BinaryInteger, Warmup: BinaryInteger>(
-        iterations: Iterations? = Int?.none,
-        warmup: Warmup? = Int?.none,
-        threshold: Swift.Duration? = nil,
-        metric: Test.Benchmark.Metric = .median,
-        trackAllocations: Bool = false,
-        baselineTolerance: Double? = nil
-    ) -> Self {
-        timed(
-            iterations: iterations.map { Cardinal(UInt(clamping: $0)) } ?? 10,
-            warmup: warmup.map { Cardinal(UInt(clamping: $0)) } ?? 0,
-            threshold: threshold,
-            metric: metric,
-            baselineTolerance: baselineTolerance,
-            allocations: trackAllocations ? .tracked : .untracked
-        )
-    }
-}

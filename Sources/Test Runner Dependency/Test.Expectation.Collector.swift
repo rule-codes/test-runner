@@ -28,9 +28,6 @@ extension Test.Expectation.Collector {
         }
     }
 
-    public var hasFailures: Bool {
-        _storage.withLock { $0.contains { $0.isFailing } }
-    }
 }
 
 extension Test.Expectation.Collector {

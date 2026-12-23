@@ -210,7 +210,7 @@ extension Test.Runner {
             let sorted = children.sorted { a, b in
                 let aLoc = sourceLocation(of: a.position, in: tree)
                 let bLoc = sourceLocation(of: b.position, in: tree)
-                if let aLoc, let bLoc { return aLoc < bLoc }
+                if let aLoc, let bLoc, aLoc != bLoc { return aLoc < bLoc }
                 return a.key < b.key
             }
             var counters = Counters()
@@ -499,7 +499,6 @@ extension Test.Runner {
                 .object([
                     ("sha", git.sha.map { .string($0.description) } ?? .null),
                     ("branch", git.branch.map { .string(Swift.String($0.description.dropFirst(Test.Git.branches.count))) } ?? .null),
-                    ("dirty", git.dirty.map { .bool($0) } ?? .null),
                 ])
             ),
             ("environment", environment),

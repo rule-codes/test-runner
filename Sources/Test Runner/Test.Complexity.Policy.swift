@@ -52,12 +52,3 @@ extension Test.Complexity.Policy {
         )
     }
 }
-
-extension Test.Complexity.Policy {
-
-    @available(*, deprecated, message: "minimum.points is a Cardinal")
-    public var minimumSizePoints: Int {
-        get { Int(clamping: minimum.points) }
-        set { minimum.points = Cardinal(UInt(clamping: newValue)) }
-    }
-}

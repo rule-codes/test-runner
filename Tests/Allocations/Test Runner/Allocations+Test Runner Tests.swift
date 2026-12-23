@@ -152,11 +152,6 @@
         }
 
         @Test
-        func `Test.Teardown.register(_:) by hand`() {
-            Self.record("Test.Teardown.register(_:)", expected: 2) { Benchmark.consume(Test.Teardown.register({})) }
-        }
-
-        @Test
         func `Test.Trait.Collection.Modifier.bug(_:_:) by hand`() {
             Self.record("Test.Trait.Collection.Modifier.bug(_:_:)", expected: 1) {
                 Benchmark.consume(Test.Trait.Collection.Modifier.bug(Self.text))

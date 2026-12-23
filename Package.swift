@@ -23,10 +23,6 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
-        .package(
-            url: "https://github.com/rule-codes/ascii",
-            branch: "main"
-        ),
         .package(url: "https://github.com/rule-codes/test", branch: "main"),
         .package(url: "https://github.com/rule-codes/git", branch: "main"),
         .package(url: "https://github.com/rule-codes/json-schema", branch: "main"),
@@ -107,7 +103,6 @@ let package = Package(
                 .product(name: "Test", package: "test"),
                 .product(name: "Dependency", package: "dependency"),
                 .product(name: "File System", package: "file-system"),
-                .product(name: "Cardinal", package: "cardinal"),
             ]
         ),
         .target(
@@ -118,7 +113,6 @@ let package = Package(
                 .product(name: "Test", package: "test"),
                 .product(name: "Git", package: "git"),
                 .product(name: "Snapshot", package: "snapshot"),
-                .product(name: "ASCII", package: "ascii"),
                 .product(name: "Ownership", package: "ownership"),
                 .product(name: "Executor", package: "executor"),
                 .product(name: "Kernel", package: "kernel"),
@@ -213,6 +207,8 @@ let package = Package(
                 .product(name: "Text", package: "text"),
                 .product(name: "Numeric", package: "numeric"),
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Environment", package: "environment"),
+                .product(name: "Snapshot", package: "snapshot"),
             ]
         ),
     ],

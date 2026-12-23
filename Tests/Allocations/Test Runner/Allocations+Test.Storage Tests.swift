@@ -10,6 +10,11 @@
     import Testing
     import Time
 
+    private final class Discard: Test::Test.Reporter.Sink.Implementation, Sendable {
+        func send(_ event: Test::Test.Event) async {}
+        func finish() async {}
+    }
+
     extension Allocations {
         private static let root: File.Path = "a"
         private static let id = Test::Test.ID.stub("a")
@@ -267,7 +272,39 @@
         @Test
         func `Test.Reporter.init(_:) by hand`() {
             Self.record("Test.Reporter.init(_:)", expected: 0) {
-                Benchmark.consume(Test::Test.Reporter { Test::Test.Reporter.null.sink() })
+                Benchmark.consume(Test::Test.Reporter { Test::Test.Reporter.Sink(Discard()) })
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `Test.Reporter.Sink.send(_:) by hand`() {
+            Self.record("Test.Reporter.Sink.send(_:)", expected: 2) {
+                let sink = Test::Test.Reporter.Sink(Discard())
+                await sink.send(Self.event)
+            }
+        }
+
+        @Test
+        func `Test.Reporter.Sink.finish() by hand`() {
+            Self.record("Test.Reporter.Sink.finish()", expected: 1) {
+                let sink = Test::Test.Reporter.Sink(Discard())
+                await sink.finish()
+            }
+        }
+
+        @Test
+        func `Test.Reporter.Sink.sender by hand`() {
+            Self.record("Test.Reporter.Sink.sender", expected: 1) {
+                let sink = Test::Test.Reporter.Sink(Discard())
+                Benchmark.consume(sink.sender)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `Test.Reporter.Sink.Sender.send(_:) by hand`() {
+            Self.record("Test.Reporter.Sink.Sender.send(_:)", expected: 2) {
+                let sink = Test::Test.Reporter.Sink(Discard())
+                await sink.sender.send(Self.event)
             }
         }
 
@@ -276,46 +313,6 @@
             Self.record("Test.Reporter.Sink.init(_:)", expected: 3) {
                 let sink = Test::Test.Reporter.Sink(Test::Test.Reporter.Spy())
                 Benchmark.consume(sink.sender)
-            }
-        }
-
-        @Test(.timeLimit(.minutes(1)))
-        func `Test.Reporter.Sink.send(_:) by hand`() {
-            Self.record("Test.Reporter.Sink.send(_:)", expected: 2) {
-                let sink = Test::Test.Reporter.null.sink()
-                await sink.send(Self.event)
-            }
-        }
-
-        @Test
-        func `Test.Reporter.Sink.finish() by hand`() {
-            Self.record("Test.Reporter.Sink.finish()", expected: 1) {
-                let sink = Test::Test.Reporter.null.sink()
-                await sink.finish()
-            }
-        }
-
-        @Test
-        func `Test.Reporter.Sink.tee(_:_:) by hand`() {
-            Self.record("Test.Reporter.Sink.tee(_:_:)", expected: 4) {
-                let sink = Test::Test.Reporter.Sink.tee(Test::Test.Reporter.null.sink(), Test::Test.Reporter.null.sink())
-                Benchmark.consume(sink.sender)
-            }
-        }
-
-        @Test
-        func `Test.Reporter.Sink.sender by hand`() {
-            Self.record("Test.Reporter.Sink.sender", expected: 1) {
-                let sink = Test::Test.Reporter.null.sink()
-                Benchmark.consume(sink.sender)
-            }
-        }
-
-        @Test(.timeLimit(.minutes(1)))
-        func `Test.Reporter.Sink.Sender.send(_:) by hand`() {
-            Self.record("Test.Reporter.Sink.Sender.send(_:)", expected: 2) {
-                let sink = Test::Test.Reporter.null.sink()
-                await sink.sender.send(Self.event)
             }
         }
 
@@ -338,45 +335,6 @@
                     )
                 )
             }
-        }
-
-        @Test
-        func `Test.Benchmark.expect(lessThan:) by hand`() {
-            Self.record(
-                "Test.Benchmark.expect(lessThan: Swift.Duration, warmup: Cardinal, iterations: Cardinal, metric: Test.Benchmark.Metric, operation: () -> T)",
-                expected: 3
-            ) {
-                do { Benchmark.consume(try Test::Test.Benchmark.expect(lessThan: .seconds(1), iterations: 1) { 1 }) } catch {}
-            }
-        }
-
-        @Test
-        func `Test.Benchmark.expect(lessThan:) async by hand`() {
-            Self.record(
-                "Test.Benchmark.expect(lessThan: Swift.Duration, warmup: Cardinal, iterations: Cardinal, metric: Test.Benchmark.Metric, operation: () async -> T)",
-                expected: 4
-            ) {
-                do { Benchmark.consume(try await Test::Test.Benchmark.expect(lessThan: .seconds(1), iterations: 1) { () async in 1 }) } catch {}
-            }
-        }
-
-        @Test
-        func `Test.Benchmark.expect(current:baseline:tolerance:metric:) by hand`() {
-            Self.record("Test.Benchmark.expect(current:baseline:tolerance:metric:)", expected: 0) {
-                do { try Test::Test.Benchmark.expect(current: Self.measurement, baseline: Self.measurement) } catch {}
-            }
-        }
-
-        @Test
-        func `Test.report(_:_:allocations:peakMemory:) by hand`() {
-            Self.record("Test.report(_:_:allocations:peakMemory:)", expected: 10) {
-                Test::Test.report("a", Self.measurement)
-            }
-        }
-
-        @Test
-        func `Test.report(comparisons:) by hand`() {
-            Self.record("Test.report(comparisons:)", expected: 24) { Test::Test.report(comparisons: [Self.comparison]) }
         }
     }
 #endif

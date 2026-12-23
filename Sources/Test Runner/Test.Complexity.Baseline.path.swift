@@ -1,6 +1,5 @@
 public import File_System
 import JSON
-public import Thread
 
 extension Test.Complexity.Baseline {
 
@@ -56,33 +55,6 @@ extension Test.Complexity.Baseline {
                 path: path,
                 underlying: Swift.String(describing: error)
             )
-        }
-    }
-
-}
-
-extension Test.Complexity.Baseline {
-    public static func load(
-        at path: File.Path
-    ) async throws(Thread.Pool.Error) -> Test.Complexity.Baseline? {
-        let path = path
-        let run:
-            (
-                Swift.Duration?, sending @escaping () -> Test.Complexity.Baseline?
-            ) async throws(Thread.Pool.Error) -> sending Test.Complexity.Baseline? = Thread
-                .Pool.shared.run
-        return try await run(nil) {
-            load(at: path)
-        }
-    }
-
-    public func save(
-        to path: File.Path
-    ) async throws(Either<Thread.Pool.Error, Test.Baseline.Storage.Error>) {
-        let baseline = self
-        let path = path
-        try await Thread.Pool.shared.run { () throws(Test.Baseline.Storage.Error) in
-            try baseline.save(to: path)
         }
     }
 }

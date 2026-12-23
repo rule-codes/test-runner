@@ -8,5 +8,4 @@ extension Test.Expectation.Collector {
 
 extension Test.Expectation.Collector.Key {
     public static var liveValue: Test.Expectation.Collector? { nil }
-    public static var testValue: Test.Expectation.Collector? { nil }
 }

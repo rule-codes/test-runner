@@ -44,7 +44,7 @@ private func _redactJSON(
     } catch {
         return jsonString
     }
-    let modified = _replaceAtPath(value, path: path[...], replacement: replacement)
+    let modified = _replaceAtPath(value, path: ArraySlice(path), replacement: replacement)
     return JSON(modified).serialize(layout: .indented, keys: .sorted)
 }
 
@@ -59,7 +59,7 @@ private func _redactJSON(
     } catch {
         return jsonString
     }
-    let modified = _replaceAtPathDynamic(value, path: path[...], replacement: dynamicReplacement)
+    let modified = _replaceAtPathDynamic(value, path: ArraySlice(path), replacement: dynamicReplacement)
     return JSON(modified).serialize(layout: .indented, keys: .sorted)
 }
 
@@ -74,7 +74,7 @@ private func _redactJSONGlob(
     } catch {
         return jsonString
     }
-    let modified = _replaceGlob(value, pattern: pattern[...], replacement: .string(replacement))
+    let modified = _replaceGlob(value, pattern: ArraySlice(pattern), replacement: .string(replacement))
     return JSON(modified).serialize(layout: .indented, keys: .sorted)
 }
 

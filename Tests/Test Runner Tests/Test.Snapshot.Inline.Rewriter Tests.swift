@@ -135,5 +135,37 @@
                 )
             }
         }
+
+        @Test
+        func `write replaces the closure of each call, in the order of their lines`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "Sample.swift"
+                try File(path).write.atomic(
+                    """
+                    func sample() {
+                        snapshot(as: .lines) {
+                            one
+                        } matches: {
+                            "old"
+                        }
+                        snapshot(as: .lines) {
+                            two
+                        }
+                    }
+
+                    """
+                )
+                func entry(_ actual: Swift.String, line: Text.Line.Number) -> Test::Test.Snapshot.Inline.State.Entry {
+                    .init(expected: nil, actual: actual, wasRecording: true, filePath: path, function: "sample()", line: line, column: 5)
+                }
+                try Test::Test.Snapshot.Inline.Rewriter.write(from: [path: [entry("second", line: 7), entry("first", line: 2)]])
+                let written = try File(path).read.full { span in
+                    span.withUnsafeBufferPointer { unsafe Swift.String(decoding: $0, as: UTF8.self) }
+                }
+
+                #expect(!written.contains("\"old\""))
+                #expect(written.firstRange(of: "first")!.lowerBound < written.firstRange(of: "second")!.lowerBound)
+            }
+        }
     }
 #endif

@@ -171,20 +171,6 @@ extension Test.History.Storage {
 
 extension Test.History.Storage {
     public static func load(
-        at path: File.Path
-    ) async throws(Thread.Pool.Error) -> [Test.History.Record] {
-        let path = path
-        let run:
-            (
-                Swift.Duration?, sending @escaping () -> [Test.History.Record]
-            ) async throws(Thread.Pool.Error) -> sending [Test.History.Record] = Thread
-                .Pool.shared.run
-        return try await run(nil) {
-            load(at: path)
-        }
-    }
-
-    public static func load(
         root: File.Path,
         testID: Test.ID,
         fingerprint: Swift.String

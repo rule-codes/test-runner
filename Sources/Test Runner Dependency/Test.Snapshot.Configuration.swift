@@ -35,16 +35,6 @@ extension Test.Snapshot.Configuration {
 extension Test.Snapshot {
     public static func with<T, E: Swift.Error>(
         _ configuration: Configuration,
-        operation: () throws(E) -> T
-    ) throws(E) -> T {
-        try Dependency.Scope.with(
-            { $0[Configuration.Key.self] = configuration },
-            operation: operation
-        )
-    }
-
-    public static func with<T, E: Swift.Error>(
-        _ configuration: Configuration,
         operation: () async throws(E) -> T
     ) async throws(E) -> T {
         try await Dependency.Scope.with(

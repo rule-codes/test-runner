@@ -1,0 +1,94 @@
+import File_System
+import Test_Runner_Dependency
+import Test_Runner_Test_Support
+import Testing
+
+extension Test::Test.Runner {
+    @Suite(.timeLimit(.minutes(1)))
+    struct `Recording Tests` {}
+}
+
+extension Test::Test.Runner.`Recording Tests` {
+    @Test
+    func `what a test attaches is reported, and a suite's plan names it`() async {
+        var registry = Test::Test.Plan.Registry()
+        registry.add(id: .stub("attaches", suite: "Suite")) {
+            Test::Test.Attachment.record(.init(name: "note.txt", string: "hello"))
+        }
+        let (reporter, spy) = Test::Test.Reporter.Spy.make()
+        _ = await Test::Test.Runner(reporter: reporter).run(registry.finalize())
+
+        #expect(spy.events.first { $0.kind == .attachmentRecorded }?.attachment?.name == "note.txt")
+        #expect(spy.events.first { $0.kind == .plan }?.payload?.contains("\"Suite\"") == true)
+    }
+
+    @Test
+    func `an attachment outside a run goes to the shared collector`() {
+        Test::Test.Attachment.record(.init(name: "outside.txt", string: "x"))
+
+        #expect(Test::Test.Attachment.collector.drain().contains { $0.name == "outside.txt" })
+    }
+
+    @Test
+    func `a required value that is missing or unequal keeps the comment`() async {
+        var registry = Test::Test.Plan.Registry()
+        registry.add(
+            id: .stub("condition"),
+            body: .sync { () throws(Test::Test.Body.Error) in
+                do { try require(false, "condition") } catch {}
+            }
+        )
+        registry.add(
+            id: .stub("optional"),
+            body: .sync { () throws(Test::Test.Body.Error) in
+                do { _ = try require(Int?.none, "optional") } catch {}
+            }
+        )
+        registry.add(
+            id: .stub("equal"),
+            body: .sync { () throws(Test::Test.Body.Error) in
+                do { try require(1, equals: 2, "equal") } catch {}
+            }
+        )
+        let (reporter, spy) = Test::Test.Reporter.Spy.make()
+        let result = await Test::Test.Runner(reporter: reporter).run(registry.finalize())
+
+        #expect(result.failed == 3)
+        let comments = spy.events.filter { $0.kind == .expectationChecked }.compactMap { $0.expectation?.failure?.message.plain }
+        #expect(comments.count == 3)
+    }
+
+    @Test
+    func `a file the reporter cannot write is warned about once and the run goes on`() async {
+        var registry = Test::Test.Plan.Registry()
+        registry.add(id: .stub("passes")) {}
+        let reporter = Test::Test.Reporter.structured(to: "/dev/null/events.jsonl")
+
+        let result = await Test::Test.Runner(reporter: reporter).run(registry.finalize())
+
+        #expect(result.passed == 1)
+    }
+
+    @Test
+    func `the errors of the stores say which path failed`() throws {
+        try File.Directory.temporary { directory in
+            let file = directory.path / "file"
+            try File(file).write.atomic("x")
+            let below = file / "below" / "value.json"
+
+            #expect(throws: Test::Test.Snapshot.Storage.Error.self) {
+                try Test::Test.Snapshot.Storage.write(bytes: [], to: below)
+            }
+            do throws(Test::Test.Snapshot.Storage.Error) {
+                try Test::Test.Snapshot.Storage.write(bytes: [], to: below)
+            } catch {
+                #expect("\(error)".contains("file/below"))
+            }
+            do throws(Test::Test.Baseline.Storage.Error) {
+                try Test::Test.Baseline.Storage.save(.init(durations: []), to: below)
+            } catch {
+                #expect("\(error)".contains("file/below"))
+            }
+        }
+    }
+}

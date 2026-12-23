@@ -41,31 +41,3 @@ extension Test.History {
         }
     }
 }
-
-extension Test.History.Record {
-    @available(*, deprecated, message: "the metric's value is value:, and outliers: is a Cardinal?")
-    public init(
-        timestamp: Time::Time.Instant,
-        test: Test.ID,
-        metric: Test.Benchmark.Metric,
-        metricValue: Swift.Duration,
-        measurement: Test.Benchmark.Measurement,
-        environment: Test.Environment,
-        coefficientOfVariation: Double?,
-        outlierCount: Int?
-    ) {
-        self.init(
-            timestamp: timestamp,
-            test: test,
-            metric: metric,
-            value: metricValue,
-            measurement: measurement,
-            environment: environment,
-            coefficientOfVariation: coefficientOfVariation,
-            outliers: outlierCount.map { Cardinal(UInt(clamping: $0)) }
-        )
-    }
-
-    @available(*, deprecated, message: "outliers is a Cardinal?")
-    public var outlierCount: Int? { outliers.map { Int(clamping: $0) } }
-}

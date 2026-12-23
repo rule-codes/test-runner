@@ -57,9 +57,3 @@ extension Test.History.Analysis {
         )
     }
 }
-
-extension Test.History.Analysis {
-
-    @available(*, deprecated, message: "records is a Cardinal")
-    public var recordCount: Int { Int(clamping: records) }
-}

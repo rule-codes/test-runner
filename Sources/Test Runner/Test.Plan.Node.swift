@@ -23,9 +23,3 @@ extension Test.Plan {
         }
     }
 }
-
-extension Test.Plan.Node {
-    public var isSuite: Bool { body == nil }
-
-    public var isTest: Bool { body != nil }
-}

@@ -86,18 +86,3 @@ extension Test.Environment {
         #endif
     }
 }
-
-extension Test.Environment {
-
-    @available(*, deprecated, message: "processors.physical is a Cardinal")
-    public var physicalCPUCount: Int {
-        get { Int(clamping: processors.physical) }
-        set { processors.physical = Cardinal(UInt(clamping: newValue)) }
-    }
-
-    @available(*, deprecated, message: "processors.logical is a Cardinal")
-    public var logicalCPUCount: Int {
-        get { Int(clamping: processors.logical) }
-        set { processors.logical = Cardinal(UInt(clamping: newValue)) }
-    }
-}

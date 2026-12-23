@@ -8,5 +8,4 @@ extension Test.Snapshot.Configuration {
 
 extension Test.Snapshot.Configuration.Key {
     public static var liveValue: Test.Snapshot.Configuration? { nil }
-    public static var testValue: Test.Snapshot.Configuration? { nil }
 }

@@ -94,27 +94,3 @@ extension Test.Snapshot.Storage {
         }
     }
 }
-
-extension Test.Snapshot.Storage {
-    @available(*, deprecated, message: "counter: is a Cardinal, and snapshotDirectory: is directory:")
-    @_disfavoredOverload
-    public static func path<C: BinaryInteger>(
-        testFilePath: File.Path,
-        function: Swift.String,
-        name: Swift.String?,
-        counter: C,
-        pathExtension: Swift.String,
-        snapshotDirectory: File.Path? = nil,
-        subdirectory: File.Path.Component? = nil
-    ) -> File.Path {
-        path(
-            testFilePath: testFilePath,
-            function: function,
-            name: name,
-            counter: Cardinal(UInt(clamping: counter)),
-            pathExtension: pathExtension,
-            directory: snapshotDirectory,
-            subdirectory: subdirectory
-        )
-    }
-}

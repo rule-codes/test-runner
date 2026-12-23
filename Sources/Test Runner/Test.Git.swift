@@ -6,8 +6,6 @@ extension Test {
         public let sha: Git::Git.Object.ID?
 
         public let branch: Git::Git.Ref.Name?
-
-        public let dirty: Bool?
     }
 }
 
@@ -16,7 +14,7 @@ extension Test.Git {
 
     public static func capture() -> Self {
         guard let head = _read(".git/HEAD") else {
-            return Self(sha: nil, branch: nil, dirty: nil)
+            return Self(sha: nil, branch: nil)
         }
 
         let refPrefix = "ref: "
@@ -24,10 +22,10 @@ extension Test.Git {
             let ref = Swift.String(head.dropFirst(refPrefix.count))
             let sha = _read(File.Path(stringLiteral: ".git/\(ref)"))
             let branch = ref.hasPrefix(Self.branches) ? Git::Git.Ref.Name(rawValue: ref) : nil
-            return Self(sha: sha.flatMap(Git::Git.Object.ID.init(rawValue:)), branch: branch, dirty: nil)
+            return Self(sha: sha.flatMap(Git::Git.Object.ID.init(rawValue:)), branch: branch)
         }
 
-        return Self(sha: Git::Git.Object.ID(rawValue: head), branch: nil, dirty: nil)
+        return Self(sha: Git::Git.Object.ID(rawValue: head), branch: nil)
     }
 }
 

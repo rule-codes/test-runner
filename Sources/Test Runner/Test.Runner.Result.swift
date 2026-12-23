@@ -9,10 +9,6 @@ extension Test.Runner {
 }
 
 extension Test.Runner.Result {
-    public var total: Int {
-        passed + failed + skipped
-    }
-
     public var hasFailures: Bool {
         failed > 0
     }

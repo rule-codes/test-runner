@@ -20,5 +20,4 @@ extension Test.Attachment {
 
 extension Test.Attachment.Key {
     public static var liveValue: Test.Attachment.Collector? { nil }
-    public static var testValue: Test.Attachment.Collector? { nil }
 }
