@@ -5,15 +5,8 @@
 
     @testable import Test_Runner_Inline_Snapshot
 
-    extension Test::Test.Snapshot.Inline.Rewriter {
-        @Suite
-        struct `Rewriter Tests` {
-            @Suite struct Unit {}
-        }
-    }
-
-    extension Test::Test.Snapshot.Inline.Rewriter.`Rewriter Tests`.Unit {
-
+    @Suite
+    struct `Test.Snapshot.Inline.Rewriter Tests` {
         @Test
         func `plain Text`() {
             #expect(hashCount(for: "Hello, world!") == 0)
@@ -33,9 +26,6 @@
         func `two Consecutive Quotes`() {
             #expect(hashCount(for: #"value=""#) == 0)
         }
-    }
-
-    extension Test::Test.Snapshot.Inline.Rewriter.`Rewriter Tests`.Unit {
 
         @Test
         func `triple Quotes Need One Hash`() {
@@ -51,9 +41,6 @@
         func `triple Quotes Followed By Two Hashes`() {
             #expect(hashCount(for: ###"content with """## in it"###) == 3)
         }
-    }
-
-    extension Test::Test.Snapshot.Inline.Rewriter.`Rewriter Tests`.Unit {
 
         @Test
         func `backslash Needs One Hash`() {
@@ -64,9 +51,6 @@
         func `backslash Paren Needs One Hash`() {
             #expect(hashCount(for: #"value is \(x)"#) == 1)
         }
-    }
-
-    extension Test::Test.Snapshot.Inline.Rewriter.`Rewriter Tests`.Unit {
 
         @Test
         func `backslash Hash Paren Needs Two Hashes`() {
@@ -92,9 +76,6 @@
         func `backslash Double Hash N Newline Needs Three Hashes`() {
             #expect(hashCount(for: ###"contains \##n newline"###) == 3)
         }
-    }
-
-    extension Test::Test.Snapshot.Inline.Rewriter.`Rewriter Tests`.Unit {
 
         @Test
         func `triple Quote And Backslash Hash Take Maximum`() {
@@ -107,9 +88,6 @@
             let content = ##"has """# and \"##
             #expect(hashCount(for: content) == 2)
         }
-    }
-
-    extension Test::Test.Snapshot.Inline.Rewriter.`Rewriter Tests`.Unit {
 
         @Test
         func `write puts the hashes after the closing quotes and keeps the indentation of a call after await`() throws {

@@ -209,6 +209,7 @@ let package = Package(
                 .product(name: "JSON Schema", package: "json-schema"),
                 .product(name: "Time", package: "time"),
                 .product(name: "File System", package: "file-system"),
+                .product(name: "File System Test Support", package: "file-system"),
                 .product(name: "Text", package: "text"),
                 .product(name: "Numeric", package: "numeric"),
                 .product(name: "Cardinal", package: "cardinal"),
