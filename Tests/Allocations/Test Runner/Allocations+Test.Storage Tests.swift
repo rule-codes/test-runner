@@ -341,29 +341,29 @@
         }
 
         @Test
-        func `Test.expect(lessThan:) by hand`() {
+        func `Test.Benchmark.expect(lessThan:) by hand`() {
             Self.record(
-                "Test.expect(lessThan: Swift.Duration, warmup: Cardinal, iterations: Cardinal, metric: Test.Benchmark.Metric, operation: () -> T)",
+                "Test.Benchmark.expect(lessThan: Swift.Duration, warmup: Cardinal, iterations: Cardinal, metric: Test.Benchmark.Metric, operation: () -> T)",
                 expected: 3
             ) {
-                do { Benchmark.consume(try Test::Test.expect(lessThan: .seconds(1), iterations: 1) { 1 }) } catch {}
+                do { Benchmark.consume(try Test::Test.Benchmark.expect(lessThan: .seconds(1), iterations: 1) { 1 }) } catch {}
             }
         }
 
         @Test
-        func `Test.expect(lessThan:) async by hand`() {
+        func `Test.Benchmark.expect(lessThan:) async by hand`() {
             Self.record(
-                "Test.expect(lessThan: Swift.Duration, warmup: Cardinal, iterations: Cardinal, metric: Test.Benchmark.Metric, operation: () async -> T)",
+                "Test.Benchmark.expect(lessThan: Swift.Duration, warmup: Cardinal, iterations: Cardinal, metric: Test.Benchmark.Metric, operation: () async -> T)",
                 expected: 4
             ) {
-                do { Benchmark.consume(try await Test::Test.expect(lessThan: .seconds(1), iterations: 1) { () async in 1 }) } catch {}
+                do { Benchmark.consume(try await Test::Test.Benchmark.expect(lessThan: .seconds(1), iterations: 1) { () async in 1 }) } catch {}
             }
         }
 
         @Test
-        func `Test.expect(current:baseline:tolerance:metric:) by hand`() {
-            Self.record("Test.expect(current:baseline:tolerance:metric:)", expected: 0) {
-                do { try Test::Test.expect(current: Self.measurement, baseline: Self.measurement) } catch {}
+        func `Test.Benchmark.expect(current:baseline:tolerance:metric:) by hand`() {
+            Self.record("Test.Benchmark.expect(current:baseline:tolerance:metric:)", expected: 0) {
+                do { try Test::Test.Benchmark.expect(current: Self.measurement, baseline: Self.measurement) } catch {}
             }
         }
 
