@@ -91,7 +91,8 @@
 
                 entryIndex += 1
 
-                let updated = applySnapshotFunction(to: node, value: entry.actual)
+                let indent = locationConverter.sourceLines[location.line - 1].prefix { $0 == " " || $0 == "\t" }
+                let updated = applySnapshotFunction(to: node, value: entry.actual, indent: Swift.String(indent))
                 return super.visit(updated)
             }
 
@@ -104,9 +105,9 @@
 
     private func applySnapshotFunction(
         to node: FunctionCallExprSyntax,
-        value: Swift.String
+        value: Swift.String,
+        indent: Swift.String
     ) -> FunctionCallExprSyntax {
-        let indent = extractIndentation(from: node)
         let closureExpr = buildSnapshotClosure(value: value, indent: indent)
 
         var updated = node
@@ -147,7 +148,7 @@
         if value.isEmpty {
             closureBody = """
                 \(hashString)\"\"\"
-                \(innerIndent)\(hashString)\"\"\"
+                \(innerIndent)\"\"\"\(hashString)
                 """
         } else {
             let indentedValue =
@@ -161,7 +162,7 @@
             closureBody = """
                 \(hashString)\"\"\"
                 \(indentedValue)
-                \(innerIndent)\(hashString)\"\"\"
+                \(innerIndent)\"\"\"\(hashString)
                 """
         }
 
@@ -178,23 +179,6 @@
                 leadingTrivia: .newline + .spaces(indent.count)
             )
         )
-    }
-
-    private func extractIndentation(from node: some SyntaxProtocol) -> Swift.String {
-        var indent = ""
-        for piece in node.leadingTrivia.pieces {
-            switch piece {
-            case .spaces(let count):
-                indent = Swift.String(repeating: " ", count: count)
-
-            case .tabs(let count):
-                indent = Swift.String(repeating: "\t", count: count)
-
-            default:
-                break
-            }
-        }
-        return indent
     }
 
     func hashCount(for value: Swift.String) -> Int {

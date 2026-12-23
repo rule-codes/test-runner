@@ -1,4 +1,6 @@
 #if SwiftSyntax
+    import File_System
+    import File_System_Test_Support
     import Testing
 
     @testable import Test_Runner_Inline_Snapshot
@@ -104,6 +106,56 @@
         func `triple Quote Hash And Backslash Take Maximum`() {
             let content = ##"has """# and \"##
             #expect(hashCount(for: content) == 2)
+        }
+    }
+
+    extension Test::Test.Snapshot.Inline.Rewriter.`Rewriter Tests`.Unit {
+
+        @Test
+        func `write puts the hashes after the closing quotes and keeps the indentation of a call after await`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "Sample.swift"
+                try File(path).write.atomic(
+                    """
+                    func sample() async {
+                        await snapshot(as: .lines) {
+                            value
+                        }
+                    }
+
+                    """
+                )
+                try Test::Test.Snapshot.Inline.Rewriter.write(from: [
+                    path: [
+                        .init(
+                            expected: nil,
+                            actual: #"a "b\n" c"#,
+                            wasRecording: true,
+                            filePath: path,
+                            function: "sample()",
+                            line: 2,
+                            column: 11
+                        )
+                    ]
+                ])
+                let written = try File(path).read.full { span in
+                    span.withUnsafeBufferPointer { unsafe Swift.String(decoding: $0, as: UTF8.self) }
+                }
+                #expect(
+                    written == ##"""
+                        func sample() async {
+                            await snapshot(as: .lines) {
+                                value
+                            } matches: {
+                                #"""
+                                a "b\n" c
+                                """#
+                            }
+                        }
+
+                        """##
+                )
+            }
         }
     }
 #endif
