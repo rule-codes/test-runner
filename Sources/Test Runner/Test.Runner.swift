@@ -514,7 +514,7 @@ extension Test.Runner {
 
     private static func summaryJSON(_ counters: Counters, elapsed: Swift.Duration) -> JSON {
         .object([
-            ("duration_seconds", .number(elapsed.in.seconds)),
+            ("duration_seconds", JSON.number(elapsed.in.seconds) ?? .null),
             (
                 "counts",
                 .object([
