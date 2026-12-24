@@ -15,7 +15,7 @@ extension Test.Diagnostic {
         let displayNames = _stripCommonPrefix(sorted.map(\.name.qualified))
 
         let nameWidth = max(
-            displayNames.map(\.count).max() ?? 0,
+            displayNames.lazy.map(\.count).max() ?? 0,
             4
         )
 
