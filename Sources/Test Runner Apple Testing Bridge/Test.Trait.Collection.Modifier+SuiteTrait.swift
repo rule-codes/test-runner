@@ -28,9 +28,9 @@
 
         @inline(never)
         @concurrent
-        private func scoped(
-            performing function: @Sendable @concurrent () async throws -> Void
-        ) async throws {
+        private func scoped<E: Swift.Error>(
+            performing function: @Sendable @concurrent () async throws(E) -> Void
+        ) async throws(E) {
             guard let snapshots else { return try await function() }
             try await Test::Test.Snapshot.with(snapshots, operation: function)
         }
