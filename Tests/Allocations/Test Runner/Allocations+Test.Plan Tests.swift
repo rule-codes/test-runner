@@ -6,6 +6,11 @@
     import Test_Runner_Test_Support
     import Testing
 
+    private final class Silent: Test::Test.Reporter.Sink.Implementation, Sendable {
+        func send(_ event: Test::Test.Event) async {}
+        func finish() async {}
+    }
+
     extension Allocations {
         private static let id = Test::Test.ID.stub("a")
         private static let body = Test::Test.Body.sync {}
@@ -16,7 +21,7 @@
             registry.add(id: Self.id, body: Self.body)
             return registry.finalize()
         }()
-        private static let runner = Test::Test.Runner(reporter: .structured(to: "/dev/null"))
+        private static let runner = Test::Test.Runner(reporter: Test::Test.Reporter { Test::Test.Reporter.Sink(Silent()) })
         private static let result: Test::Test.Runner.Result = {
             // SAFETY: written once by the task before the semaphore signals, and read only after the wait.
             nonisolated(unsafe) var result: Test::Test.Runner.Result?

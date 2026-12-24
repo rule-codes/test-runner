@@ -2,16 +2,16 @@ public import Test
 
 extension Test.Reporter.Sink {
     @frozen public struct Sender: Sendable {
-        private let _send: @Sendable (Test.Event) async -> Void
+        private let implementation: any Test.Reporter.Sink.Implementation
 
-        internal init(_send: @escaping @Sendable (Test.Event) async -> Void) {
-            self._send = _send
+        internal init(implementation: some Test.Reporter.Sink.Implementation) {
+            self.implementation = implementation
         }
     }
 }
 
 extension Test.Reporter.Sink.Sender {
     public func send(_ event: Test.Event) async {
-        await _send(event)
+        await implementation.send(event)
     }
 }

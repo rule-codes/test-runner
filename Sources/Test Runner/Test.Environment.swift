@@ -53,11 +53,14 @@ extension Test.Environment {
     }
 
     public var fingerprint: Swift.String {
-        var parts = [architecture, "\(processors.physical)c"]
-        parts.append(optimization.description)
-        if features.nonisolatedNonsendingByDefault { parts.append("nnbd") }
-        if features.strictMemorySafety { parts.append("sms") }
-        return parts.joined(separator: "-")
+        var fingerprint = ""
+        fingerprint.reserveCapacity(architecture.utf8.count + 48)
+        fingerprint += architecture
+        fingerprint += "-\(processors.physical)c-"
+        fingerprint += optimization.description
+        if features.nonisolatedNonsendingByDefault { fingerprint += "-nnbd" }
+        if features.strictMemorySafety { fingerprint += "-sms" }
+        return fingerprint
     }
 }
 

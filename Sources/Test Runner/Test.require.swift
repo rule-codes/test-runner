@@ -11,6 +11,10 @@ public func require(
     column: Int = #column
 ) throws(Test.Requirement.Failed) {
     let holds = condition()
+    let collector = Test.Expectation.Collector.current
+
+    guard !holds || collector != nil else { return }
+
     let location = Source.Location(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
 
     let expression = Test.Expression(
@@ -31,7 +35,7 @@ public func require(
             isPassing: false,
             failure: failure
         )
-        Test.Expectation.Collector.current?.record(expectation)
+        collector?.record(expectation)
         Test.Expectation._reportExternalFailure(
             comment.map { "Requirement failed: \($0)" } ?? "Requirement failed",
             at: location
@@ -46,7 +50,7 @@ public func require(
         expression: expression,
         isPassing: true
     )
-    Test.Expectation.Collector.current?.record(expectation)
+    collector?.record(expectation)
 }
 
 public func require<T>(
@@ -57,6 +61,10 @@ public func require<T>(
     line: Int = #line,
     column: Int = #column
 ) throws(Test.Requirement.Failed) -> T {
+    let collector = Test.Expectation.Collector.current
+
+    if let value = optional, collector == nil { return value }
+
     let location = Source.Location(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
 
     let expression = Test.Expression(
@@ -77,7 +85,7 @@ public func require<T>(
             isPassing: false,
             failure: failure
         )
-        Test.Expectation.Collector.current?.record(expectation)
+        collector?.record(expectation)
         Test.Expectation._reportExternalFailure(
             comment.map { "Required value was nil: \($0)" } ?? "Required value was nil",
             at: location
@@ -93,7 +101,7 @@ public func require<T>(
         expression: expression,
         isPassing: true
     )
-    Test.Expectation.Collector.current?.record(expectation)
+    collector?.record(expectation)
     return value
 }
 

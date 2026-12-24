@@ -15,13 +15,25 @@ extension Test.Snapshot.Storage.Error: CustomStringConvertible {
     public var description: Swift.String {
         switch self {
         case .readFailed(let path, let underlying):
-            return "Failed to read snapshot at '\(path)': \(underlying)"
+            return Self.message("Failed to read snapshot at", path, underlying)
 
         case .writeFailed(let path, let underlying):
-            return "Failed to write snapshot to '\(path)': \(underlying)"
+            return Self.message("Failed to write snapshot to", path, underlying)
 
         case .directoryCreationFailed(let path, let underlying):
-            return "Failed to create snapshot directory '\(path)': \(underlying)"
+            return Self.message("Failed to create snapshot directory", path, underlying)
         }
+    }
+
+    private static func message(_ head: Swift.String, _ path: File.Path, _ underlying: Swift.String) -> Swift.String {
+        let location = path.description
+        var message = ""
+        message.reserveCapacity(head.utf8.count + location.utf8.count + underlying.utf8.count + 5)
+        message += head
+        message += " '"
+        message += location
+        message += "': "
+        message += underlying
+        return message
     }
 }
