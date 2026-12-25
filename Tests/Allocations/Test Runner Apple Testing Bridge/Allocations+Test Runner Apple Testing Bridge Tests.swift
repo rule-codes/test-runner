@@ -15,7 +15,7 @@
         @Test
         func `Test.Snapshot.Recording.Trait.provideScope by hand`() {
             let test = Testing.Test.current!
-            Self.record("Test::Test.Snapshot.Recording.Trait.provideScope(for:testCase:performing:)", expected: 6) {
+            Self.record("Test::Test.Snapshot.Recording.Trait.provideScope(for:testCase:performing:)", expected: 5) {
                 do { try await Self.trait.provideScope(for: test, testCase: nil, performing: {}) } catch {}
             }
         }

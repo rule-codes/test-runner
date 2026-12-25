@@ -17,7 +17,7 @@
 
         @Test
         func `Test.Attachment.with(_:operation:) by hand`() {
-            Self.record("Test.Attachment.with(_:operation:)", expected: 4) {
+            Self.record("Test.Attachment.with(_:operation:)", expected: 3) {
                 await Test::Test.Attachment.with(Self.attachments) { () async in }
             }
         }
@@ -31,21 +31,21 @@
 
         @Test
         func `Test.Expectation.Collector.with of a synchronous operation by hand`() {
-            Self.record("Test.Expectation.Collector.with(_: Test.Expectation.Collector, operation: () throws(E) -> T)", expected: 3) {
+            Self.record("Test.Expectation.Collector.with(_: Test.Expectation.Collector, operation: () throws(E) -> T)", expected: 2) {
                 Test::Test.Expectation.Collector.with(Self.expectations) {}
             }
         }
 
         @Test
         func `Test.Expectation.Collector.with of an asynchronous operation by hand`() {
-            Self.record("Test.Expectation.Collector.with(_: Test.Expectation.Collector, operation: () async throws(E) -> T)", expected: 4) {
+            Self.record("Test.Expectation.Collector.with(_: Test.Expectation.Collector, operation: () async throws(E) -> T)", expected: 3) {
                 await Test::Test.Expectation.Collector.with(Self.expectations) { () async in }
             }
         }
 
         @Test
         func `Test.Snapshot.with(_:operation:) by hand`() {
-            Self.record("Test.Snapshot.with(_:operation:)", expected: 6) {
+            Self.record("Test.Snapshot.with(_:operation:)", expected: 5) {
                 await Test::Test.Snapshot.with(.default) { () async in }
             }
         }
