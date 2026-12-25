@@ -1,9 +1,11 @@
 public import Cardinal
 import Kernel
+import Product_Macro
 import Tagged
 import Time
 
 extension Test {
+    @Memberwise
     @frozen public struct Environment: Sendable, Hashable {
         public var architecture: Swift.String
 
@@ -16,22 +18,6 @@ extension Test {
         public var optimization: Optimization
 
         public var features: Features
-
-        public init(
-            architecture: Swift.String,
-            processors: Processors,
-            memoryBytes: Cardinal,
-            version: Version,
-            optimization: Optimization,
-            features: Features
-        ) {
-            self.architecture = architecture
-            self.processors = processors
-            self.memoryBytes = memoryBytes
-            self.version = version
-            self.optimization = optimization
-            self.features = features
-        }
     }
 }
 

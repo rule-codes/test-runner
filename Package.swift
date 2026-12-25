@@ -57,6 +57,7 @@ let package = Package(
             branch: "main",
             traits: ["Dictionary"]
         ),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/executor", branch: "main"),
         .package(url: "https://github.com/rule-codes/console", branch: "main"),
@@ -154,6 +155,7 @@ let package = Package(
                 .product(name: "Formatter", package: "formatter"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "Path", package: "path"),
             ]
         ),
@@ -163,6 +165,7 @@ let package = Package(
                 .target(name: "Test Runner"),
                 .target(name: "Test Runner Apple Testing Bridge"),
                 .target(name: "Test Runner Dependency"),
+                .product(name: "Product Macro", package: "product", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "ISO 9899", package: "iso-9899", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "File System", package: "file-system", condition: .when(traits: ["SwiftSyntax"])),
                 .product(name: "Path", package: "path", condition: .when(traits: ["SwiftSyntax"])),

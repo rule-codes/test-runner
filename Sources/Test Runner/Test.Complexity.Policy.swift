@@ -1,7 +1,9 @@
 public import Cardinal
+import Product_Macro
 public import Test
 
 extension Test.Complexity {
+    @Memberwise
     @frozen public struct Policy: Sendable {
         public var candidates: [Test.Benchmark.Complexity.Class]
 
@@ -14,22 +16,6 @@ extension Test.Complexity {
         public var exponentConsistencyTolerance: Double
 
         public var variation: Double
-
-        public init(
-            candidates: [Test.Benchmark.Complexity.Class],
-            minimum: (points: Cardinal, scale: Double),
-            floor: (logLog: Double, candidate: Double),
-            separation: (high: Double, medium: Double),
-            exponentConsistencyTolerance: Double,
-            variation: Double
-        ) {
-            self.candidates = candidates
-            self.minimum = minimum
-            self.floor = floor
-            self.separation = separation
-            self.exponentConsistencyTolerance = exponentConsistencyTolerance
-            self.variation = variation
-        }
     }
 }
 

@@ -1,8 +1,10 @@
 import Console
 import Formatter
+import Product_Macro
 import Test
 
 extension Test.Complexity {
+    @Memberwise
     @frozen public struct Diagnostic: Sendable {
         public let result: Test.Complexity.Result
 
@@ -13,20 +15,6 @@ extension Test.Complexity {
         public let policy: Policy
 
         public var baselineComparison: Baseline.Comparison?
-
-        public init(
-            result: Test.Complexity.Result,
-            points: [(size: Int, metric: Swift.Duration)],
-            metric: Sample.Metric,
-            policy: Policy,
-            baselineComparison: Baseline.Comparison? = nil
-        ) {
-            self.result = result
-            self.points = points
-            self.metric = metric
-            self.policy = policy
-            self.baselineComparison = baselineComparison
-        }
     }
 }
 

@@ -1,6 +1,8 @@
+import Product_Macro
 public import Test
 
 extension Test.Complexity {
+    @Memberwise
     @frozen public struct Result: Sendable {
         public let evidence: Test.Benchmark.Complexity.Evidence
 
@@ -11,20 +13,6 @@ extension Test.Complexity {
         public let ambiguousWith: [Test.Benchmark.Complexity.Class]
 
         public let reasons: [Reason]
-
-        public init(
-            evidence: Test.Benchmark.Complexity.Evidence,
-            best: Test.Benchmark.Complexity.Candidate.Fit?,
-            confidence: Confidence,
-            ambiguousWith: [Test.Benchmark.Complexity.Class],
-            reasons: [Reason]
-        ) {
-            self.evidence = evidence
-            self.best = best
-            self.confidence = confidence
-            self.ambiguousWith = ambiguousWith
-            self.reasons = reasons
-        }
     }
 }
 

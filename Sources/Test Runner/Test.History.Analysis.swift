@@ -1,7 +1,9 @@
 public import Cardinal
+import Product_Macro
 import Time
 
 extension Test.History {
+    @Memberwise
     @frozen public struct Analysis: Sendable {
         public let trend: Test.Benchmark.Trend
 
@@ -12,20 +14,6 @@ extension Test.History {
         public let earliest: Swift.Duration
 
         public let overallChange: Double
-
-        public init(
-            trend: Test.Benchmark.Trend,
-            records: Cardinal,
-            latest: Swift.Duration,
-            earliest: Swift.Duration,
-            overallChange: Double
-        ) {
-            self.trend = trend
-            self.records = records
-            self.latest = latest
-            self.earliest = earliest
-            self.overallChange = overallChange
-        }
     }
 }
 

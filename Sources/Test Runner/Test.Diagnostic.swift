@@ -2,6 +2,7 @@ public import Cardinal
 import Console
 import Formatter
 public import Kernel_Memory_Allocation
+import Product_Macro
 public import Sample
 import Tagged
 import Time
@@ -9,6 +10,7 @@ import Time
 private let durationFormat = Formatter::Formatter.Duration(numeric: Formatter::Formatter.Number())
 
 extension Test {
+    @Memberwise
     @frozen public struct Diagnostic: Sendable {
         public let name: Name
 
@@ -32,43 +34,14 @@ extension Test {
 
         public let allocations: [Memory.Allocation.Statistics.Delta]?
 
+        @Default(nil)
         public let baseline: Test.Benchmark.Measurement?
 
+        @Default(nil)
         public let comparison: Test.Comparison?
 
+        @Default(nil)
         public let historyAnalysis: Test.History.Analysis?
-
-        public init(
-            name: Name,
-            metric: Test.Benchmark.Metric,
-            measurement: Test.Benchmark.Measurement,
-            environment: Test.Environment,
-            coefficientOfVariation: Double?,
-            medianAbsoluteDeviation: Swift.Duration?,
-            outliers: Cardinal?,
-            trend: Test.Benchmark.Trend,
-            threshold: Swift.Duration?,
-            exceedanceFactor: Double?,
-            allocations: [Memory.Allocation.Statistics.Delta]?,
-            baseline: Test.Benchmark.Measurement? = nil,
-            comparison: Test.Comparison? = nil,
-            historyAnalysis: Test.History.Analysis? = nil
-        ) {
-            self.name = name
-            self.metric = metric
-            self.measurement = measurement
-            self.environment = environment
-            self.coefficientOfVariation = coefficientOfVariation
-            self.medianAbsoluteDeviation = medianAbsoluteDeviation
-            self.outliers = outliers
-            self.trend = trend
-            self.threshold = threshold
-            self.exceedanceFactor = exceedanceFactor
-            self.allocations = allocations
-            self.baseline = baseline
-            self.comparison = comparison
-            self.historyAnalysis = historyAnalysis
-        }
     }
 }
 
