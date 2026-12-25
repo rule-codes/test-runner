@@ -8,6 +8,14 @@
         private static let trait: Test::Test.Snapshot.Recording.Trait = .snapshots(record: .never)
 
         @Test
+        func `Testing.Trait.snapshots(record:) by hand`() {
+            Self.record("Testing.Trait.snapshots(record:)", expected: 0) {
+                let trait: Test::Test.Snapshot.Recording.Trait = .snapshots(record: .never)
+                Benchmark.consume(trait)
+            }
+        }
+
+        @Test
         func `Test.Snapshot.Recording.Trait.isRecursive by hand`() {
             Self.record("Test::Test.Snapshot.Recording.Trait.isRecursive", expected: 0) { Benchmark.consume(Self.trait.isRecursive) }
         }

@@ -13,6 +13,7 @@
 
     extension Allocations {
         private static let id = Test::Test.ID.stub("a")
+        private static let diagnostics = Test::Test.Diagnostic.Collector()
         private static let body = Test::Test.Body.sync {}
         private static let entry = Test::Test.Plan.Entry.stub("a")
         private static let node = Test::Test.Plan.Node(id: Self.id, body: Self.body)
@@ -45,6 +46,23 @@
         func `Test.Plan.Node.init by hand`() {
             Self.record("Test.Plan.Node.init(id:modifiers:body:traits:)", expected: 0) {
                 Benchmark.consume(Test::Test.Plan.Node(id: Self.id, body: Self.body))
+            }
+        }
+
+        @Test
+        func `Test.Diagnostic.Collector.drain() by hand`() {
+            Self.record("Test.Diagnostic.Collector.drain()", expected: 0) {
+                _ = await Self.diagnostics.drain()
+            }
+        }
+
+        @Test
+        func `Test.Plan.Registry.finalize() by hand`() {
+            // CEILING: 28 — a registry is consumed, so each call makes and fills its own; the plan is a tree of keyed nodes.
+            Self.record("Test.Plan.Registry.finalize()", expected: 28) {
+                var registry = Test::Test.Plan.Registry()
+                registry.add(id: Self.id, body: Self.body)
+                Benchmark.consume(registry.finalize())
             }
         }
 
