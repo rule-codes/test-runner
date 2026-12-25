@@ -22,7 +22,7 @@ let package = Package(
         .trait(name: "SwiftSyntax", description: "Test Runner Inline Snapshot: inline snapshots, which rewrite the test's source with swift-syntax")
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
+        .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
         .package(url: "https://github.com/rule-codes/test", branch: "main"),
         .package(url: "https://github.com/rule-codes/git", branch: "main"),
         .package(url: "https://github.com/rule-codes/json-schema", branch: "main"),
@@ -133,7 +133,6 @@ let package = Package(
                 .product(name: "Store", package: "store"),
                 .product(name: "File System", package: "file-system"),
                 .product(name: "JSON", package: "json"),
-                .product(name: "ISO 9899 String", package: "iso-9899"),
                 .product(name: "Sample", package: "sample"),
                 .product(name: "Time", package: "time"),
                 .product(

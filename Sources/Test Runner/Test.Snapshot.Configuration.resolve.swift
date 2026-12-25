@@ -1,6 +1,4 @@
-internal import ISO_9899_String
-internal import Kernel
-import Standard_Library_Extensions
+import Environment
 public import Test
 public import Test_Runner_Dependency
 
@@ -14,8 +12,8 @@ extension Test.Snapshot.Configuration {
             return current.recording
         }
 
-        if let env = unsafe Kernel.Environment.get("SWIFT_SNAPSHOT_RECORD"),
-            let mode = Test.Snapshot.Recording(rawValue: Swift.String(env.view))
+        if let value = Environment.read("SWIFT_SNAPSHOT_RECORD"),
+            let mode = Test.Snapshot.Recording(rawValue: value)
         {
             return mode
         }
