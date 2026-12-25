@@ -10,11 +10,7 @@ import Time
 
 extension Test.Event {
     static func realtime() -> Time::Time.Instant {
-        #if os(Windows)
-            Microsoft.Windows32.Kernel.Time.realtime()
-        #else
-            Time::Time.Instant.realtime()
-        #endif
+        Time::Time.Instant.realtime()
     }
 
     static func stamped(

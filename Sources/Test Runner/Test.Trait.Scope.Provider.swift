@@ -1,13 +1,13 @@
 import File_System
 import Kernel
 import Kernel_Memory_Allocation
+import Test_Runner_Dependency
 import Thread
 
 #if os(Windows)
     import Microsoft_Windows_32_Kernel_Time
 #else
     import ISO_9945_Kernel_Time
-    import Test_Runner_Dependency
 #endif
 
 extension Test.Trait.Scope {
