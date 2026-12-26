@@ -1,7 +1,7 @@
 public import Test
 
 extension Test.Complexity {
-    @frozen public struct Baseline: Sendable {
+    @frozen public struct Baseline {
         public let complexity: Test.Benchmark.Complexity.Class?
 
         public let exponent: Double
@@ -30,3 +30,6 @@ extension Test.Complexity {
         }
     }
 }
+
+extension Test.Complexity.Baseline: Swift.Equatable {}
+extension Test.Complexity.Baseline: Swift.Hashable {}

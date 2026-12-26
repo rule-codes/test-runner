@@ -4,7 +4,7 @@ import Time
 
 extension Test.History {
     @Memberwise
-    @frozen public struct Analysis: Sendable {
+    @frozen public struct Analysis {
         public let trend: Test.Benchmark.Trend
 
         public let records: Cardinal
@@ -45,3 +45,6 @@ extension Test.History.Analysis {
         )
     }
 }
+
+extension Test.History.Analysis: Swift.Equatable {}
+extension Test.History.Analysis: Swift.Hashable {}

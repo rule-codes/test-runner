@@ -1,5 +1,5 @@
 extension Test.Runner {
-    @frozen public struct Result: Sendable {
+    @frozen public struct Result {
         public let passed: Int
 
         public let failed: Int
@@ -17,3 +17,6 @@ extension Test.Runner.Result {
         failed == 0
     }
 }
+
+extension Test.Runner.Result: Swift.Equatable {}
+extension Test.Runner.Result: Swift.Hashable {}

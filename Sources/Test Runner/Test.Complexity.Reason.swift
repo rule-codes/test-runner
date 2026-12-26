@@ -1,5 +1,5 @@
 extension Test.Complexity {
-    @frozen public enum Reason: Swift.String, Sendable, Hashable, Codable {
+    @frozen public enum Reason: Swift.String, Hashable, Codable {
         case insufficientData
 
         case insufficientScaleRange

@@ -2,7 +2,7 @@ import File_System
 public import Git
 
 extension Test {
-    @frozen public struct Git: Sendable {
+    @frozen public struct Git {
         public let sha: Git::Git.Object.ID?
 
         public let branch: Git::Git.Ref.Name?
@@ -54,3 +54,6 @@ private func _read(_ path: File.Path) -> Swift.String? {
     let trimmed = Swift.String(result[..<end])
     return trimmed.isEmpty ? nil : trimmed
 }
+
+extension Test.Git: Swift.Equatable {}
+extension Test.Git: Swift.Hashable {}

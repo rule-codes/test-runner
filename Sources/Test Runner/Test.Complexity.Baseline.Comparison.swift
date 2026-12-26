@@ -1,7 +1,7 @@
 import Test
 
 extension Test.Complexity.Baseline {
-    @frozen public struct Comparison: Sendable {
+    @frozen public struct Comparison {
         public let previous: Test.Complexity.Baseline
 
         public let current: Test.Complexity.Baseline
@@ -51,3 +51,6 @@ extension Test.Complexity.Baseline.Comparison {
         regressed || drift > 0.3
     }
 }
+
+extension Test.Complexity.Baseline.Comparison: Swift.Equatable {}
+extension Test.Complexity.Baseline.Comparison: Swift.Hashable {}

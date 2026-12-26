@@ -4,7 +4,7 @@ public import Sample
 import Time
 
 extension Test {
-    @frozen public struct Comparison: Sendable {
+    @frozen public struct Comparison {
         public let name: Swift.String
         public let current: Test.Benchmark.Measurement
         public let baseline: Test.Benchmark.Measurement
@@ -62,3 +62,5 @@ extension Test.Comparison {
             """
     }
 }
+
+extension Test.Comparison: Swift.Equatable {}

@@ -2,7 +2,7 @@ public import Test
 internal import Tree_Keyed
 
 extension Test.Plan {
-    @frozen public struct Registry: ~Copyable, Sendable {
+    @frozen public struct Registry: ~Copyable {
         private var entries: [Entry]
 
         private var suites: [Test.Suite.Registration]

@@ -12,7 +12,7 @@ public import Test
 public import Tree_Keyed
 
 extension Test {
-    @frozen public struct Plan: Sendable {
+    @frozen public struct Plan {
         public let tree: __Tree<__TreeColumn.Keyed<Node?, String>>
 
         internal init(tree: __Tree<__TreeColumn.Keyed<Node?, String>>) {

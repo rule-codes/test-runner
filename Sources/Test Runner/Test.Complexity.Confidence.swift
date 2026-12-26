@@ -1,5 +1,5 @@
 extension Test.Complexity {
-    @frozen public enum Confidence: Swift.String, Sendable, Hashable, Codable, CustomStringConvertible {
+    @frozen public enum Confidence: Swift.String, Hashable, Codable, CustomStringConvertible {
         case high
 
         case medium

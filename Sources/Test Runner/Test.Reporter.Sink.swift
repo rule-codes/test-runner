@@ -1,7 +1,7 @@
 public import Test
 
 extension Test.Reporter {
-    @frozen public struct Sink: ~Copyable, Sendable {
+    @frozen public struct Sink: ~Copyable {
         private let implementation: any Implementation
 
         public init(_ implementation: some Implementation) {

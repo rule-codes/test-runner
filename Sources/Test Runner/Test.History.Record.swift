@@ -5,7 +5,7 @@ public import Time
 
 extension Test.History {
     @Memberwise
-    @frozen public struct Record: Sendable {
+    @frozen public struct Record {
         public let timestamp: Time::Time.Instant
 
         public let test: Test.ID
@@ -23,3 +23,5 @@ extension Test.History {
         public let outliers: Cardinal?
     }
 }
+
+extension Test.History.Record: Swift.Equatable {}

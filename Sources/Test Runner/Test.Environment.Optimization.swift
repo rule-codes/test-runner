@@ -1,5 +1,5 @@
 extension Test.Environment {
-    @frozen public struct Optimization: Sendable, Codable, Hashable, CustomStringConvertible {
+    @frozen public struct Optimization: Codable, Hashable, CustomStringConvertible {
         public let rawValue: Swift.String
 
         public init(rawValue: Swift.String) {

@@ -5,7 +5,7 @@
 
     extension Test::Test.Snapshot.Inline.State {
         @Memberwise
-        @frozen public struct Entry: Sendable {
+        @frozen public struct Entry {
             public let expected: Swift.String?
 
             public let actual: Swift.String
@@ -21,4 +21,7 @@
             public let column: Text.Line.Column
         }
     }
+
+    extension Test::Test.Snapshot.Inline.State.Entry: Swift.Equatable {}
+    extension Test::Test.Snapshot.Inline.State.Entry: Swift.Hashable {}
 #endif

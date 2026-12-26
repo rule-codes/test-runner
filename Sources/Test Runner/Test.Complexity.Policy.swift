@@ -4,7 +4,7 @@ public import Test
 
 extension Test.Complexity {
     @Memberwise
-    @frozen public struct Policy: Sendable {
+    @frozen public struct Policy {
         public var candidates: [Test.Benchmark.Complexity.Class]
 
         public var minimum: (points: Cardinal, scale: Double)

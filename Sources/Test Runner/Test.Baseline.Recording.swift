@@ -1,7 +1,7 @@
 import Environment
 
 extension Test.Baseline {
-    @frozen public enum Recording: Swift.String, Sendable {
+    @frozen public enum Recording: Swift.String {
         case normal
 
         case all

@@ -6,7 +6,7 @@ import Time
 
 extension Test {
     @Memberwise
-    @frozen public struct Environment: Sendable, Hashable {
+    @frozen public struct Environment: Hashable {
         public var architecture: Swift.String
 
         public var processors: Processors

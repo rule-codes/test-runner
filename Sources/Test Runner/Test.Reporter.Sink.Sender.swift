@@ -1,7 +1,7 @@
 public import Test
 
 extension Test.Reporter.Sink {
-    @frozen public struct Sender: Sendable {
+    @frozen public struct Sender {
         private let implementation: any Test.Reporter.Sink.Implementation
 
         internal init(implementation: some Test.Reporter.Sink.Implementation) {

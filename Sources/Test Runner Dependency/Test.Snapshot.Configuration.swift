@@ -3,7 +3,7 @@ public import File_System
 public import Test
 
 extension Test.Snapshot {
-    @frozen public struct Configuration: Sendable {
+    @frozen public struct Configuration {
         public var recording: Recording
 
         public var directory: File.Path?
@@ -43,3 +43,6 @@ extension Test.Snapshot {
         )
     }
 }
+
+extension Test.Snapshot.Configuration: Swift.Equatable {}
+extension Test.Snapshot.Configuration: Swift.Hashable {}

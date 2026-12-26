@@ -1,7 +1,7 @@
 public import File_System
 
 extension Test.Baseline.Storage {
-    @frozen public enum Error: Swift.Error, Sendable {
+    @frozen public enum Error: Swift.Error {
         case readFailed(path: File.Path, underlying: Swift.String)
 
         case writeFailed(path: File.Path, underlying: Swift.String)
@@ -41,3 +41,6 @@ extension Test.Baseline.Storage.Error: CustomStringConvertible {
         return message
     }
 }
+
+extension Test.Baseline.Storage.Error: Swift.Equatable {}
+extension Test.Baseline.Storage.Error: Swift.Hashable {}

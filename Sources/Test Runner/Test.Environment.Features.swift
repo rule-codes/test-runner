@@ -1,5 +1,5 @@
 extension Test.Environment {
-    @frozen public struct Features: Sendable, Codable, Hashable {
+    @frozen public struct Features: Codable, Hashable {
         public var nonisolatedNonsendingByDefault: Bool
 
         public var strictMemorySafety: Bool

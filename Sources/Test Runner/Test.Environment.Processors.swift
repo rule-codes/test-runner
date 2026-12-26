@@ -1,7 +1,7 @@
 public import Cardinal
 
 extension Test.Environment {
-    @frozen public struct Processors: Sendable, Hashable {
+    @frozen public struct Processors: Hashable {
         public var physical: Cardinal
 
         public var logical: Cardinal

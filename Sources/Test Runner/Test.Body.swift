@@ -1,7 +1,7 @@
 public import Test
 
 extension Test {
-    @frozen public struct Body: Sendable {
+    @frozen public struct Body {
         private let kind: Kind
     }
 }

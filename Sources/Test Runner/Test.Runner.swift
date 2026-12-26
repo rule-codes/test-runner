@@ -6,7 +6,7 @@ import Test_Runner_Dependency
 import Tree_Keyed
 
 extension Test {
-    @frozen public struct Runner: Sendable {
+    @frozen public struct Runner {
         public let reporter: Reporter
 
         public var scopeProviders: [Test.Trait.Scope.Provider] = [.timed, .timeLimit, .exclusive, .snapshot]

@@ -1,7 +1,7 @@
 public import Test
 
 extension Test {
-    @frozen public struct Reporter: Sendable {
+    @frozen public struct Reporter {
         private let _makeSink: @Sendable () -> Sink
 
         public init(_ makeSink: @escaping @Sendable () -> Sink) {

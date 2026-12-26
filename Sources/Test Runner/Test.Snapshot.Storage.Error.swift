@@ -2,7 +2,7 @@ public import File_System
 public import Test
 
 extension Test.Snapshot.Storage {
-    @frozen public enum Error: Swift.Error, Sendable {
+    @frozen public enum Error: Swift.Error {
         case readFailed(path: File.Path, underlying: Swift.String)
 
         case writeFailed(path: File.Path, underlying: Swift.String)
@@ -37,3 +37,6 @@ extension Test.Snapshot.Storage.Error: CustomStringConvertible {
         return message
     }
 }
+
+extension Test.Snapshot.Storage.Error: Swift.Equatable {}
+extension Test.Snapshot.Storage.Error: Swift.Hashable {}

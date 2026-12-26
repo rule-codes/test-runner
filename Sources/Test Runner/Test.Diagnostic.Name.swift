@@ -1,5 +1,5 @@
 extension Test.Diagnostic {
-    @frozen public struct Name: Sendable, Hashable {
+    @frozen public struct Name: Hashable {
         public let test: Swift.String
 
         public let suite: Swift.String?

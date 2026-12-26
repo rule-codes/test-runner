@@ -4,7 +4,7 @@
     import Test_Runner_Dependency
 
     extension Test::Test.Snapshot.Recording {
-        @frozen public struct Trait: Testing.SuiteTrait, Testing.TestTrait, Sendable {
+        @frozen public struct Trait: Testing.SuiteTrait, Testing.TestTrait {
             public let recording: Test::Test.Snapshot.Recording
         }
     }
@@ -32,4 +32,7 @@
             Test::Test.Snapshot.Recording.Trait(recording: recording)
         }
     }
+
+    extension Test::Test.Snapshot.Recording.Trait: Swift.Equatable {}
+    extension Test::Test.Snapshot.Recording.Trait: Swift.Hashable {}
 #endif

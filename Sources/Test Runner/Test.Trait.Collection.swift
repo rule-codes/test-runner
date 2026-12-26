@@ -1,5 +1,5 @@
 extension Test.Trait {
-    @frozen public struct Collection: Sendable {
+    @frozen public struct Collection {
         public var timeLimit: Swift.Duration?
 
         private var storedTags: Test.Trait.Tags?
@@ -35,3 +35,6 @@ extension Test.Trait.Collection {
         set { storedTags = newValue }
     }
 }
+
+extension Test.Trait.Collection: Swift.Equatable {}
+extension Test.Trait.Collection: Swift.Hashable {}

@@ -11,7 +11,7 @@ import Thread
 #endif
 
 extension Test.Trait.Scope {
-    @frozen public struct Provider: Sendable {
+    @frozen public struct Provider {
         public let id: Swift.String
 
         public let priority: Int

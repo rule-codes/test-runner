@@ -1,5 +1,5 @@
 extension Test.Environment {
-    @frozen public struct Version: Sendable, Hashable {
+    @frozen public struct Version: Hashable {
         public var system: Swift.String
 
         public var swift: Swift.String

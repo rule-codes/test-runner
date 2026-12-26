@@ -5,7 +5,7 @@ import Test
 
 extension Test.Complexity {
     @Memberwise
-    @frozen public struct Diagnostic: Sendable {
+    @frozen public struct Diagnostic {
         public let result: Test.Complexity.Result
 
         public let points: [(size: Int, metric: Swift.Duration)]

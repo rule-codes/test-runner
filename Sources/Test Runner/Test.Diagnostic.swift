@@ -11,7 +11,7 @@ private let durationFormat = Formatter::Formatter.Duration(numeric: Formatter::F
 
 extension Test {
     @Memberwise
-    @frozen public struct Diagnostic: Sendable {
+    @frozen public struct Diagnostic {
         public let name: Name
 
         public let metric: Test.Benchmark.Metric
@@ -353,3 +353,5 @@ extension Test.Diagnostic {
         return result
     }
 }
+
+extension Test.Diagnostic: Swift.Equatable {}

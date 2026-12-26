@@ -3,7 +3,7 @@ public import Test
 
 extension Test.Complexity {
     @Memberwise
-    @frozen public struct Result: Sendable {
+    @frozen public struct Result {
         public let evidence: Test.Benchmark.Complexity.Evidence
 
         public let best: Test.Benchmark.Complexity.Candidate.Fit?

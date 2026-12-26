@@ -1,7 +1,7 @@
 public import Test
 
 extension Test.Requirement {
-    @frozen public struct Failed: Swift.Error, Sendable {
+    @frozen public struct Failed: Swift.Error {
         public let message: Test.Text
 
         public let sourceLocation: Source.Location
@@ -18,3 +18,6 @@ extension Test.Requirement.Failed: CustomStringConvertible {
         "\(message.plain) at \(sourceLocation)"
     }
 }
+
+extension Test.Requirement.Failed: Swift.Equatable {}
+extension Test.Requirement.Failed: Swift.Hashable {}

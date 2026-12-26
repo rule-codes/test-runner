@@ -1,7 +1,7 @@
 public import Test
 
 extension Test.Plan {
-    @frozen public struct Entry: Sendable {
+    @frozen public struct Entry {
         public let id: Test.ID
 
         public let modifiers: [Test.Trait.Collection.Modifier]

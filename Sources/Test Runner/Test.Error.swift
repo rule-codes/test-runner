@@ -46,3 +46,6 @@ extension Test.Error {
         }
     }
 }
+
+extension Test.Error: Swift.Equatable {}
+extension Test.Error: Swift.Hashable {}

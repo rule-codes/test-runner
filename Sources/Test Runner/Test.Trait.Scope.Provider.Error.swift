@@ -1,5 +1,5 @@
 extension Test.Trait.Scope.Provider {
-    @frozen public enum Error: Swift.Error, Sendable {
+    @frozen public enum Error: Swift.Error {
         case bodyFailed(Test.Body.Error)
 
         case timeLimitExceeded(limit: Swift.Duration)
@@ -12,3 +12,6 @@ extension Test.Trait.Scope.Provider {
         )
     }
 }
+
+extension Test.Trait.Scope.Provider.Error: Swift.Equatable {}
+extension Test.Trait.Scope.Provider.Error: Swift.Hashable {}

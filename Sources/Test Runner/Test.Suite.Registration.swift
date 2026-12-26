@@ -1,7 +1,7 @@
 public import Test
 
 extension Test.Suite {
-    @frozen public struct Registration: Sendable {
+    @frozen public struct Registration {
         public let id: Test.ID
 
         public let modifiers: [Test.Trait.Collection.Modifier]

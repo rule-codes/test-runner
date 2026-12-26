@@ -3,7 +3,7 @@ public import Sample
 public import Test_Runner_Dependency
 
 extension Test.Trait.Collection {
-    @frozen public struct Modifier: Sendable {
+    @frozen public struct Modifier {
         internal let _apply: @Sendable (inout Test.Trait.Collection) -> Void
 
         package let snapshots: Test.Snapshot.Configuration?

@@ -1,5 +1,5 @@
 extension Test.Runner {
-    @frozen public enum Concurrency: Sendable {
+    @frozen public enum Concurrency {
         case automatic
 
         case serial
@@ -7,3 +7,6 @@ extension Test.Runner {
         case limited(Int)
     }
 }
+
+extension Test.Runner.Concurrency: Swift.Equatable {}
+extension Test.Runner.Concurrency: Swift.Hashable {}

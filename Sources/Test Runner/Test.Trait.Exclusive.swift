@@ -1,5 +1,5 @@
 extension Test.Trait {
-    @frozen public struct Exclusive: Sendable {
+    @frozen public struct Exclusive {
         public let group: Swift.String
 
         public init(group: Swift.String) {
@@ -11,3 +11,6 @@ extension Test.Trait {
 extension Test.Trait.Exclusive {
     public static let globalGroup = "__global__"
 }
+
+extension Test.Trait.Exclusive: Swift.Equatable {}
+extension Test.Trait.Exclusive: Swift.Hashable {}
