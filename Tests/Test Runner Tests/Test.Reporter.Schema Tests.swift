@@ -186,6 +186,8 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
         case .dictionary(let value): .object(.init([.type(.one(.object)), .additionalProperties(schema(of: value))]))
         case .optional(let wrapped): .object(.init([.anyOf([schema(of: wrapped), .object(.init([.type(.one(.null))]))])]))
         case .choice(let values): .object(.init([.enum(values.map { .string($0) })]))
+        case .named(_, let named): schema(of: named)
+        case .reference: .boolean(false)
 
         case .object(let members):
             object(
