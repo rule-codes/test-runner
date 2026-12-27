@@ -141,3 +141,68 @@ extension Test::Test.Runner.`Timed Tests` {
         }
     }
 }
+
+extension Test::Test.Runner.`Timed Tests` {
+    @Test
+    func `a timed test runs its warm-up and its iterations, and its diagnostic holds what was asked`() async {
+        await #expect(processExitsWith: .success) {
+            try await File.Directory.temporary { (directory: File.Directory) async throws in
+                try Environment.write("SWIFT_BENCHMARK_DIR", to: Swift.String(directory.path))
+
+                func measured(
+                    _ evaluation: Test::Test.Benchmark.Evaluation
+                ) async throws -> (runs: Int, failed: Bool, diagnostic: Test::Test.Diagnostic?) {
+                    let runs = Mutex(0)
+                    var traits = Test::Test.Trait.Collection()
+                    traits.timed = .init(iteration: .init(count: 3, warmup: 2), evaluation: evaluation)
+                    var failed = false
+                    do throws(Test::Test.Trait.Scope.Provider.Error) {
+                        try await Test::Test.Trait.Scope.Provider.timed.provide(.stub("measured"), traits) { runs.withLock { $0 += 1 } }
+                    } catch {
+                        failed = true
+                    }
+                    let diagnostics = await Test::Test.Diagnostic.Collector.shared.drain()
+                    precondition(diagnostics.count == 1, "one diagnostic for a timed test")
+                    return (runs.withLock { $0 }, failed, diagnostics.first)
+                }
+
+                let plain = try await measured(.init())
+                precondition(plain.runs == 5 && !plain.failed, "two warm-up runs and three measured ones")
+                precondition(plain.diagnostic?.measurement.durations.count == 3, "a warm-up is not measured")
+                precondition(plain.diagnostic?.allocations == nil, "allocations are not tracked unless asked")
+
+                let tracked = try await measured(.init(threshold: .seconds(3600), trackAllocations: true))
+                precondition(tracked.diagnostic?.allocations?.count == 3, "one count for each iteration")
+                precondition(!tracked.failed && tracked.diagnostic?.exceedanceFactor == nil, "within its threshold")
+
+                let over = try await measured(.init(threshold: .zero))
+                precondition(over.failed && over.diagnostic?.exceedanceFactor != nil, "over its threshold")
+            }
+        }
+    }
+
+    @Test
+    func `a run prints each diagnostic and one summary, and only a run with timed tests does`() async throws {
+        let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
+            try await File.Directory.temporary { (directory: File.Directory) async throws in
+                try Environment.write("SWIFT_BENCHMARK_DIR", to: Swift.String(directory.path))
+                func run(_ modifiers: [Test::Test.Trait.Collection.Modifier]) async -> [Test::Test.Event.Kind] {
+                    var registry = Test::Test.Plan.Registry()
+                    registry.add(id: .stub("one"), modifiers: modifiers) {}
+                    registry.add(id: .stub("two"), modifiers: modifiers) {}
+                    let (reporter, spy) = Test::Test.Reporter.Spy.make()
+                    _ = await Test::Test.Runner(reporter: reporter).run(registry.finalize())
+                    return spy.events.map(\.kind)
+                }
+
+                let timed = await run([.timed(iterations: 1)])
+                precondition(timed.count { $0 == .performance } == 2 && timed.count { $0 == .benchmarks } == 1, "reported")
+                let plain = await run([])
+                precondition(!plain.contains(.performance) && !plain.contains(.benchmarks), "nothing was measured")
+            }
+        }
+        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+        #expect(output.split(separator: "PERFORMANCE MEASUREMENT", omittingEmptySubsequences: false).count == 3)
+        #expect(output.split(separator: "PERFORMANCE SUMMARY", omittingEmptySubsequences: false).count == 2)
+    }
+}

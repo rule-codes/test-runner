@@ -100,3 +100,22 @@ extension Test::Test.Plan.`Plan Tests`.`Edge Case` {
         #expect(filtered.count == 0)
     }
 }
+
+extension Test::Test.Plan.`Plan Tests`.Unit {
+    @Test
+    func `filter by tags keeps a test with any of the tags and drops the others`() {
+        func tags(_ names: [Swift.String]) -> Test::Test.Trait.Tags {
+            Test::Test.Trait.Collection(modifiers: names.map { .tag($0) }).tags
+        }
+        var registry = Test::Test.Plan.Registry()
+        registry.add(id: .stub("both"), modifiers: [.tag("fast"), .tag("smoke")], body: .sync {})
+        registry.add(id: .stub("one"), modifiers: [.tag("fast")], body: .sync {})
+        registry.add(id: .stub("other"), modifiers: [.tag("slow")], body: .sync {})
+        registry.add(id: .stub("none"), body: .sync {})
+        let plan = registry.finalize()
+
+        #expect(plan.filter(tags: tags(["fast", "smoke"])).entries.map(\.id.name).sorted() == ["both", "one"])
+        #expect(plan.filter(tags: tags(["slow"])).entries.map(\.id.name) == ["other"])
+        #expect(plan.filter(tags: tags([])).isEmpty)
+    }
+}

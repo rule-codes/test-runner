@@ -157,8 +157,18 @@
             #expect(await check(.missing) { "a\nb\nc" } == nil)
             #expect(await check(.failed) { "a\nx\nc" }?.hasPrefix("Inline snapshot mismatch. Updated recorded. Re-run to assert.\n") == true)
             let differing = await check(.missing) { "a\nx\nc" }
-            #expect(differing?.hasPrefix("Inline snapshot does not match.\n") == true)
-            #expect(differing?.contains("a") == true && differing?.contains("x") == true)
+            #expect(
+                differing == """
+                    Inline snapshot does not match.
+                    1 removed, 1 added
+
+                    @@ -1,3 +1,3 @@
+                     a
+                    -x
+                    +b
+                     c
+                    """
+            )
         }
 
         @Test

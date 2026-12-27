@@ -1,4 +1,5 @@
 import Synchronization
+import Test_Runner_Dependency
 import Test_Runner_Test_Support
 import Testing
 import Time
@@ -265,5 +266,17 @@ extension Test::Test.Runner.`Trait Tests` {
 
         #expect(result.failed == 1)
         #expect(spy.events.count { $0.kind == .issueRecorded } == 1)
+    }
+
+    @Test
+    func `the scope of the snapshots runs the test once, under the configuration of its trait`() async throws {
+        let recordings = Mutex<[Test::Test.Snapshot.Recording?]>([])
+        let traits = Test::Test.Trait.Collection(modifiers: [.snapshots(record: .failed)])
+
+        try await Test::Test.Trait.Scope.Provider.snapshot.provide(.stub("scoped"), traits) {
+            recordings.withLock { $0.append(Test::Test.Snapshot.Configuration.current?.recording) }
+        }
+
+        #expect(recordings.withLock { $0 } == [.failed])
     }
 }

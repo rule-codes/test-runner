@@ -12,3 +12,18 @@ extension Test::Test.Snapshot.Recording {
         }
     }
 }
+
+extension Test::Test.Snapshot.Recording.`Trait Tests` {
+    @Test
+    func `the trait applies to nested suites and runs the test once under its mode`() async throws {
+        let trait = Test::Test.Snapshot.Recording.Trait.snapshots(record: .all)
+        #expect(trait.isRecursive)
+
+        try await confirmation { ran in
+            try await trait.provideScope(for: #require(Testing.Test.current), testCase: nil) {
+                #expect(Test::Test.Snapshot.Configuration.current?.recording == .all)
+                ran()
+            }
+        }
+    }
+}

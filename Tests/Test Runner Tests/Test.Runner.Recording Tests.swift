@@ -92,3 +92,29 @@ extension Test::Test.Runner.`Recording Tests` {
         }
     }
 }
+
+extension Test::Test.Runner.`Recording Tests` {
+    private actor Finishing: Test::Test.Reporter.Sink.Implementation {
+        private(set) var finished = 0
+
+        func send(_ event: Test::Test.Event) async {}
+        func finish() async { finished += 1 }
+    }
+
+    @Test
+    func `a run reports its plan before and its totals after the tests, and closes its sink once`() async {
+        var registry = Test::Test.Plan.Registry()
+        registry.add(id: .stub("passes")) {}
+        let plan = registry.finalize()
+        let (reporter, spy) = Test::Test.Reporter.Spy.make()
+        _ = await Test::Test.Runner(reporter: reporter).run(plan)
+
+        let kinds = spy.events.map(\.kind).filter { $0 != .test.started && $0 != .test.ended }
+        #expect(kinds == [.run.started, .planCreated, .plan, .run.ended, .summary])
+        #expect(spy.events.last?.payload?.contains("\"passed\":1") == true)
+
+        let sink = Finishing()
+        _ = await Test::Test.Runner(reporter: .init { .init(sink) }).run(plan)
+        #expect(await sink.finished == 1)
+    }
+}

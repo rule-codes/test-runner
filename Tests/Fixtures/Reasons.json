@@ -1,0 +1,51 @@
+[
+  {
+    "place": "Sources/Test Runner Inline Snapshot/Test.Snapshot.Inline.Rewriter.swift visit precondition",
+    "digest": "5abda885dbba30a5-9764167886b25729",
+    "claim": "safe",
+    "reason": "The count is `Int(clamping:)` of `entry.line.underlying`, a `UInt`, so it is 0 or more; `prefix(_:)` takes any count from 0 on, also one past the end.",
+    "writer": 10084
+  },
+  {
+    "place": "Sources/Test Runner/SerialExecutor.swift unseen",
+    "digest": "a313b393d0c3cb87-d71bc1ff1337fcfc",
+    "claim": "safe",
+    "reason": "`Interceptor` hands over a job once, before it ran, and the closure answers `.taken`, so nobody else runs it. Enqueueing a job on the main actor's executor has no other condition.",
+    "writer": 10084
+  },
+  {
+    "place": "Sources/Test Runner/Test.Exclusion.Controller.swift release unseen",
+    "digest": "0d315a46b5c2ead7-9cbd8ca4cbfd2354",
+    "claim": "safe",
+    "reason": "A checked continuation traps when it is resumed twice. `exclusive` stores each one once, in `waiters`, and `release` takes it out with `removeFirst()` and stores the shorter list or none before it resumes it, all on this actor without an await between.",
+    "writer": 10084
+  },
+  {
+    "place": "Sources/Test Runner/Test.Runner.swift execute unseen",
+    "digest": "68b2cf66a3e962c8-438b61ab14569f4a",
+    "claim": "safe",
+    "reason": "`AsyncStream.makeStream(of:)` is called with its default policy, `.unbounded`; it only makes the stream and its continuation, and takes every element type.",
+    "writer": 10084
+  },
+  {
+    "place": "Sources/Test Runner/Test.Runner.swift sum arithmetic",
+    "digest": "4e99e59542853766-d0b5d4ab12c90aa2",
+    "claim": "safe",
+    "reason": "The operands are the counts of `Counters`, and each is a sum of the ones that `walk` and `execute` make for one node of the plan in memory: `Counters(passed: 1, …)`, `Counters(passed: 0, failed: 1, …)` or `Counters(passed: 0, failed: 0, skipped: 1)`. Memory holds fewer nodes than `Int.max`.",
+    "writer": 10084
+  },
+  {
+    "place": "Sources/Test Runner/Test.Trait.Scope.Provider.swift _timedScope range",
+    "digest": "dadf216187f0585c-18187f3732c218b9",
+    "claim": "safe",
+    "reason": "The upper bound is `Swift.max(0, …)`, so it is never below the lower bound 0.",
+    "writer": 10084
+  },
+  {
+    "place": "Sources/Test Runner/Test.Trait.Scope.Provider.timeLimit.swift _outcome unseen",
+    "digest": "31c2758f865b4d20-f846be5fecd8f16d",
+    "claim": "safe",
+    "reason": "`_timeLimitScope` hands over only a limit below `.seconds(UInt32.max)`, which the clock can add to its time and express in seconds; a limit of zero or less ends the sleep at once.",
+    "writer": 10084
+  }
+]
