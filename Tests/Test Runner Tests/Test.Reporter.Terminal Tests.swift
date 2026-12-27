@@ -2,6 +2,10 @@ import Environment
 import Test_Runner_Test_Support
 import Testing
 
+#if canImport(Glibc)
+    import Glibc
+#endif
+
 extension Test::Test.Reporter {
     @Suite(.timeLimit(.minutes(1)))
     struct `Terminal Tests` {}
@@ -157,15 +161,21 @@ extension Test::Test.Reporter.`Terminal Tests` {
     }
 }
 
-extension Test::Test.Reporter.`Terminal Tests` {
-    @Test
-    func `what was printed before a crash is not lost`() async throws {
-        let exit = await #expect(processExitsWith: .failure, observing: [\.standardOutputContent]) {
-            await Test::Test.Reporter.console.sink().send(.init(kind: .run.started))
-            fatalError("the test under way crashes")
-        }
-        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+#if canImport(Glibc)
+    extension Test::Test.Reporter.`Terminal Tests` {
+        @Test
+        func `what was printed before the process is killed is not lost in a buffer`() async throws {
+            let exit = await #expect(processExitsWith: .signal(SIGKILL), observing: [\.standardOutputContent]) {
+                guard let output = unsafe dlsym(nil, "stdout") else { return }
+                let file = unsafe output.load(as: UnsafeMutablePointer<FILE>.self)
+                precondition(unsafe setvbuf(file, .allocate(capacity: 65_536), _IOFBF, 65_536) == 0, "the output is buffered, as it is in a pipe")
 
-        #expect(output.contains("Test run started"))
+                await Test::Test.Reporter.console.sink().send(.init(id: .stub("interrupted"), kind: .test.started))
+                raise(SIGKILL)
+            }
+            let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+
+            #expect(output.contains("▶ TestModule.interrupted\n"))
+        }
     }
-}
+#endif

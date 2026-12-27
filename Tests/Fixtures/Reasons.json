@@ -110,5 +110,12 @@
     "claim": "safe",
     "reason": "It is reached only when a coder throws, and the coders handed over are `Record.coder`, those of `Payload` in an `Envelope`, and `JSON.coder`. They are handed strings, booleans, integers, a choice of strings, a value from `JSON.parse(payload)`, and as only number with a fraction `elapsed?.in.seconds`, which is finite for every `Duration`.",
     "writer": 10142
+  },
+  {
+    "place": "Sources/Test Runner/Test.Baseline.Storage.swift Test.Baseline.Storage.save unrun",
+    "digest": "7e74f9e00ae3d2f2",
+    "claim": "unreachable",
+    "reason": "The coder of `Test.Benchmark.Measurement` writes one array of numbers, `output.durations.map { $0.in.seconds }`, and throws only for a number that is not finite. The seconds of a `Duration` are always finite. The compiler asks for the catch, and one catch for both errors allocates more.",
+    "writer": 10142
   }
 ]
