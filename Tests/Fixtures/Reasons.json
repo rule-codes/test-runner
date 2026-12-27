@@ -22,23 +22,16 @@
   },
   {
     "place": "Sources/Test Runner/Test.Runner.swift execute unseen",
-    "digest": "68b2cf66a3e962c8-438b61ab14569f4a",
+    "digest": "632949d3b71e2647-87651793e25dcd53",
     "claim": "safe",
     "reason": "`AsyncStream.makeStream(of:)` is called with its default policy, `.unbounded`; it only makes the stream and its continuation, and takes every element type.",
     "writer": 10084
   },
   {
     "place": "Sources/Test Runner/Test.Runner.swift sum arithmetic",
-    "digest": "4e99e59542853766-d0b5d4ab12c90aa2",
+    "digest": "4e99e59542853766-7e01f2363327cb5e",
     "claim": "safe",
     "reason": "The operands are the counts of `Counters`, and each is a sum of the ones that `walk` and `execute` make for one node of the plan in memory: `Counters(passed: 1, …)`, `Counters(passed: 0, failed: 1, …)` or `Counters(passed: 0, failed: 0, skipped: 1)`. Memory holds fewer nodes than `Int.max`.",
-    "writer": 10084
-  },
-  {
-    "place": "Sources/Test Runner/Test.Trait.Scope.Provider.swift _timedScope range",
-    "digest": "dadf216187f0585c-18187f3732c218b9",
-    "claim": "safe",
-    "reason": "The upper bound is `Swift.max(0, …)`, so it is never below the lower bound 0.",
     "writer": 10084
   },
   {

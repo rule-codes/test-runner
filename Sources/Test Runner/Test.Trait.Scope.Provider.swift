@@ -83,12 +83,12 @@ extension Test.Trait.Scope.Provider {
     ) async throws(Error) {
         guard let config = traits.timed else { return try await operation() }
 
-        for _ in 0..<Swift.max(0, config.iteration.warmup) {
+        for _ in stride(from: 0, to: config.iteration.warmup, by: 1) {
             try await operation()
         }
 
         var durations: [Swift.Duration] = []
-        durations.reserveCapacity(config.iteration.count)
+        durations.reserveCapacity(Swift.min(config.iteration.count, 1_024))
         var allocationStats: [Memory.Allocation.Statistics.Delta]? =
             config.evaluation.trackAllocations ? [] : nil
 

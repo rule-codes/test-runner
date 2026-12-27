@@ -144,6 +144,24 @@ extension Test::Test.Runner.`Timed Tests` {
 
 extension Test::Test.Runner.`Timed Tests` {
     @Test
+    func `a timed test of more iterations than memory can hold starts, and ends with the first error`() async {
+        await #expect(processExitsWith: .success) {
+            var traits = Test::Test.Trait.Collection()
+            traits.timed = .init(iteration: .init(count: 1_125_899_906_842_624))
+            let runs = Mutex(0)
+            do throws(Test::Test.Trait.Scope.Provider.Error) {
+                try await Test::Test.Trait.Scope.Provider.timed.provide(.stub("measured"), traits) { () async throws(Test::Test.Trait.Scope.Provider.Error) in
+                    runs.withLock { $0 += 1 }
+                    throw .baselineMissing(test: "stop", path: "")
+                }
+                preconditionFailure("the error of the operation ends the test")
+            } catch {
+                precondition(runs.withLock { $0 } == 1, "the first error ends it")
+            }
+        }
+    }
+
+    @Test
     func `a timed test runs its warm-up and its iterations, and its diagnostic holds what was asked`() async {
         await #expect(processExitsWith: .success) {
             try await File.Directory.temporary { (directory: File.Directory) async throws in
