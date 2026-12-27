@@ -65,6 +65,15 @@ extension Test.Plan {
 }
 
 extension Test.Plan {
+    static func node(
+        at position: __Tree<__TreeColumn.Keyed<Node?, String>>.Position,
+        in tree: borrowing __Tree<__TreeColumn.Keyed<Node?, String>>
+    ) -> Node? {
+        (tree.peek(at: position) as Node??).flatMap(\.self)
+    }
+}
+
+extension Test.Plan {
     public static func components(for id: Test.ID) -> [String] {
         var path = [id.module]
         if let suite = id.suite {

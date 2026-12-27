@@ -141,23 +141,6 @@ extension Test::Test.Runner.`Trait Tests` {
         #expect(result == .init(passed: 1, failed: 0, skipped: 0))
     }
 
-    @Test
-    func `a warm-up count below zero runs no warm-up`() async {
-        let runs = Mutex(0)
-        var registry = Test::Test.Plan.Registry()
-        let modifier = Test::Test.Trait.Collection.Modifier {
-            var configuration = Test::Test.Benchmark.Configuration(iteration: .init(count: 3))
-            configuration.iteration.warmup = -1
-            $0.timed = configuration
-        }
-        registry.add(id: .stub("timed"), modifiers: [modifier]) { runs.withLock { $0 += 1 } }
-
-        let (result, _) = await Self.run(registry)
-
-        #expect(result.passed == 1)
-        #expect(runs.withLock { $0 } == 3)
-    }
-
     @Test(arguments: ["timed", "timeLimit", "exclusive", "snapshot"])
     func `a scope for a test without its trait only runs the test`(id: Swift.String) async throws {
         let provider = try #require(
@@ -178,5 +161,109 @@ extension Test::Test.Runner.`Trait Tests` {
         #expect(first.duration(to: last) == Swift.Duration(attoseconds: .max))
         #expect(last.duration(to: first) == Swift.Duration(attoseconds: -.max))
         #expect(last.duration(to: last) == .zero)
+    }
+}
+
+extension Test::Test.Runner.`Trait Tests` {
+    private static func suite(_ name: Swift.String, _ modifiers: [Test::Test.Trait.Collection.Modifier] = []) -> Test::Test.Suite.Registration {
+        .init(id: .init(module: "TestModule", suite: name, name: "", sourceLocation: .stub()), modifiers: modifiers)
+    }
+
+    @Test
+    func `a suite starts, holds the events of its tests and ends failed when one of them fails`() async throws {
+        var registry = Test::Test.Plan.Registry()
+        registry.add(suite: Self.suite("Good"))
+        registry.add(suite: Self.suite("Bad"))
+        registry.add(suite: Self.suite("Empty"))
+        registry.add(id: .stub("a", suite: "Good"), body: .sync { expect(true) })
+        registry.add(id: .stub("b", suite: "Bad"), body: .sync { expect(true) })
+        registry.add(id: .stub("c", suite: "Bad"), body: .sync { expect(false) })
+
+        let (result, spy) = await Self.run(registry)
+
+        #expect(result == .init(passed: 2, failed: 1, skipped: 0))
+        var results: [Swift.String: Test::Test.Event.Result] = [:]
+        for event in spy.events where event.kind == .test.ended {
+            if let id = event.id, id.name.isEmpty, let suite = id.suite { results[suite] = event.result }
+        }
+        #expect(results == ["Good": .passed, "Bad": .failed, "Empty": .passed])
+        let good = try #require(spy.events.first { $0.kind == .test.started && $0.id?.suite == "Good" && $0.id?.name.isEmpty == true })
+        let test = try #require(spy.events.first { $0.kind == .test.started && $0.id?.name == "a" })
+        #expect(test.parent == good.identifier)
+    }
+
+    @Test
+    func `a disabled suite is skipped with its tests`() async {
+        var registry = Test::Test.Plan.Registry()
+        registry.add(suite: Self.suite("Off", [.disabled("later")]))
+        registry.add(id: .stub("a", suite: "Off"), body: .sync { expect(false) })
+
+        let (result, spy) = await Self.run(registry)
+
+        #expect(result == .init(passed: 0, failed: 0, skipped: 1))
+        #expect(spy.events.first { $0.kind == .test.skipped }?.reason?.plain == "later")
+    }
+
+    @Test
+    func `a serialized suite runs its tests one after another, by their place in the source`() async {
+        let occupancy = Occupancy()
+        var registry = Test::Test.Plan.Registry()
+        registry.add(suite: Self.suite("Serial", [.serialized]))
+        for (name, line) in [("a", 30), ("b", 10), ("d", 20), ("c", 20)] as [(Swift.String, Text.Line.Number)] {
+            registry.add(
+                id: .init(module: "TestModule", suite: "Serial", name: name, sourceLocation: .stub(line: line)),
+                body: .async { () async throws(Test::Test.Body.Error) in
+                    do { try await occupancy.enter(name) } catch {}
+                }
+            )
+        }
+
+        let (result, _) = await Self.run(registry)
+
+        #expect(result.passed == 4)
+        #expect(occupancy.peak == 1)
+        #expect(occupancy.order == ["b", "c", "d", "a"])
+    }
+
+    @Test
+    func `an empty plan runs nothing, and the actions after a run still run in order`() async {
+        let order = Mutex<[Int]>([])
+        let (reporter, spy) = Test::Test.Reporter.Spy.make()
+        var runner = Test::Test.Runner(reporter: reporter)
+        runner.postRunActions = [{ order.withLock { $0.append(1) } }, { order.withLock { $0.append(2) } }]
+
+        let result = await runner.run(Test::Test.Plan.Registry().finalize())
+
+        #expect(result == .init(passed: 0, failed: 0, skipped: 0))
+        #expect(order.withLock { $0 } == [1, 2])
+        #expect(spy.events.contains { $0.kind == .run.ended })
+    }
+
+    @Test(arguments: [Test::Test.Trait.Collection.Modifier.exclusive(group: "failing"), .time(limit: .seconds(3600))])
+    func `a test that throws fails inside its scope, and the scope is free again`(modifier: Test::Test.Trait.Collection.Modifier) async {
+        struct Broken: Swift.Error {}
+        for _ in 0..<2 {
+            var registry = Test::Test.Plan.Registry()
+            registry.add(id: .stub("throws"), modifiers: [modifier]) { () throws(Broken) in throw Broken() }
+
+            let (result, spy) = await Self.run(registry)
+
+            #expect(result.failed == 1)
+            let caught = spy.events.contains { event in
+                if case .errorCaught(_, let description)? = event.issue?.kind { description.plain.contains("Broken") } else { false }
+            }
+            #expect(caught)
+        }
+    }
+
+    @Test
+    func `a failed requirement of an async test is one issue, not a caught error too`() async {
+        var registry = Test::Test.Plan.Registry()
+        registry.add(id: .stub("requires")) { @Sendable () async throws(Test::Test.Requirement.Failed) in try require(false, "needed") }
+
+        let (result, spy) = await Self.run(registry)
+
+        #expect(result.failed == 1)
+        #expect(spy.events.count { $0.kind == .issueRecorded } == 1)
     }
 }

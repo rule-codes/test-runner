@@ -169,12 +169,8 @@
         return ClosureExprSyntax(
             leadingTrivia: .space,
             leftBrace: .leftBraceToken(),
-            statements: CodeBlockItemListSyntax([
-                CodeBlockItemSyntax(
-                    leadingTrivia: .newline + .spaces(innerIndent.count),
-                    item: .expr(ExprSyntax(stringLiteral: "\(closureBody)"))
-                )
-            ]),
+            statements: Parser.parse(source: closureBody).statements
+                .with(\.leadingTrivia, .newline + .spaces(innerIndent.count)),
             rightBrace: .rightBraceToken(
                 leadingTrivia: .newline + .spaces(indent.count)
             )

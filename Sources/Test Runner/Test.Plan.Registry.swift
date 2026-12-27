@@ -81,27 +81,15 @@ extension Test.Plan.Registry {
         from position: __Tree<__TreeColumn.Keyed<Test.Plan.Node?, String>>.Position,
         inherited: [Test.Trait.Collection.Modifier]
     ) {
-        let passDown: [Test.Trait.Collection.Modifier]
-
-        switch tree.peek(at: position) as Test.Plan.Node?? {
-        case nil:
-            return
-
-        case .some(nil):
-            passDown = inherited
-
-        case .some(.some(var node)):
-            node.traits = Test.Trait.Collection(modifiers: inherited + node.modifiers)
-            do throws(__Tree<__TreeColumn.Keyed<Test.Plan.Node?, String>>.Error) {
-                try tree.update(at: position, node)
-            } catch {
-            }
-            passDown = inherited + node.modifiers
+        var passDown = inherited
+        if var node = Test.Plan.node(at: position, in: tree) {
+            passDown += node.modifiers
+            node.traits = Test.Trait.Collection(modifiers: passDown)
+            _ = try? tree.update(at: position, node)
         }
 
-        guard let children = tree.children(of: position) else { return }
-        for (_, childPos) in children {
-            propagate(through: &tree, from: childPos, inherited: passDown)
+        tree.children(of: position)?.forEach { child in
+            propagate(through: &tree, from: child.position, inherited: passDown)
         }
     }
 }

@@ -16,10 +16,8 @@
     extension Test::Test.Snapshot.Inline.State {
         private static let _installExitHandler: Void = {
             ISO.`9899`.Stdlib.atexit {
-                let state = Test::Test.Snapshot.Inline.state
-                guard !state.isEmpty else { return }
                 do throws(Test::Test.Snapshot.Inline.Rewriter.Error) {
-                    try Test::Test.Snapshot.Inline.Rewriter.write(from: state.drain())
+                    try Test::Test.Snapshot.Inline.Rewriter.write(from: Test::Test.Snapshot.Inline.state.drain())
                 } catch {
                     print(
                         "Warning: Failed to write inline snapshots from atexit: \(error)"

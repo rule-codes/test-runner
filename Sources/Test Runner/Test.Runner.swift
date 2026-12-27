@@ -112,11 +112,7 @@ extension Test.Runner {
         sender: Test.Reporter.Sink.Sender,
         startTime: Clock::Clock.Continuous.Instant
     ) async -> Counters {
-        switch tree.peek(at: position) as Test.Plan.Node?? {
-        case nil:
-            return Counters()
-
-        case .some(nil):
+        guard let node = Test.Plan.node(at: position, in: tree) else {
             return await dispatch(
                 tree,
                 childrenOf: position,
@@ -126,62 +122,61 @@ extension Test.Runner {
                 sender: sender,
                 startTime: startTime
             )
+        }
 
-        case .some(.some(let node)):
-            let traits = node.traits
+        let traits = node.traits
 
-            if !isEnabled(traits) {
-                await sender.send(
-                    Test.Event.stamped(
-                        id: node.id,
-                        parent: parent,
-                        kind: .test.skipped,
-                        elapsed: elapsed(since: startTime),
-                        reason: reason(disabled: traits)
-                    )
-                )
-                return Counters(passed: 0, failed: 0, skipped: 1)
-            }
-
-            guard let body = node.body else {
-                let started = Test.Event.stamped(
+        if !isEnabled(traits) {
+            await sender.send(
+                Test.Event.stamped(
                     id: node.id,
                     parent: parent,
-                    kind: .test.started,
-                    elapsed: elapsed(since: startTime)
+                    kind: .test.skipped,
+                    elapsed: elapsed(since: startTime),
+                    reason: reason(disabled: traits)
                 )
-                await sender.send(started)
+            )
+            return Counters(passed: 0, failed: 0, skipped: 1)
+        }
 
-                let counters = await dispatch(
-                    tree,
-                    childrenOf: position,
-                    concurrency: concurrency,
-                    traits: traits,
-                    parent: started.identifier,
-                    sender: sender,
-                    startTime: startTime
-                )
-
-                await sender.send(
-                    Test.Event.stamped(
-                        id: node.id,
-                        parent: started.identifier,
-                        kind: .test.ended,
-                        elapsed: elapsed(since: startTime),
-                        result: counters.failed > 0 ? .failed : .passed
-                    )
-                )
-
-                return counters
-            }
-            return await execute(
-                Test.Plan.Entry(id: node.id, modifiers: node.modifiers, body: body),
-                traits: traits,
+        guard let body = node.body else {
+            let started = Test.Event.stamped(
+                id: node.id,
                 parent: parent,
+                kind: .test.started,
+                elapsed: elapsed(since: startTime)
+            )
+            await sender.send(started)
+
+            let counters = await dispatch(
+                tree,
+                childrenOf: position,
+                concurrency: concurrency,
+                traits: traits,
+                parent: started.identifier,
                 sender: sender,
                 startTime: startTime
             )
+
+            await sender.send(
+                Test.Event.stamped(
+                    id: node.id,
+                    parent: started.identifier,
+                    kind: .test.ended,
+                    elapsed: elapsed(since: startTime),
+                    result: counters.failed > 0 ? .failed : .passed
+                )
+            )
+
+            return counters
         }
+        return await execute(
+            Test.Plan.Entry(id: node.id, modifiers: node.modifiers, body: body),
+            traits: traits,
+            parent: parent,
+            sender: sender,
+            startTime: startTime
+        )
     }
 
     private func dispatch(
@@ -412,17 +407,14 @@ extension Test.Runner {
     }
 
     private func reason(disabled traits: Test.Trait.Collection) -> Test.Text? {
-        traits.enabled.flatMap { !$0.isEnabled ? $0.comment : nil }
+        traits.enabled?.comment
     }
 
     private func sourceLocation(
         of position: __Tree<__TreeColumn.Keyed<Test.Plan.Node?, Swift.String>>.Position,
         in tree: __Tree<__TreeColumn.Keyed<Test.Plan.Node?, Swift.String>>
     ) -> Source.Location? {
-        switch tree.peek(at: position) as Test.Plan.Node?? {
-        case .some(.some(let node)): node.id.sourceLocation
-        default: nil
-        }
+        Test.Plan.node(at: position, in: tree)?.id.sourceLocation
     }
 
     private func run(_ entry: Test.Plan.Entry, traits: Test.Trait.Collection) async throws(Error) {

@@ -35,39 +35,23 @@
                 )
             }
 
-            switch mode {
-            case .all:
+            if mode == .all {
                 register()
-                return nil
-
-            case .missing where expectedValue == nil:
-                register()
-                return nil
-
-            case .missing, .never:
-                guard let expectedValue else {
-                    return mode == .never
-                        ? "No inline snapshot found. Run with record mode '.missing' or '.all'."
-                        : nil
-                }
-                if let difference = strategy.comparison.difference(expectedValue, actual) {
-                    return difference.message(prefix: "Inline snapshot does not match.")
-                }
-                return nil
-
-            case .failed:
-                guard let expectedValue else {
-                    register()
-                    return nil
-                }
-                if let difference = strategy.comparison.difference(expectedValue, actual) {
-                    register()
-                    return difference.message(
-                        prefix: "Inline snapshot mismatch. Updated recorded. Re-run to assert."
-                    )
-                }
                 return nil
             }
+            guard let expectedValue else {
+                if mode == .never {
+                    return "No inline snapshot found. Run with record mode '.missing' or '.all'."
+                }
+                register()
+                return nil
+            }
+            guard let difference = strategy.comparison.difference(expectedValue, actual) else { return nil }
+            if mode == .failed {
+                register()
+                return difference.message(prefix: "Inline snapshot mismatch. Updated recorded. Re-run to assert.")
+            }
+            return difference.message(prefix: "Inline snapshot does not match.")
         }
         // swiftlint:enable function_parameter_count
     }

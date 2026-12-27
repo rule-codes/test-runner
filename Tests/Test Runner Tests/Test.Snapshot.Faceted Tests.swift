@@ -91,4 +91,124 @@
             }
         }
     }
+
+    extension Test::Test.Snapshot.`Faceted Tests` {
+        private static func text(at path: File.Path) throws -> Swift.String {
+            try File(path).read.full { span in
+                span.withUnsafeBufferPointer { unsafe Swift.String(decoding: $0, as: UTF8.self) }
+            }
+        }
+
+        private static func message(_ operation: () async -> Test::Test.Expectation) async -> Swift.String? {
+            await Test::Test.Expectation.Collector.with(.init(), operation: operation).failure?.message.plain
+        }
+
+        @Test
+        func `an unnamed faceted snapshot stores each facet under its own name and says which one differs`() async throws {
+            try await File.Directory.temporary { dir async throws in
+                let file = Swift.String(dir.path / "FacetedTests.swift")
+                _ = await snapshot(of: "hello", as: Self.faceted, record: .all, filePath: .init(stringLiteral: file))
+                #expect(try Self.text(at: dir.path / ".snapshots" / "primary.txt") == "hello")
+                #expect(try Self.text(at: dir.path / ".snapshots" / "upper.txt") == "HELLO")
+
+                try File(dir.path / ".snapshots" / "upper.txt").write.atomic("BYE")
+                let message = await Self.message {
+                    await snapshot(of: "hello", as: Self.faceted, record: .never, filePath: .init(stringLiteral: file))
+                }
+                #expect(message?.hasPrefix("[upper] Snapshot does not match reference at: ") == true)
+            }
+        }
+
+        @Test
+        func `a named snapshot follows its record mode`() async throws {
+            try await File.Directory.temporary { dir async throws in
+                let file = Swift.String(dir.path / "ModeTests.swift")
+                let stored = dir.path / ".snapshots" / "word.txt"
+                func check(_ value: Swift.String, _ mode: Test::Test.Snapshot.Recording) async -> Swift.String? {
+                    let name: Swift.String? = "word"
+                    return await Self.message {
+                        await snapshot(as: .lines, named: name, record: mode, { value }, filePath: .init(stringLiteral: file))
+                    }
+                }
+
+                #expect(await check("one", .never)?.hasPrefix("No reference snapshot at: ") == true)
+                #expect(await check("one", .failed) == nil)
+                #expect(try Self.text(at: stored) == "one")
+                #expect(await check("one", .missing) == nil)
+                #expect(await check("two", .missing)?.hasPrefix("Snapshot does not match reference at: ") == true)
+                #expect(try Self.text(at: stored) == "one")
+                #expect(await check("two", .failed) != nil)
+                #expect(try Self.text(at: stored) == "two")
+                #expect(await check("two", .failed) == nil)
+            }
+        }
+
+        @Test
+        func `an inline snapshot follows its record mode`() async {
+            func check(_ mode: Test::Test.Snapshot.Recording, _ expected: (() -> Swift.String)?) async -> Swift.String? {
+                await Self.message {
+                    await snapshot(as: .lines, record: mode, { "a\nb\nc" }, matches: expected, filePath: "/nonexistent/InlineModeTests.swift")
+                }
+            }
+
+            #expect(await check(.never, nil) == "No inline snapshot found. Run with record mode '.missing' or '.all'.")
+            #expect(await check(.failed, nil) == nil)
+            #expect(await check(.failed) { "a\nb\nc" } == nil)
+            #expect(await check(.missing) { "a\nb\nc" } == nil)
+            #expect(await check(.failed) { "a\nx\nc" }?.hasPrefix("Inline snapshot mismatch. Updated recorded. Re-run to assert.\n") == true)
+            let differing = await check(.missing) { "a\nx\nc" }
+            #expect(differing?.hasPrefix("Inline snapshot does not match.\n") == true)
+            #expect(differing?.contains("a") == true && differing?.contains("x") == true)
+        }
+
+        @Test
+        func `a snapshot is either named or inline`() async {
+            let message = await Self.message {
+                await snapshot(as: .lines, named: "word", { "one" }, matches: { "one" }, filePath: "/nonexistent/BothTests.swift")
+            }
+            #expect(message == "Cannot combine 'named:' (file-backed) with 'matches:' (inline). Remove one.")
+        }
+
+        @Test
+        func `a strategy of its own decides what a difference is and how a reference is read`() async throws {
+            try await File.Directory.temporary { dir async throws in
+                let file = Swift.String(dir.path / "StrategyTests.swift")
+                let summary = Snapshot.Strategy<Swift.String, Swift.String>(suffix: nil, representation: .text, comparison: .equality(summary: "not equal"))
+                let tolerant = Snapshot.Strategy<Swift.String, Swift.String>(suffix: nil, representation: .text, comparison: .init { _, _ in nil })
+                let unreadable = Snapshot.Strategy<Swift.String, Swift.String>(
+                    suffix: nil,
+                    representation: .init(encode: { Array($0.utf8) }, decode: { _ in nil }),
+                    comparison: .equality()
+                )
+                let attachments = Test::Test.Attachment.Collector()
+                func check(_ value: Swift.String, _ strategy: Snapshot.Strategy<Swift.String, Swift.String>, _ mode: Test::Test.Snapshot.Recording = .never) async -> Swift.String? {
+                    await Self.message {
+                        await Test::Test.Attachment.with(attachments) { () async -> Test::Test.Expectation in
+                            await snapshot(as: strategy, named: "word", record: mode, { value }, filePath: .init(stringLiteral: file))
+                        }
+                    }
+                }
+
+                #expect(await check("one", summary, .all) == nil)
+                #expect(try Self.text(at: dir.path / ".snapshots" / "word.") == "one")
+                #expect(await check("two", tolerant) == nil)
+                #expect(attachments.drain().isEmpty)
+                #expect(await check("two", unreadable)?.hasPrefix("Failed to deserialize reference snapshot at: ") == true)
+                #expect(await check("two", summary)?.hasSuffix("\nnot equal") == true)
+                #expect(attachments.drain().map(\.name) == ["actual.bin", "snapshot-diff.txt"])
+            }
+        }
+
+        @Test
+        func `a snapshot that cannot be written fails`() async throws {
+            try await File.Directory.temporary { dir async throws in
+                try File(dir.path / ".snapshots").write.atomic("a file, not a directory")
+                let file = Swift.String(dir.path / "WriteTests.swift")
+                let message = await Self.message {
+                    await snapshot(as: .lines, named: "word", record: .all, { "one" }, filePath: .init(stringLiteral: file))
+                }
+                #expect(message?.hasPrefix("Failed to write snapshot: ") == true)
+            }
+        }
+    }
 #endif
