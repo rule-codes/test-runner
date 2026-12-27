@@ -2,7 +2,7 @@ public import Dependency
 public import Test
 
 extension Test.Snapshot.Configuration {
-    @frozen public enum Key: Dependency.Key {
+    public enum Key: Dependency.Key {
     }
 }
 

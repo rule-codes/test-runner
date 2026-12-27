@@ -4,7 +4,7 @@ import JSON
 public import Thread
 
 extension Test.History {
-    @frozen public enum Storage {}
+    public enum Storage {}
 }
 
 extension Test.History.Storage {

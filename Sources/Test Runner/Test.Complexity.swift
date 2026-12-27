@@ -3,7 +3,7 @@ import Kernel
 import Test
 
 extension Test {
-    @frozen public enum Complexity {}
+    public enum Complexity {}
 }
 
 extension Test.Complexity {

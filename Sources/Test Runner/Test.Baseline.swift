@@ -1,3 +1,3 @@
 extension Test {
-    @frozen public enum Baseline {}
+    public enum Baseline {}
 }

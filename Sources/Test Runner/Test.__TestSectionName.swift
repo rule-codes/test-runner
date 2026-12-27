@@ -1,5 +1,5 @@
 extension Test {
-    @frozen public enum __TestSectionName {}
+    public enum __TestSectionName {}
 }
 
 extension Test.__TestSectionName {

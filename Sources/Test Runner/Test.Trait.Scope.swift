@@ -1,3 +1,3 @@
 extension Test.Trait {
-    @frozen public enum Scope {}
+    public enum Scope {}
 }

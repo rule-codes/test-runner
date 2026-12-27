@@ -3,7 +3,7 @@ public import File_System
 public import Test
 
 extension Test.Snapshot {
-    @frozen public enum Storage {}
+    public enum Storage {}
 }
 
 extension Test.Snapshot.Storage {

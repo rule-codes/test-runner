@@ -2,7 +2,7 @@ public import Dependency
 public import Test
 
 extension Test.Attachment {
-    @frozen public enum Key: Dependency.Key {
+    public enum Key: Dependency.Key {
     }
 
     public static func record(_ attachment: Test.Attachment) {

@@ -6,7 +6,7 @@
     public import Test
 
     extension Test::Test.Snapshot.Inline {
-        @frozen public enum Rewriter {
+        public enum Rewriter {
         }
     }
 

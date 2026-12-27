@@ -1,3 +1,3 @@
 extension Test {
-    @frozen public enum Suite {}
+    public enum Suite {}
 }

@@ -2,7 +2,7 @@ public import Dependency
 public import Test
 
 extension Test.Expectation.Collector {
-    @frozen public enum Key: Dependency.Key {
+    public enum Key: Dependency.Key {
     }
 }
 
