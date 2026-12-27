@@ -9,84 +9,91 @@
     struct `Test.Snapshot.Inline.Rewriter Tests` {
         @Test
         func `plain Text`() {
-            #expect(hashCount(for: "Hello, world!") == 0)
+            #expect(hashes(for: "Hello, world!").isEmpty)
         }
 
         @Test
         func `empty String`() {
-            #expect(hashCount(for: "") == 0)
+            #expect(hashes(for: "").isEmpty)
         }
 
         @Test
         func `single Quote`() {
-            #expect(hashCount(for: #"She said "hi""#) == 0)
+            #expect(hashes(for: #"She said "hi""#).isEmpty)
         }
 
         @Test
         func `two Consecutive Quotes`() {
-            #expect(hashCount(for: #"value=""#) == 0)
+            #expect(hashes(for: #"value=""#).isEmpty)
         }
 
         @Test
         func `triple Quotes Need One Hash`() {
-            #expect(hashCount(for: #"content with """ in it"#) == 1)
+            #expect(hashes(for: #"content with """ in it"#) == "#")
         }
 
         @Test
         func `triple Quotes Followed By One Hash`() {
-            #expect(hashCount(for: ##"content with """# in it"##) == 2)
+            #expect(hashes(for: ##"content with """# in it"##) == "##")
         }
 
         @Test
         func `triple Quotes Followed By Two Hashes`() {
-            #expect(hashCount(for: ###"content with """## in it"###) == 3)
+            #expect(hashes(for: ###"content with """## in it"###) == "###")
         }
 
         @Test
         func `backslash Needs One Hash`() {
-            #expect(hashCount(for: #"path\to\file"#) == 1)
+            #expect(hashes(for: #"path\to\file"#) == "#")
         }
 
         @Test
         func `backslash Paren Needs One Hash`() {
-            #expect(hashCount(for: #"value is \(x)"#) == 1)
+            #expect(hashes(for: #"value is \(x)"#) == "#")
         }
 
         @Test
         func `backslash Hash Paren Needs Two Hashes`() {
-            #expect(hashCount(for: ##"value is \#(x)"##) == 2)
+            #expect(hashes(for: ##"value is \#(x)"##) == "##")
         }
 
         @Test
         func `backslash Double Hash Paren Needs Three Hashes`() {
-            #expect(hashCount(for: ###"value is \##(x)"###) == 3)
+            #expect(hashes(for: ###"value is \##(x)"###) == "###")
         }
 
         @Test
         func `backslash Hash Alone Needs Two Hashes`() {
-            #expect(hashCount(for: ##"contains \# sequence"##) == 2)
+            #expect(hashes(for: ##"contains \# sequence"##) == "##")
         }
 
         @Test
         func `backslash Hash N Newline Needs Two Hashes`() {
-            #expect(hashCount(for: ##"contains \#n newline"##) == 2)
+            #expect(hashes(for: ##"contains \#n newline"##) == "##")
         }
 
         @Test
         func `backslash Double Hash N Newline Needs Three Hashes`() {
-            #expect(hashCount(for: ###"contains \##n newline"###) == 3)
+            #expect(hashes(for: ###"contains \##n newline"###) == "###")
         }
 
         @Test
         func `triple Quote And Backslash Hash Take Maximum`() {
             let content = ##"has """ and \#(x)"##
-            #expect(hashCount(for: content) == 2)
+            #expect(hashes(for: content) == "##")
         }
 
         @Test
         func `triple Quote Hash And Backslash Take Maximum`() {
             let content = ##"has """# and \"##
-            #expect(hashCount(for: content) == 2)
+            #expect(hashes(for: content) == "##")
+        }
+
+        @Test
+        func `a quote or backslash under a combining character counts`() {
+            #expect(hashes(for: "\\\u{301}") == "#")
+            #expect(hashes(for: "\"\"\"\u{301}") == "#")
+            #expect(hashes(for: "\\#\u{301}") == "##")
         }
 
         @Test

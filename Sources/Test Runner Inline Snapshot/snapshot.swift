@@ -15,12 +15,12 @@
         matches expected: (() -> Swift.String)? = nil,
         fileID: Swift.String = #fileID,
         filePath: Path = #filePath,
-        line: Int = #line,
-        column: Int = #column,
+        line: Text.Line.Number = #line,
+        column: Text.Line.Column = #column,
         function: Swift.String = #function
     ) async -> Test::Test.Expectation {
         let effective = redactions.reduce(strategy) { $0.redacting($1) }
-        let location = Source.Location(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
+        let location = Source.Location(fileID: fileID, filePath: filePath, line: line, column: column)
 
         if name != nil && expected != nil {
             return .record(
@@ -74,12 +74,12 @@
         _ value: () -> Value,
         fileID: Swift.String = #fileID,
         filePath: Path = #filePath,
-        line: Int = #line,
-        column: Int = #column,
+        line: Text.Line.Number = #line,
+        column: Text.Line.Column = #column,
         function: Swift.String = #function
     ) async -> Test::Test.Expectation {
         let effective = redactions.reduce(strategy) { $0.redacting($1) }
-        let location = Source.Location(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
+        let location = Source.Location(fileID: fileID, filePath: filePath, line: line, column: column)
 
         let actual = await effective.capture(value())
         let mode = Test::Test.Snapshot.Configuration.resolve(recording: recording)

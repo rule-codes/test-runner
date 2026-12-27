@@ -23,7 +23,7 @@ extension Test::Test.Plan.Entry {
 }
 
 extension Test::Test.Reporter {
-    public final class Spy: Test::Test.Reporter.Sink.Implementation, @unchecked Sendable {
+    public final class Spy: Test::Test.Reporter.Sink.Implementation, Sendable {
         // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         private let _events = Mutex<[Test::Test.Event]>([])
 

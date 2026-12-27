@@ -26,7 +26,7 @@ extension Test.Error {
                 Memory allocation limit exceeded in '\(test)':
                 Limit: \(limit.formatted(.bytes(.binary)))
                 Actual: \(actual.formatted(.bytes(.binary)))
-                Exceeded by: \((actual - limit).formatted(.bytes(.binary)))
+                Exceeded by: \(excess(of: actual, over: limit))
                 """
 
         case .memoryLeakDetected(let test, let netAllocations, let netBytes):
@@ -41,9 +41,15 @@ extension Test.Error {
                 Peak memory limit exceeded in '\(test)':
                 Limit: \(limit.formatted(.bytes(.binary)))
                 Actual peak: \(actual.formatted(.bytes(.binary)))
-                Exceeded by: \((actual - limit).formatted(.bytes(.binary)))
+                Exceeded by: \(excess(of: actual, over: limit))
                 """
         }
+    }
+}
+
+extension Test.Error {
+    private func excess(of actual: Int, over limit: Int) -> Swift.String {
+        (Int128(actual) - Int128(limit)).formatted(.bytes(.binary))
     }
 }
 

@@ -60,9 +60,7 @@ extension Test.Trait.Scope.Provider {
         _ traits: Test.Trait.Collection,
         _ operation: @Sendable () async throws(Error) -> Void
     ) async throws(Error) {
-        guard let snapshot = traits.snapshot else {
-            preconditionFailure("the snapshot scope runs only for entries carrying the trait")
-        }
+        guard let snapshot = traits.snapshot else { return try await operation() }
         try await Test.Snapshot.with(snapshot.configuration, operation: operation)
     }
 }
@@ -83,11 +81,9 @@ extension Test.Trait.Scope.Provider {
         _ traits: Test.Trait.Collection,
         _ operation: @Sendable () async throws(Error) -> Void
     ) async throws(Error) {
-        guard let config = traits.timed else {
-            preconditionFailure("the timed scope runs only for entries carrying the trait")
-        }
+        guard let config = traits.timed else { return try await operation() }
 
-        for _ in 0..<config.iteration.warmup {
+        for _ in 0..<Swift.max(0, config.iteration.warmup) {
             try await operation()
         }
 
@@ -103,7 +99,7 @@ extension Test.Trait.Scope.Provider {
                 : nil
             let start = Clock::Clock.Continuous.now
             try await operation()
-            durations.append(Clock::Clock.Continuous.now.offset - start.offset)
+            durations.append(start.duration(to: Clock::Clock.Continuous.now))
             if let before {
                 let after = Memory.Allocation.Statistics.capture()
                 allocationStats?.append(Memory.Allocation.Statistics.delta(from: before, to: after))

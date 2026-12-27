@@ -81,7 +81,7 @@
                 let entry = entries[entryIndex]
                 let location = node.startLocation(converter: locationConverter)
 
-                guard UInt(location.line) == entry.line.underlying else {
+                guard Text.Line.Number(exactly: location.line) == entry.line else {
                     return super.visit(node)
                 }
 
@@ -91,7 +91,8 @@
 
                 entryIndex += 1
 
-                let indent = locationConverter.sourceLines[location.line - 1].prefix { $0 == " " || $0 == "\t" }
+                let lines = locationConverter.sourceLines.prefix(Int(clamping: entry.line.underlying))
+                let indent = lines.suffix(1).joined().prefix { $0 == " " || $0 == "\t" }
                 let updated = applySnapshotFunction(to: node, value: entry.actual, indent: Swift.String(indent))
                 return super.visit(updated)
             }
@@ -141,8 +142,7 @@
     ) -> ClosureExprSyntax {
         let innerIndent = indent + "    "
 
-        let hashes = hashCount(for: value)
-        let hashString = Swift.String(repeating: "#", count: hashes)
+        let hashString = hashes(for: value)
 
         let closureBody: Swift.String
         if value.isEmpty {
@@ -181,56 +181,11 @@
         )
     }
 
-    func hashCount(for value: Swift.String) -> Int {
-        var needed = 0
-
-        var consecutiveQuotes = 0
-        var hashesAfterTripleQuote = 0
-        var inTripleQuote = false
-
-        var hashesAfterBackslash = -1
-
-        for character in value {
-            if hashesAfterBackslash >= 0 {
-                if character == "#" {
-                    hashesAfterBackslash += 1
-                    needed = max(needed, hashesAfterBackslash + 1)
-                    consecutiveQuotes = 0
-                    inTripleQuote = false
-                    hashesAfterTripleQuote = 0
-                    continue
-                } else {
-                    hashesAfterBackslash = -1
-                }
-            }
-
-            switch character {
-            case "\"":
-                consecutiveQuotes += 1
-                if consecutiveQuotes >= 3 {
-                    inTripleQuote = true
-                    hashesAfterTripleQuote = 0
-                    needed = max(needed, 1)
-                }
-
-            case "#" where inTripleQuote:
-                hashesAfterTripleQuote += 1
-                needed = max(needed, hashesAfterTripleQuote + 1)
-
-            case "\\":
-                hashesAfterBackslash = 0
-                needed = max(needed, 1)
-                consecutiveQuotes = 0
-                inTripleQuote = false
-                hashesAfterTripleQuote = 0
-
-            default:
-                consecutiveQuotes = 0
-                inTripleQuote = false
-                hashesAfterTripleQuote = 0
-            }
+    func hashes(for value: Swift.String) -> Swift.String {
+        var hashes = ""
+        while value.utf8.contains("\\\(hashes)".utf8) || value.utf8.contains("\"\"\"\(hashes)".utf8) {
+            hashes += "#"
         }
-
-        return needed
+        return hashes
     }
 #endif

@@ -8,11 +8,11 @@ public func expect(
     _ comment: Test.Text? = nil,
     fileID: Swift.String = #fileID,
     filePath: Path = #filePath,
-    line: Int = #line,
-    column: Int = #column
+    line: Text.Line.Number = #line,
+    column: Text.Line.Column = #column
 ) -> Test.Expectation {
     let holds = condition()
-    let location = Source.Location(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
+    let location = Source.Location(fileID: fileID, filePath: filePath, line: line, column: column)
 
     let expression = Test.Expression(
         id: _nextExpressionID(),
@@ -20,27 +20,16 @@ public func expect(
         sourceLocation: location
     )
 
-    let expectationID = _nextExpectationID()
-
     let expectation: Test.Expectation
 
     if holds {
-        expectation = Test.Expectation(
-            id: expectationID,
-            expression: expression,
-            isPassing: true
-        )
+        expectation = .passing(expression)
     } else {
         let failure = Test.Expectation.Failure(
             message: "Expectation failed",
             comment: comment
         )
-        expectation = Test.Expectation(
-            id: expectationID,
-            expression: expression,
-            isPassing: false,
-            failure: failure
-        )
+        expectation = .failing(expression, failure)
     }
 
     Test.Expectation.Collector.current?.record(expectation)
@@ -60,10 +49,10 @@ public func expect<T: Equatable>(
     _ comment: Test.Text? = nil,
     fileID: Swift.String = #fileID,
     filePath: Path = #filePath,
-    line: Int = #line,
-    column: Int = #column
+    line: Text.Line.Number = #line,
+    column: Text.Line.Column = #column
 ) -> Test.Expectation {
-    let location = Source.Location(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
+    let location = Source.Location(fileID: fileID, filePath: filePath, line: line, column: column)
 
     let expression = Test.Expression(
         id: _nextExpressionID(),
@@ -75,17 +64,12 @@ public func expect<T: Equatable>(
         ]
     )
 
-    let expectationID = _nextExpectationID()
     let isPassing = lhs == rhs
 
     let expectation: Test.Expectation
 
     if isPassing {
-        expectation = Test.Expectation(
-            id: expectationID,
-            expression: expression,
-            isPassing: true
-        )
+        expectation = .passing(expression)
     } else {
         let failure = Test.Expectation.Failure(
             message: "Values are not equal",
@@ -93,12 +77,7 @@ public func expect<T: Equatable>(
             actual: .init(capturing: lhs, label: "actual"),
             comment: comment
         )
-        expectation = Test.Expectation(
-            id: expectationID,
-            expression: expression,
-            isPassing: false,
-            failure: failure
-        )
+        expectation = .failing(expression, failure)
     }
 
     Test.Expectation.Collector.current?.record(expectation)

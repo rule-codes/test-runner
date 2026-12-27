@@ -1,6 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Dispatch
+    import Synchronization
     import Test
     import Test_Runner
     import Test_Runner_Test_Support
@@ -24,15 +25,15 @@
         }()
         private static let runner = Test::Test.Runner(reporter: Test::Test.Reporter { Test::Test.Reporter.Sink(Silent()) })
         private static let result: Test::Test.Runner.Result = {
-            // SAFETY: written once by the task before the semaphore signals, and read only after the wait.
-            nonisolated(unsafe) var result: Test::Test.Runner.Result?
+            let result = Mutex<Test::Test.Runner.Result?>(nil)
             let semaphore = DispatchSemaphore(value: 0)
             Task {
-                result = await Self.runner.run(Self.plan)
+                let run = await Self.runner.run(Self.plan)
+                result.withLock { $0 = run }
                 semaphore.signal()
             }
             semaphore.wait()
-            return result!
+            return result.withLock { $0! }
         }()
 
         @Test

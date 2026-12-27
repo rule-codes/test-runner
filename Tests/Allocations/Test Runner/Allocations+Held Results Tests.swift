@@ -182,14 +182,14 @@
 
         @Test
         func `require of a condition by hand`() {
-            Self.record("require(_: Bool, _: Test.Text?, fileID: Swift.String, filePath: Path, line: Int, column: Int)", expected: 0) {
+            Self.record("require(_: Bool, _: Test.Text?, fileID: Swift.String, filePath: Path, line: Text.Line.Number, column: Text.Line.Column)", expected: 0) {
                 do { try require(true, filePath: Self.held) } catch {}
             }
         }
 
         @Test
         func `require of a value by hand`() {
-            Self.record("require(_: T?, _: Test.Text?, fileID: Swift.String, filePath: Path, line: Int, column: Int)", expected: 0) {
+            Self.record("require(_: T?, _: Test.Text?, fileID: Swift.String, filePath: Path, line: Text.Line.Number, column: Text.Line.Column)", expected: 0) {
                 do { Benchmark.consume(try require(Int?.some(1), filePath: Self.held)) } catch {}
             }
         }

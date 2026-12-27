@@ -1,6 +1,9 @@
 import Synchronization
 import Test_Runner_Test_Support
 import Testing
+import Time
+
+@testable import Test_Runner
 
 extension Test::Test.Runner {
     @Suite(.timeLimit(.minutes(1)))
@@ -105,5 +108,75 @@ extension Test::Test.Runner.`Trait Tests` {
         #expect(result.passed == 4)
         #expect(occupancy.peak <= bound)
         if bound == 1 { #expect(occupancy.order == ["a", "b", "c", "d"]) }
+    }
+}
+
+extension Test::Test.Runner.`Trait Tests` {
+    @Test(arguments: [0, -1, Int.min])
+    func `a limit below one still runs every test, one at a time`(limit: Int) async {
+        let occupancy = Occupancy()
+        var registry = Test::Test.Plan.Registry()
+        for name in ["a", "b"] {
+            registry.add(
+                id: .stub(name),
+                body: .async { () async throws(Test::Test.Body.Error) in
+                    do { try await occupancy.enter(name) } catch {}
+                }
+            )
+        }
+
+        let (result, _) = await Self.run(registry, concurrency: .limited(limit))
+
+        #expect(result.passed == 2)
+        #expect(occupancy.peak == 1)
+    }
+
+    @Test(arguments: [Swift.Duration.seconds(Int64.max), Swift.Duration(attoseconds: .max)])
+    func `a time limit longer than any run is no limit`(limit: Swift.Duration) async {
+        var registry = Test::Test.Plan.Registry()
+        registry.add(id: .stub("quick"), modifiers: [.time(limit: limit)]) { expect(true) }
+
+        let (result, _) = await Self.run(registry)
+
+        #expect(result == .init(passed: 1, failed: 0, skipped: 0))
+    }
+
+    @Test
+    func `a warm-up count below zero runs no warm-up`() async {
+        let runs = Mutex(0)
+        var registry = Test::Test.Plan.Registry()
+        let modifier = Test::Test.Trait.Collection.Modifier {
+            var configuration = Test::Test.Benchmark.Configuration(iteration: .init(count: 3))
+            configuration.iteration.warmup = -1
+            $0.timed = configuration
+        }
+        registry.add(id: .stub("timed"), modifiers: [modifier]) { runs.withLock { $0 += 1 } }
+
+        let (result, _) = await Self.run(registry)
+
+        #expect(result.passed == 1)
+        #expect(runs.withLock { $0 } == 3)
+    }
+
+    @Test(arguments: ["timed", "timeLimit", "exclusive", "snapshot"])
+    func `a scope for a test without its trait only runs the test`(id: Swift.String) async throws {
+        let provider = try #require(
+            [Test::Test.Trait.Scope.Provider.timed, .timeLimit, .exclusive, .snapshot].first { $0.id == id }
+        )
+        let runs = Mutex(0)
+
+        try await provider.provide(.stub("plain"), Test::Test.Trait.Collection()) { runs.withLock { $0 += 1 } }
+
+        #expect(runs.withLock { $0 } == 1)
+    }
+
+    @Test
+    func `the time between two readings of the clock is exact up to the last reading`() {
+        let first = Clock::Clock.Continuous.Instant(offset: .zero)
+        let last = Clock::Clock.Continuous.Instant(offset: Swift.Duration(attoseconds: .max))
+
+        #expect(first.duration(to: last) == Swift.Duration(attoseconds: .max))
+        #expect(last.duration(to: first) == Swift.Duration(attoseconds: -.max))
+        #expect(last.duration(to: last) == .zero)
     }
 }

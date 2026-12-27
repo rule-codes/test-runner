@@ -143,7 +143,7 @@ extension Test.Runner {
                 return Counters(passed: 0, failed: 0, skipped: 1)
             }
 
-            guard node.body != nil else {
+            guard let body = node.body else {
                 let started = Test.Event.stamped(
                     id: node.id,
                     parent: parent,
@@ -175,7 +175,7 @@ extension Test.Runner {
                 return counters
             }
             return await execute(
-                node,
+                Test.Plan.Entry(id: node.id, modifiers: node.modifiers, body: body),
                 traits: traits,
                 parent: parent,
                 sender: sender,
@@ -249,70 +249,47 @@ extension Test.Runner {
 
         case .limited(let maxConcurrent):
             return await withTaskGroup(of: Counters.self, returning: Counters.self) { group in
-                var counters = Counters()
-                var inFlight = 0
-                var childIter = children.makeIterator()
-
-                while inFlight < maxConcurrent, let (_, childPos) = childIter.next() {
+                func add(_ position: __Tree<__TreeColumn.Keyed<Test.Plan.Node?, Swift.String>>.Position) {
                     group.addTask {
                         await walk(
                             tree,
-                            at: childPos,
+                            at: position,
                             concurrency: effective,
                             parent: parent,
                             sender: sender,
                             startTime: startTime
                         )
                     }
-                    inFlight += 1
                 }
 
+                let width = Swift.max(1, maxConcurrent)
+                for (_, childPos) in children.prefix(width) { add(childPos) }
+
+                var waiting = children.dropFirst(width).makeIterator()
+                var counters = Counters()
                 for await childCounters in group {
                     counters += childCounters
-                    inFlight -= 1
-                    if let (_, childPos) = childIter.next() {
-                        group.addTask {
-                            await walk(
-                                tree,
-                                at: childPos,
-                                concurrency: effective,
-                                parent: parent,
-                                sender: sender,
-                                startTime: startTime
-                            )
-                        }
-                        inFlight += 1
-                    }
+                    if let (_, childPos) = waiting.next() { add(childPos) }
                 }
-
                 return counters
             }
         }
     }
 
     private func execute(
-        _ node: Test.Plan.Node,
+        _ entry: Test.Plan.Entry,
         traits: Test.Trait.Collection,
         parent: Test.Event.Identifier,
         sender: Test.Reporter.Sink.Sender,
         startTime: Clock::Clock.Continuous.Instant
     ) async -> Counters {
         let started = Test.Event.stamped(
-            id: node.id,
+            id: entry.id,
             parent: parent,
             kind: .test.started,
             elapsed: elapsed(since: startTime)
         )
         await sender.send(started)
-
-        guard let body = node.body else {
-            preconditionFailure("only test nodes are executed")
-        }
-        let entry = Test.Plan.Entry(
-            id: node.id,
-            modifiers: node.modifiers,
-            body: body
-        )
 
         let collector = Test.Expectation.Collector()
         let (attachments, attachmentContinuation) = AsyncStream.makeStream(of: Test.Attachment.self)
@@ -321,7 +298,7 @@ extension Test.Runner {
             for await attachment in attachments {
                 await sender.send(
                     Test.Event.stamped(
-                        id: node.id,
+                        id: entry.id,
                         parent: started.identifier,
                         kind: .attachmentRecorded,
                         elapsed: elapsed(since: startTime),
@@ -352,7 +329,7 @@ extension Test.Runner {
             if !isRequirementFailure {
                 await sender.send(
                     Test.Event.stamped(
-                        id: node.id,
+                        id: entry.id,
                         parent: started.identifier,
                         kind: .issueRecorded,
                         elapsed: elapsed(since: startTime),
@@ -377,7 +354,7 @@ extension Test.Runner {
         for expectation in expectations {
             await sender.send(
                 Test.Event.stamped(
-                    id: node.id,
+                    id: entry.id,
                     parent: started.identifier,
                     kind: .expectationChecked,
                     elapsed: elapsed(since: startTime),
@@ -388,7 +365,7 @@ extension Test.Runner {
             if expectation.isFailing {
                 await sender.send(
                     Test.Event.stamped(
-                        id: node.id,
+                        id: entry.id,
                         parent: started.identifier,
                         kind: .issueRecorded,
                         elapsed: elapsed(since: startTime),
@@ -410,7 +387,7 @@ extension Test.Runner {
 
         await sender.send(
             Test.Event.stamped(
-                id: node.id,
+                id: entry.id,
                 parent: started.identifier,
                 kind: .test.ended,
                 elapsed: elapsed(since: startTime),
@@ -424,7 +401,7 @@ extension Test.Runner {
     }
 
     private func elapsed(since start: Clock::Clock.Continuous.Instant) -> Swift.Duration {
-        Clock::Clock.Continuous.now.offset - start.offset
+        start.duration(to: Clock::Clock.Continuous.now)
     }
 
     private func isEnabled(_ traits: Test.Trait.Collection) -> Bool {
@@ -543,11 +520,13 @@ extension Test.Runner.Counters {
 
     static func + (lhs: Self, rhs: Self) -> Self {
         Self(
-            passed: lhs.passed + rhs.passed,
-            failed: lhs.failed + rhs.failed,
-            skipped: lhs.skipped + rhs.skipped
+            passed: sum(lhs.passed, rhs.passed),
+            failed: sum(lhs.failed, rhs.failed),
+            skipped: sum(lhs.skipped, rhs.skipped)
         )
     }
+
+    private static func sum(_ lhs: Int, _ rhs: Int) -> Int { lhs + rhs }
 
     static func += (lhs: inout Self, rhs: Self) {
         lhs = lhs + rhs

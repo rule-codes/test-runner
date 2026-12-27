@@ -25,9 +25,7 @@ extension Test.Trait.Scope.Provider {
         _ traits: Test.Trait.Collection,
         _ operation: @Sendable () async throws(Error) -> Void
     ) async throws(Error) {
-        guard let limit = traits.timeLimit else {
-            preconditionFailure("the time-limit scope runs only for entries carrying the trait")
-        }
+        guard let limit = traits.timeLimit, limit < .seconds(UInt32.max) else { return try await operation() }
         // WHEN TO REMOVE: When rethrows supports typed throw inference.
         // TRACKING: upstream Swift gap — rethrows to typed-throws inference.
         do {
@@ -52,9 +50,7 @@ extension Test.Trait.Scope.Provider {
         _ traits: Test.Trait.Collection,
         _ operation: @Sendable () async throws(Error) -> Void
     ) async throws(Error) {
-        guard let exclusive = traits.exclusive else {
-            preconditionFailure("the exclusive scope runs only for entries carrying the trait")
-        }
+        guard let exclusive = traits.exclusive else { return try await operation() }
         let group = exclusive.group
         try await Test.Exclusion.Controller.shared.exclusive(
             group: group,

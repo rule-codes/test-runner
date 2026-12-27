@@ -29,20 +29,21 @@ extension Test.Expectation {
 }
 
 extension Test.Expectation {
+    static func passing(_ expression: Test.Expression) -> Self {
+        Self(id: _nextExpectationID(), expression: expression, isPassing: true)
+    }
+
+    static func failing(_ expression: Test.Expression, _ failure: Failure) -> Self {
+        Self(id: _nextExpectationID(), expression: expression, isPassing: false, failure: failure)
+    }
+}
+
+extension Test.Expectation {
     public static func passing(
         sourceCode: Swift.String,
         at location: Source.Location
     ) -> Self {
-        let expression = Test.Expression(
-            id: _nextExpressionID(),
-            code: sourceCode,
-            sourceLocation: location
-        )
-        return Self(
-            id: _nextExpectationID(),
-            expression: expression,
-            isPassing: true
-        )
+        passing(Test.Expression(id: _nextExpressionID(), code: sourceCode, sourceLocation: location))
     }
 
     public static func failing(
@@ -50,16 +51,9 @@ extension Test.Expectation {
         sourceCode: Swift.String,
         at location: Source.Location
     ) -> Self {
-        let expression = Test.Expression(
-            id: _nextExpressionID(),
-            code: sourceCode,
-            sourceLocation: location
-        )
-        return Self(
-            id: _nextExpectationID(),
-            expression: expression,
-            isPassing: false,
-            failure: Failure(message: Test.Text(message))
+        failing(
+            Test.Expression(id: _nextExpressionID(), code: sourceCode, sourceLocation: location),
+            Failure(message: Test.Text(message))
         )
     }
 

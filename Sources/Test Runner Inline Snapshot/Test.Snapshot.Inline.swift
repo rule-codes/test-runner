@@ -15,8 +15,8 @@
             expected: (() -> Swift.String)?,
             mode: Test::Test.Snapshot.Recording,
             filePath: File.Path,
-            line: Int,
-            column: Int,
+            line: Text.Line.Number,
+            column: Text.Line.Column,
             function: Swift.String
         ) -> Swift.String? {
             let expectedValue = expected?()
@@ -29,8 +29,8 @@
                         wasRecording: true,
                         filePath: filePath,
                         function: function,
-                        line: Text.Line.Number(UInt(line)),
-                        column: Text.Line.Column(_unchecked: Cardinal(UInt(column)))
+                        line: line,
+                        column: column
                     )
                 )
             }

@@ -12,8 +12,8 @@
         record recording: Test::Test.Snapshot.Recording? = nil,
         matches: [Swift.String: () -> Swift.String] = [:],
         filePath: Path = #filePath,
-        line: Int = #line,
-        column: Int = #column,
+        line: Text.Line.Number = #line,
+        column: Text.Line.Column = #column,
         function: Swift.String = #function
     ) async -> Swift.String? {
         let mode = Test::Test.Snapshot.Configuration.resolve(recording: recording)

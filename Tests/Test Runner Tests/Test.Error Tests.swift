@@ -69,3 +69,25 @@ extension `Test.Error Tests`.Test.Unit {
         #expect(error.description.contains("myTest"))
     }
 }
+
+extension `Test.Error Tests`.Test.Unit {
+    @Test
+    func `the excess is exact over the whole range of a count`() {
+        #expect(
+            Test::Test.Error.allocationLimitExceeded(test: "t", limit: 1024, actual: 2560).description == """
+                Memory allocation limit exceeded in 't':
+                Limit: 1.0 KiB
+                Actual: 2.5 KiB
+                Exceeded by: 1.5 KiB
+                """
+        )
+        #expect(
+            Test::Test.Error.peakMemoryExceeded(test: "t", limit: .min, actual: .max).description == """
+                Peak memory limit exceeded in 't':
+                Limit: -8.0 EiB
+                Actual peak: 7.9 EiB
+                Exceeded by: 15.9 EiB
+                """
+        )
+    }
+}

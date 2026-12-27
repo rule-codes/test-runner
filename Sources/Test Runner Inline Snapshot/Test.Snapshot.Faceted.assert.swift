@@ -12,11 +12,11 @@
         matches: [Swift.String: () -> Swift.String] = [:],
         fileID: Swift.String = #fileID,
         filePath: Path = #filePath,
-        line: Int = #line,
-        column: Int = #column,
+        line: Text.Line.Number = #line,
+        column: Text.Line.Column = #column,
         function: Swift.String = #function
     ) async -> Test::Test.Expectation {
-        let location = Source.Location(fileID: fileID, filePath: filePath, line: Text.Line.Number(UInt(line)), column: Text.Line.Column(_unchecked: Cardinal(UInt(column))))
+        let location = Source.Location(fileID: fileID, filePath: filePath, line: line, column: column)
 
         if let failure = await verify(
             of: value,
