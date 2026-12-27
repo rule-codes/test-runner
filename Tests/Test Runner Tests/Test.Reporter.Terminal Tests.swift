@@ -156,3 +156,16 @@ extension Test::Test.Reporter.`Terminal Tests` {
         ]
     }
 }
+
+extension Test::Test.Reporter.`Terminal Tests` {
+    @Test
+    func `what was printed before a crash is not lost`() async throws {
+        let exit = await #expect(processExitsWith: .failure, observing: [\.standardOutputContent]) {
+            await Test::Test.Reporter.console.sink().send(.init(kind: .run.started))
+            fatalError("the test under way crashes")
+        }
+        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+
+        #expect(output.contains("Test run started"))
+    }
+}

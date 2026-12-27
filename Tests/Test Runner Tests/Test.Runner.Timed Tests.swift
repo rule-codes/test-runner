@@ -246,3 +246,31 @@ extension Test::Test.Runner.`Timed Tests` {
         }
     }
 }
+
+extension Test::Test.Runner.`Timed Tests` {
+    @Test
+    func `a timed test whose task is cancelled still ends, and stores nothing`() async {
+        await #expect(processExitsWith: .success) {
+            try await File.Directory.temporary { (directory: File.Directory) async throws in
+                try Environment.write("SWIFT_BENCHMARK_DIR", to: Swift.String(directory.path))
+                var registry = Test::Test.Plan.Registry()
+                registry.add(id: .stub("cancelled"), modifiers: [.timed(iterations: 1, baselineTolerance: 1)]) {
+                    unsafe withUnsafeCurrentTask { unsafe $0?.cancel() }
+                }
+                let (reporter, _) = Test::Test.Reporter.Spy.make()
+
+                let result = await Test::Test.Runner(reporter: reporter).run(registry.finalize())
+
+                precondition(result.passed == 1, "\(result)")
+                let stored = Test::Test.ID.stub("cancelled")
+                let fingerprint = Test::Test.Environment.capture().fingerprint
+                let baseline = Test::Test.Baseline.Storage.path(root: directory.path, testID: stored, fingerprint: fingerprint)
+                precondition(!File(baseline).stat.exists, "a cancelled test has no baseline")
+                let history = Test::Test.History.Storage.load(
+                    at: Test::Test.History.Storage.path(root: directory.path, testID: stored, fingerprint: fingerprint)
+                )
+                precondition(history.isEmpty, "a cancelled test has no history")
+            }
+        }
+    }
+}

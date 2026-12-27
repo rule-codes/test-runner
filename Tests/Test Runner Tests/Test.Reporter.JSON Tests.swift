@@ -311,3 +311,49 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         #expect(output.contains("warning: the test reporter could not write to "))
     }
 }
+
+extension `Test.Reporter.JSON Tests`.Test.Unit {
+    @Test(.timeLimit(.minutes(1)))
+    func `a report takes the place of an older one`() async throws {
+        try await File.Directory.temporary { dir async throws in
+            let path = dir.path / "report.json"
+            try File(path).write.atomic("an older and longer report")
+            let sink = Test::Test.Reporter.json(to: path).sink()
+            await sink.finish()
+
+            #expect(try Self.text(at: path) == "{\"events\":[]}\n")
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a report that cannot be begun is warned about by its path`() async throws {
+        let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
+            let sink = Test::Test.Reporter.structured(to: "/dev/null/report.jsonl").sink()
+            await sink.send(.init(kind: .run.started))
+            await sink.finish()
+        }
+        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+
+        #expect(output.contains("warning: the test reporter could not write to /dev/null/report.jsonl: "))
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `an attachment that cannot be written is warned about by its path and leaves the report whole`() async throws {
+        let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
+            try await File.Directory.temporary { dir async throws in
+                let path = dir.path / "report.json"
+                try File.Directory(dir.path / File.Path.Component(unchecked: Self.id.description)).create.recursive()
+                let sink = Test::Test.Reporter.json(to: path).sink()
+                await sink.send(.init(identifier: Self.id, kind: .attachmentRecorded, attachment: .init(name: "a", string: "x")))
+                await sink.finish()
+
+                let report = try Self.text(at: path)
+                precondition(report.hasSuffix(",\"attachment_type\":\"text/plain\"}\n]}\n"), report)
+            }
+        }
+        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+
+        #expect(output.contains("warning: the test reporter could not write to "))
+        #expect(output.contains("\(Self.id): "))
+    }
+}

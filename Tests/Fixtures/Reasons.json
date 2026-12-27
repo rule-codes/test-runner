@@ -47,5 +47,40 @@
     "claim": "unnoticeable",
     "reason": "The two differ only for a limit of exactly `UInt32.max` seconds, 136 years: with `<` such a test runs without a timer, with `<=` under a timer that no process lives to see end. The result of the test is the same.",
     "writer": 10084
+  },
+  {
+    "place": "Sources/Test Runner Apple Testing Bridge/Test.Trait.Collection.Modifier+SuiteTrait.swift Test::Test.Trait.Collection.Modifier.scoped unrun",
+    "digest": "9c4195b354ae9fde",
+    "claim": "unreachable",
+    "reason": "Its only caller, `provideScope`, calls it when `isScoped` is true, and that reads the same stored `snapshots` and is true only when it is not nil. The two stand apart, each `@inline(never)`, so the optional is unwrapped a second time.",
+    "writer": 10142
+  },
+  {
+    "place": "Sources/Test Runner/Test.Environment.swift Test.Environment.capture unrun",
+    "digest": "009082f2f1c05ee5",
+    "claim": "unreachable",
+    "reason": "`Kernel.Name.current` is nil only when `uname` fails, and that fails only for a bad address; the call hands over its own buffer.",
+    "writer": 10142
+  },
+  {
+    "place": "Sources/Test Runner/Test.Reporter.Record.swift Test.Reporter.Record.text unrun",
+    "digest": "0dccecf8c7b98756",
+    "claim": "unreachable",
+    "reason": "The coders handed over are those of `Test.Reporter.Record` and `Test.Reporter.Payload` and `JSON.coder`: strings, booleans, integers, a choice of strings, a JSON value that was parsed, and the seconds of a `Duration`, which are finite. JSON can write each.",
+    "writer": 10142
+  },
+  {
+    "place": "Sources/Test Runner/Test.Runner.swift Test.Runner.planJSON unrun",
+    "digest": "43f28d2da6974c4e",
+    "claim": "unreachable",
+    "reason": "`env` is `Test.Environment.capture()`. Its coder throws only for a count of processors or bytes of memory above `Int.max`, and no machine has that many.",
+    "writer": 10142
+  },
+  {
+    "place": "Sources/Test Runner/Test.Runner.swift Test.Runner.summaryJSON unrun",
+    "digest": "721f12670e40519d",
+    "claim": "unreachable",
+    "reason": "`JSON.number` gives nil only for a number that is not finite, and `elapsed.in.seconds` divides an `Int128` count of attoseconds by a constant, which is always finite.",
+    "writer": 10142
   }
 ]
