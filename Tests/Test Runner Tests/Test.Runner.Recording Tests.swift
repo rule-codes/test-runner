@@ -3,6 +3,12 @@ import Test_Runner_Dependency
 import Test_Runner_Test_Support
 import Testing
 
+#if canImport(Darwin)
+    import Darwin
+#elseif canImport(Glibc)
+    import Glibc
+#endif
+
 extension Test::Test.Runner {
     @Suite(.timeLimit(.minutes(1)))
     struct `Recording Tests` {}
@@ -118,3 +124,33 @@ extension Test::Test.Runner.`Recording Tests` {
         #expect(await sink.finished == 1)
     }
 }
+
+#if canImport(Darwin) || canImport(Glibc)
+    extension Test::Test.Runner.`Recording Tests` {
+        @Test
+        func `the plan names the commit and branch of the working directory, or null outside a repository`() async {
+            await #expect(processExitsWith: .success) {
+                try await File.Directory.temporary { (directory: File.Directory) async throws in
+                    let moved = unsafe chdir(Swift.String(directory.path))
+                    precondition(moved == 0, "the process moves to the directory")
+                    func plan() async -> Swift.String {
+                        let (reporter, spy) = Test::Test.Reporter.Spy.make()
+                        _ = await Test::Test.Runner(reporter: reporter).run(Test::Test.Plan.Registry().finalize())
+                        return spy.events.first { $0.kind == .plan }?.payload ?? ""
+                    }
+
+                    let outside = await plan()
+                    precondition(outside.contains("\"sha\":null") && outside.contains("\"branch\":null"), outside)
+
+                    let sha = Swift.String(repeating: "ab", count: 20)
+                    let heads = directory.path / ".git" / "refs" / "heads"
+                    try File.Directory(heads).create.recursive()
+                    try File(directory.path / ".git" / "HEAD").write.atomic("ref: refs/heads/topic\n")
+                    try File(heads / "topic").write.atomic("\(sha)\n")
+                    let inside = await plan()
+                    precondition(inside.contains("\"sha\":\"\(sha)\"") && inside.contains("\"branch\":\"topic\""), inside)
+                }
+            }
+        }
+    }
+#endif

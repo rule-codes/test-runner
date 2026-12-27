@@ -47,5 +47,12 @@
     "claim": "safe",
     "reason": "`_timeLimitScope` hands over only a limit below `.seconds(UInt32.max)`, which the clock can add to its time and express in seconds; a limit of zero or less ends the sleep at once.",
     "writer": 10084
+  },
+  {
+    "place": "Sources/Test Runner/Test.Trait.Scope.Provider.timeLimit.swift Test.Trait.Scope.Provider._timeLimitScope comparison",
+    "digest": "67c1b953d94893d4",
+    "claim": "unnoticeable",
+    "reason": "The two differ only for a limit of exactly `UInt32.max` seconds, 136 years: with `<` such a test runs without a timer, with `<=` under a timer that no process lives to see end. The result of the test is the same.",
+    "writer": 10084
   }
 ]

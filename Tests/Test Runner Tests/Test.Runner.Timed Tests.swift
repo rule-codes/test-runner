@@ -205,4 +205,26 @@ extension Test::Test.Runner.`Timed Tests` {
         #expect(output.split(separator: "PERFORMANCE MEASUREMENT", omittingEmptySubsequences: false).count == 3)
         #expect(output.split(separator: "PERFORMANCE SUMMARY", omittingEmptySubsequences: false).count == 2)
     }
+
+    @Test
+    func `a timed test slower than its baseline allows fails and says by how much`() async {
+        await #expect(processExitsWith: .success) {
+            try await File.Directory.temporary { (directory: File.Directory) async throws in
+                try Environment.write("SWIFT_BENCHMARK_DIR", to: Swift.String(directory.path))
+                var traits = Test::Test.Trait.Collection()
+                traits.timed = .init(iteration: .init(count: 1), evaluation: .init(baselineTolerance: -1_000_000))
+
+                try await Test::Test.Trait.Scope.Provider.timed.provide(.stub("measured"), traits) {}
+                do throws(Test::Test.Trait.Scope.Provider.Error) {
+                    try await Test::Test.Trait.Scope.Provider.timed.provide(.stub("measured"), traits) {}
+                    preconditionFailure("every change is above a tolerance this low")
+                } catch {
+                    guard case .benchmarkFailed(.regressionDetected(let test, _, _, _, _, let tolerance)) = error else {
+                        preconditionFailure("\(error)")
+                    }
+                    precondition(test == "measured" && tolerance == -1_000_000, "the error names the test and its tolerance")
+                }
+            }
+        }
+    }
 }
