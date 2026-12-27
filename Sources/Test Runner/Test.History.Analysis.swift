@@ -19,10 +19,11 @@ extension Test.History {
 
 extension Test.History.Analysis {
     public static func analyze(_ records: [Test.History.Record]) -> Self? {
-        let sorted = records.sorted { $0.timestamp < $1.timestamp }
-        guard sorted.count >= 3, let earliest = sorted.first?.value, let latest = sorted.last?.value else {
-            return nil
-        }
+        guard records.count >= 3,
+            case let sorted = records.sorted(by: { $0.timestamp < $1.timestamp }),
+            let earliest = sorted.first?.value,
+            let latest = sorted.last?.value
+        else { return nil }
 
         let values = sorted.map { $0.value }
         let trend = Test.Benchmark.Trend(mannKendall: values)

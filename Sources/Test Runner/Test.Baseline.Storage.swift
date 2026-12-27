@@ -65,8 +65,13 @@ extension Test.Baseline.Storage {
             try ensureDirectory(at: parent)
         }
 
-        do {
-            let content = try measurement.value().serialize(layout: .indented)
+        let content: Swift.String
+        do throws(JSON.Error) {
+            content = try measurement.value().serialize(layout: .indented)
+        } catch {
+            throw Self.Error.writeFailed(path: path, underlying: Swift.String(describing: error))
+        }
+        do throws(File.System.Write.Atomic.Error) {
             try File(path).write.atomic(content)
         } catch {
             throw Self.Error.writeFailed(
