@@ -22,14 +22,14 @@
   },
   {
     "place": "Sources/Test Runner/Test.Runner.swift execute unseen",
-    "digest": "98953f7d7f0bd16a-f9b282d6dc3f86d1",
+    "digest": "fc7b205815786516-f9b282d6dc3f86d1",
     "claim": "safe",
     "reason": "`AsyncStream.makeStream(of:)` is called with its default policy, `.unbounded`; it only makes the stream and its continuation, and takes every element type.",
     "writer": 10142
   },
   {
     "place": "Sources/Test Runner/Test.Runner.swift sum arithmetic",
-    "digest": "4e99e59542853766-9d4283c89f8a1854",
+    "digest": "4e99e59542853766-18473c2143736952",
     "claim": "safe",
     "reason": "The operands are the counts of `Counters`, and each is a sum of the ones that `walk` and `execute` make for one node of the plan in memory: `Counters(passed: 1, …)`, `Counters(passed: 0, failed: 1, …)` or `Counters(passed: 0, failed: 0, skipped: 1)`. Memory holds fewer nodes than `Int.max`.",
     "writer": 10142
