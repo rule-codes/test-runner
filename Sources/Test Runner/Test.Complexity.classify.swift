@@ -6,11 +6,12 @@ extension Test.Complexity {
         _ evidence: Test.Benchmark.Complexity.Evidence,
         under policy: Policy = .default
     ) -> Result {
-        if policy.variation > 0,
+        let hasPoints = evidence.points.count >= Int(clamping: policy.minimum.points)
+        let hasScaleRange = Self.hasScaleRange(evidence, policy: policy)
+
+        if hasPoints, hasScaleRange,
             evidence.monotonicity.interpretation == .none,
-            evidence.metricCV < policy.variation,
-            evidence.points.count >= Int(clamping: policy.minimum.points),
-            Self.hasScaleRange(evidence, policy: policy)
+            evidence.metricCV < policy.variation
         {
             let constantCandidate =
                 evidence.candidates
@@ -45,11 +46,11 @@ extension Test.Complexity {
 
         var reasons: [Reason] = []
 
-        if evidence.points.count < Int(clamping: policy.minimum.points) {
+        if !hasPoints {
             reasons.append(.insufficientData)
         }
 
-        if !Self.hasScaleRange(evidence, policy: policy) {
+        if !hasScaleRange {
             reasons.append(.insufficientScaleRange)
         }
 

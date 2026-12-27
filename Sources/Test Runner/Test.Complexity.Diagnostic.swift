@@ -1,5 +1,4 @@
 import Console
-import Formatter
 import Product_Macro
 import Test
 
@@ -19,260 +18,149 @@ extension Test.Complexity {
 }
 
 extension Test.Complexity.Diagnostic {
-
     public func formatted() -> Swift.String {
-        let cap = Test.consoleCapability
         let evidence = result.evidence
-        var lines: [Swift.String] = []
+        var text = """
+            \(_heading)
 
-        let spelling: Swift.String? = result.best.map { $0.complexity.description }
-
-        let header: Swift.String =
-            if result.confidence == .inconclusive {
-                Console.Style.warning.apply(
-                    to: "COMPLEXITY ANALYSIS — INCONCLUSIVE",
-                    capability: cap
-                )
-            } else if let spelling {
-                Console.Style.success.apply(
-                    to: "COMPLEXITY ANALYSIS — \(spelling.uppercased())",
-                    capability: cap
-                )
-            } else {
-                Console.Style.warning.apply(
-                    to: "COMPLEXITY ANALYSIS — NO RESULT",
-                    capability: cap
-                )
-            }
-        lines.append(header)
-
-        lines.append("")
-        lines.append("  Continuous Exponent:")
-        let k = evidence.exponent.value.formatted(Formatter::Formatter.Number(fractionDigits: 3))
-        let r2 = evidence.exponent.fit.rSquared.formatted(
-            Formatter::Formatter.Number(fractionDigits: 4)
-        )
-        lines.append("    k = \(k)  (T ≈ c·nᵏ)")
-        lines.append("    R² = \(r2)")
+              Continuous Exponent:
+                k = \(Test.Rendering.number(evidence.exponent.value, digits: 3))  (T ≈ c·nᵏ)
+                R² = \(Test.Rendering.number(evidence.exponent.fit.rSquared, digits: 4))
+            """
 
         if let best = result.best {
-            lines.append("")
-            lines.append("  Best Candidate:")
-            let bestR2 = best.regression.rSquared.formatted(
-                Formatter::Formatter.Number(fractionDigits: 4)
-            )
-            lines.append("    \(best.complexity.description)  R² = \(bestR2)")
+            text += """
 
-            let confidenceLabel: Swift.String
-            switch result.confidence {
-            case .high:
-                confidenceLabel = Console.Style.success.apply(
-                    to: "HIGH",
-                    capability: cap
-                )
 
-            case .medium:
-                confidenceLabel = Console.Style.warning.apply(
-                    to: "MEDIUM",
-                    capability: cap
-                )
-
-            case .low:
-                confidenceLabel = Console.Style.warning.apply(
-                    to: "LOW",
-                    capability: cap
-                )
-
-            case .inconclusive:
-                confidenceLabel = Console.Style.error.apply(
-                    to: "INCONCLUSIVE",
-                    capability: cap
-                )
-            }
-            lines.append("    Confidence: \(confidenceLabel)")
-
+                  Best Candidate:
+                \(Self._line(best))
+                    Confidence: \(_confidence)
+                """
             if !result.ambiguousWith.isEmpty {
-                let alt = result.ambiguousWith.map(\.rawValue).joined(separator: ", ")
-                lines.append("    Ambiguous with: \(alt)")
+                text += "\n    Ambiguous with: \(result.ambiguousWith.map(\.description).joined(separator: ", "))"
             }
         }
 
         if !result.reasons.isEmpty {
-            lines.append("")
-            lines.append("  Reasons:")
-            for reason in result.reasons {
-                lines.append("    • \(reason)")
-            }
+            text += "\n\n  Reasons:"
+            for reason in result.reasons { text += "\n    • \(reason)" }
         }
 
-        lines.append("")
-        lines.append("  Measurements:")
-        for point in points {
-            let size = Swift.String(point.size)
-            let duration = point.metric.formatted(
-                Formatter::Formatter.Duration(numeric: Formatter::Formatter.Number())
-            )
-            lines.append("    n=\(size)  →  \(duration)")
-        }
+        text += "\n\n  Measurements:"
+        for point in points { text += "\n    n=\(point.size)  →  \(Test.Rendering.duration(point.metric))" }
 
         if !evidence.growthRatios.isEmpty {
-            lines.append("")
-            lines.append("  Growth Ratios:")
-            let ratioStrs = evidence.growthRatios.map {
-                $0.formatted(Formatter::Formatter.Number(fractionDigits: 2))
-            }
-            lines.append("    [\(ratioStrs.joined(separator: ", "))]")
+            text += """
+
+
+                  Growth Ratios:
+                    [\(evidence.growthRatios.map { Test.Rendering.number($0, digits: 2) }.joined(separator: ", "))]
+                """
         }
 
-        let topN = Swift.min(evidence.candidates.count, 3)
-        if topN > 0 {
-            lines.append("")
-            lines.append("  Top Candidates:")
-            for candidate in evidence.candidates.prefix(topN) {
-                let cR2 = candidate.regression.rSquared.formatted(
-                    Formatter::Formatter.Number(fractionDigits: 4)
-                )
-                lines.append("    \(candidate.complexity.description)  R² = \(cR2)")
-            }
+        if !evidence.candidates.isEmpty {
+            text += "\n\n  Top Candidates:"
+            for candidate in evidence.candidates.prefix(3) { text += "\n\(Self._line(candidate))" }
         }
 
-        if let comparison = baselineComparison {
-            lines.append("")
-            lines.append("  Baseline Comparison:")
-            let prevClass = comparison.previous.complexity?.description ?? "inconclusive"
-            let currClass = comparison.current.complexity?.description ?? "inconclusive"
-            lines.append(
-                "    Previous: \(prevClass) (k=\(comparison.previous.exponent.formatted(Formatter::Formatter.Number(fractionDigits: 3))))"
-            )
-            lines.append(
-                "    Current:  \(currClass) (k=\(comparison.current.exponent.formatted(Formatter::Formatter.Number(fractionDigits: 3))))"
-            )
-
-            if comparison.regressed {
-                let label = Console.Style.error.apply(
-                    to: "REGRESSION — class worsened from \(prevClass) to \(currClass)",
-                    capability: cap
-                )
-                lines.append("    \(label)")
-            } else if comparison.improved {
-                let label = Console.Style.success.apply(
-                    to: "IMPROVED — class improved from \(prevClass) to \(currClass)",
-                    capability: cap
-                )
-                lines.append("    \(label)")
-            } else if comparison.drift(exceeds: 0.3) {
-                let drift = comparison.drift.formatted(
-                    Formatter::Formatter.Number(fractionDigits: 3)
-                )
-                let label = Console.Style.warning.apply(
-                    to: "DRIFT — exponent shifted by \(drift)",
-                    capability: cap
-                )
-                lines.append("    \(label)")
-            } else {
-                lines.append("    NO CHANGE")
-            }
-        }
-
-        return lines.joined(separator: "\n")
+        if let baselineComparison { text += Self._section(baselineComparison) }
+        return text
     }
 
+    private var _heading: Swift.String {
+        guard result.confidence != .inconclusive else {
+            return Test.Rendering.styled("COMPLEXITY ANALYSIS — INCONCLUSIVE", .warning)
+        }
+        guard let best = result.best else {
+            return Test.Rendering.styled("COMPLEXITY ANALYSIS — NO RESULT", .warning)
+        }
+        return Test.Rendering.styled("COMPLEXITY ANALYSIS — \(best.complexity.description.uppercased())", .success)
+    }
+
+    private var _confidence: Swift.String {
+        switch result.confidence {
+        case .high: Test.Rendering.styled("HIGH", .success)
+        case .medium: Test.Rendering.styled("MEDIUM", .warning)
+        case .low: Test.Rendering.styled("LOW", .warning)
+        case .inconclusive: Test.Rendering.styled("INCONCLUSIVE", .error)
+        }
+    }
+
+    private static func _line(_ candidate: Test.Benchmark.Complexity.Candidate.Fit) -> Swift.String {
+        "    \(candidate.complexity.description)  R² = \(Test.Rendering.number(candidate.regression.rSquared, digits: 4))"
+    }
+
+    private static func _section(_ comparison: Test.Complexity.Baseline.Comparison) -> Swift.String {
+        let previous = comparison.previous.complexity?.description ?? "inconclusive"
+        let current = comparison.current.complexity?.description ?? "inconclusive"
+        let verdict =
+            if comparison.regressed {
+                Test.Rendering.styled("REGRESSION — class worsened from \(previous) to \(current)", .error)
+            } else if comparison.improved {
+                Test.Rendering.styled("IMPROVED — class improved from \(previous) to \(current)", .success)
+            } else if comparison.drift(exceeds: 0.3) {
+                Test.Rendering.styled("DRIFT — exponent shifted by \(Test.Rendering.number(comparison.drift, digits: 3))", .warning)
+            } else {
+                "NO CHANGE"
+            }
+        return """
+
+
+              Baseline Comparison:
+                Previous: \(previous) (k=\(Test.Rendering.number(comparison.previous.exponent, digits: 3)))
+                Current:  \(current) (k=\(Test.Rendering.number(comparison.current.exponent, digits: 3)))
+                \(verdict)
+            """
+    }
+}
+
+extension Test.Complexity.Diagnostic {
     public func json() -> Swift.String {
         let evidence = result.evidence
-        var json: [Swift.String] = []
-        json.append("<!-- COMPLEXITY_DIAGNOSTIC_BEGIN -->")
-        json.append("{")
-
-        json.append("  \"exponent\": {")
-        json.append(
-            "    \"k\": \(evidence.exponent.value.formatted(Formatter::Formatter.Number(fractionDigits: 4))),"
-        )
-        json.append(
-            "    \"r_squared\": \(evidence.exponent.fit.rSquared.formatted(Formatter::Formatter.Number(fractionDigits: 4)))"
-        )
-        json.append("  },")
-
-        if let best = result.best {
-            json.append("  \"best\": {")
-            json.append("    \"class\": \(_jsonString(best.complexity.description)),")
-            json.append(
-                "    \"r_squared\": \(best.regression.rSquared.formatted(Formatter::Formatter.Number(fractionDigits: 4)))"
-            )
-            json.append("  },")
-        } else {
-            json.append("  \"best\": null,")
-        }
-
-        json.append("  \"confidence\": \(_jsonString("\(result.confidence)")),")
-
-        let ambStr = result.ambiguousWith.map { _jsonString($0.description) }.joined(separator: ", ")
-        json.append("  \"ambiguous_with\": [\(ambStr)],")
-
-        let reasonStr = result.reasons.map { _jsonString("\($0)") }.joined(separator: ", ")
-        json.append("  \"reasons\": [\(reasonStr)],")
-
-        json.append("  \"candidates\": [")
-        for (i, c) in evidence.candidates.enumerated() {
-            let comma = i == evidence.candidates.indices.last ? "" : ","
-            json.append(
-                "    {\"class\": \(_jsonString(c.complexity.description)), \"r_squared\": \(c.regression.rSquared.formatted(Formatter::Formatter.Number(fractionDigits: 4)))}\(comma)"
-            )
-        }
-        json.append("  ],")
-
-        json.append("  \"points\": [")
-        for (i, p) in points.enumerated() {
-            let comma = i == points.indices.last ? "" : ","
-            json.append(
-                "    {\"size\": \(p.size), \"seconds\": \(p.metric.in.seconds.formatted(Formatter::Formatter.Number(fractionDigits: 6)))}\(comma)"
-            )
-        }
-        json.append("  ],")
-
-        let ratioStr = evidence.growthRatios.map {
-            $0.formatted(Formatter::Formatter.Number(fractionDigits: 3))
-        }.joined(
-            separator: ", "
-        )
-        json.append("  \"growth_ratios\": [\(ratioStr)],")
-
-        if let comparison = baselineComparison {
-            json.append("  \"baseline\": {")
-            if let prevClass = comparison.previous.complexity {
-                json.append("    \"previous_class\": \(_jsonString(prevClass.description)),")
-            } else {
-                json.append("    \"previous_class\": null,")
+        return """
+            <!-- COMPLEXITY_DIAGNOSTIC_BEGIN -->
+            {
+              "exponent": {
+                "k": \(Test.Rendering.json(evidence.exponent.value, digits: 4)),
+                "r_squared": \(Test.Rendering.json(evidence.exponent.fit.rSquared, digits: 4))
+              },
+              "best": \(_best),
+              "confidence": "\(result.confidence)",
+              "ambiguous_with": [\(result.ambiguousWith.map { "\"\($0)\"" }.joined(separator: ", "))],
+              "reasons": [\(result.reasons.map { "\"\($0)\"" }.joined(separator: ", "))],
+              "candidates": \(Self._array(evidence.candidates.map { "{\"class\": \"\($0.complexity)\", \"r_squared\": \(Test.Rendering.json($0.regression.rSquared, digits: 4))}" })),
+              "points": \(Self._array(points.map { "{\"size\": \($0.size), \"seconds\": \(Test.Rendering.json($0.metric.in.seconds, digits: 6))}" })),
+              "growth_ratios": [\(evidence.growthRatios.map { Test.Rendering.json($0, digits: 3) }.joined(separator: ", "))],
+              "baseline": \(_baseline)
             }
-            json.append(
-                "    \"previous_exponent\": \(comparison.previous.exponent.formatted(Formatter::Formatter.Number(fractionDigits: 4))),"
-            )
-            json.append(
-                "    \"exponent_drift\": \(comparison.drift.formatted(Formatter::Formatter.Number(fractionDigits: 4))),"
-            )
-            json.append("    \"class_regressed\": \(comparison.regressed),")
-            json.append("    \"is_regression\": \(comparison.isRegression)")
-            json.append("  }")
-        } else {
-            json.append("  \"baseline\": null")
-        }
-
-        json.append("}")
-        json.append("<!-- COMPLEXITY_DIAGNOSTIC_END -->")
-
-        return json.joined(separator: "\n")
+            <!-- COMPLEXITY_DIAGNOSTIC_END -->
+            """
     }
 
-    private func _jsonString(_ s: Swift.String) -> Swift.String {
-        var result = "\""
-        for c in s {
-            switch c {
-            case "\\": result += "\\\\"
-            case "\"": result += "\\\""
-            case "\n": result += "\\n"
-            default: result.append(c)
-            }
-        }
-        result += "\""
-        return result
+    private var _best: Swift.String {
+        guard let best = result.best else { return "null" }
+        return """
+            {
+                "class": "\(best.complexity)",
+                "r_squared": \(Test.Rendering.json(best.regression.rSquared, digits: 4))
+              }
+            """
+    }
+
+    private var _baseline: Swift.String {
+        guard let comparison = baselineComparison else { return "null" }
+        return """
+            {
+                "previous_class": \(comparison.previous.complexity.map { "\"\($0)\"" } ?? "null"),
+                "previous_exponent": \(Test.Rendering.json(comparison.previous.exponent, digits: 4)),
+                "exponent_drift": \(Test.Rendering.json(comparison.drift, digits: 4)),
+                "class_regressed": \(comparison.regressed),
+                "is_regression": \(comparison.isRegression)
+              }
+            """
+    }
+
+    private static func _array(_ elements: [Swift.String]) -> Swift.String {
+        elements.isEmpty ? "[\n  ]" : "[\n    \(elements.joined(separator: ",\n    "))\n  ]"
     }
 }

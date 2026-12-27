@@ -316,3 +316,81 @@ extension `Test.Complexity.Baseline Tests`.Test.Integration {
         }
     }
 }
+
+extension `Test.Complexity.Baseline Tests`.Test.Unit {
+    fileprivate static func baseline(exponent: Double = 1, confidence: SUT.Complexity.Confidence = .high) -> SUT.Complexity.Baseline {
+        .init(complexity: .linear, exponent: exponent, confidence: confidence, rSquared: 0.5)
+    }
+
+    @Test(arguments: [
+        (SUT.Complexity.Confidence.high, SUT.Complexity.Confidence.medium),
+        (.medium, .low),
+        (.low, .inconclusive),
+    ])
+    fileprivate func `each confidence is above the next`(higher: SUT.Complexity.Confidence, lower: SUT.Complexity.Confidence) {
+        let (first, second) = (Self.baseline(confidence: higher), Self.baseline(confidence: lower))
+        #expect(SUT.Complexity.Baseline.Comparison(previous: first, current: second).confidenceDegraded)
+        #expect(!SUT.Complexity.Baseline.Comparison(previous: second, current: first).confidenceDegraded)
+        #expect(!SUT.Complexity.Baseline.Comparison(previous: first, current: first).confidenceDegraded)
+    }
+
+    @Test
+    func `a drift of exactly the tolerance does not exceed it`() {
+        let comparison = SUT.Complexity.Baseline.Comparison(previous: Self.baseline(exponent: 1), current: Self.baseline(exponent: 0.5))
+        #expect(!comparison.drift(exceeds: 0.5))
+        #expect(comparison.drift(exceeds: 0.25))
+
+        let limit = SUT.Complexity.Baseline.Comparison(previous: Self.baseline(exponent: 0), current: Self.baseline(exponent: 0.3))
+        #expect(!limit.isRegression)
+    }
+
+    @Test
+    func `the path of a baseline is its key below the root`() {
+        #expect(SUT.Complexity.Baseline.path(root: "/base", key: "sort") == "/base/complexity/sort.json")
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a saved baseline is read back, and what is no baseline is none`() throws {
+        try File.Directory.temporary { directory in
+            let path = SUT.Complexity.Baseline.path(root: directory.path / "new", key: "sort")
+            #expect(SUT.Complexity.Baseline.load(at: path) == nil)
+
+            try Self.baseline().save(to: path)
+            #expect(SUT.Complexity.Baseline.load(at: path) == Self.baseline())
+
+            try File(path).write.atomic("no baseline")
+            #expect(SUT.Complexity.Baseline.load(at: path) == nil)
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a baseline that cannot be written says where`() throws {
+        try File.Directory.temporary { directory in
+            let file = directory.path / "file"
+            try File(file).write.atomic("a file, no directory")
+
+            func failure(_ baseline: SUT.Complexity.Baseline, at path: File.Path) -> SUT.Baseline.Storage.Error? {
+                do throws(SUT.Baseline.Storage.Error) {
+                    try baseline.save(to: path)
+                    return nil
+                } catch {
+                    return error
+                }
+            }
+
+            guard case .directoryCreationFailed(file / "below", _) = failure(Self.baseline(), at: file / "below" / "sort.json") else {
+                Issue.record("a directory cannot be made below a file")
+                return
+            }
+            guard case .writeFailed(directory.path, _) = failure(Self.baseline(), at: directory.path) else {
+                Issue.record("a directory cannot be written as a file")
+                return
+            }
+            let path = directory.path / "sort.json"
+            guard case .writeFailed(path, _) = failure(Self.baseline(exponent: .nan), at: path) else {
+                Issue.record("JSON has no number for nan")
+                return
+            }
+        }
+    }
+}

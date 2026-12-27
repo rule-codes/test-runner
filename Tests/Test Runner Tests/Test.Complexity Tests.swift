@@ -260,3 +260,25 @@ extension `Test.Complexity Tests`.Test.`Edge Case` {
         #expect(result.reasons.contains(.nonMonotone))
     }
 }
+
+extension `Test.Complexity Tests`.Test.`Edge Case` {
+
+    @Test(arguments: [
+        (Cardinal.zero, Cardinal(100), 10, [0]),
+        (100, 10, 10, []),
+        (5, 100, 1, [5]),
+        (5, 100, 0, [5]),
+        (5, 100, -2, [5]),
+        (5, 100, 2, [5, 10, 20, 40, 80]),
+        (5, .max, .max, [5]),
+    ])
+    func `sizes grow, or stop at the first one`(from: Cardinal, through: Cardinal, factor: Int, sizes: [Int]) {
+        #expect(Test::Test.Complexity.sizes(from: from, through: through, factor: factor) == sizes)
+    }
+
+    @Test
+    func `a start or a factor beyond Int gives no size beyond it`() {
+        #expect(Test::Test.Complexity.sizes(from: .max, through: .max).isEmpty)
+        #expect(Test::Test.Complexity.sizes(from: 1, through: .max, factor: UInt64.max) == [1])
+    }
+}

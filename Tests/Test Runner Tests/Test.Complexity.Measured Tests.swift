@@ -80,3 +80,76 @@ extension Test::Test.Complexity.`Measured Tests` {
         }
     }
 }
+
+extension Test::Test.Complexity.`Measured Tests` {
+    private struct Stop: Swift.Error {}
+
+    @Test
+    func `each size is run for its warmup and its iterations`() async {
+        var runs: [Int] = []
+        Test::Test.Complexity.analyze(sizes: [2, 1], warmup: 2, iterations: 3, diagnostic: .unprinted) { (size: Int) in runs.append(size) }
+        #expect(runs == [1, 1, 1, 1, 1, 2, 2, 2, 2, 2])
+
+        runs = []
+        await Test::Test.Complexity.analyze(sizes: [2, 1], warmup: 2, iterations: 3, diagnostic: .unprinted) { (size: Int) async in runs.append(size) }
+        #expect(runs == [1, 1, 1, 1, 1, 2, 2, 2, 2, 2])
+    }
+
+    @Test
+    func `a cost counts as nanoseconds, by size`() async {
+        let costs = Test::Test.Complexity.analyze(sizes: [20, 10], diagnostic: .unprinted) { (size: Int) in Cardinal(UInt(size)) }
+        #expect(costs.points.map(\.size) == [10, 20])
+        #expect(costs.points.map(\.metric) == [.nanoseconds(10), .nanoseconds(20)])
+
+        let awaited = await Test::Test.Complexity.analyze(sizes: [20, 10], diagnostic: .unprinted) { (_: Int) async in Cardinal.max }
+        #expect(awaited.points.map(\.size) == [10, 20])
+        #expect(awaited.points.map(\.metric) == [.nanoseconds(Int.max), .nanoseconds(Int.max)])
+    }
+
+    @Test
+    func `more iterations than memory can hold start, and end with the first error`() async {
+        #expect(throws: Stop.self) {
+            try Test::Test.Complexity.analyze(sizes: [1], warmup: 0, iterations: 1_125_899_906_842_624, diagnostic: .unprinted) { (_: Int) throws(Stop) in throw Stop() }
+        }
+        await #expect(throws: Stop.self) {
+            try await Test::Test.Complexity.analyze(sizes: [1], warmup: 0, iterations: 1_125_899_906_842_624, diagnostic: .unprinted) { (_: Int) async throws(Stop) in
+                throw Stop()
+            }
+        }
+    }
+
+    @Test
+    func `only a printed diagnostic is printed`() async throws {
+        let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
+            Test::Test.Complexity.analyze(sizes: [1]) { (_: Int) in Cardinal.one }
+            Test::Test.Complexity.analyze(sizes: [1], diagnostic: .unprinted) { (_: Int) in Cardinal.one }
+        }
+        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+        #expect(output.split(separator: "COMPLEXITY ANALYSIS", omittingEmptySubsequences: false).count == 2)
+    }
+
+    @Test
+    func `the recording mode decides which result stays saved`() async {
+        await #expect(processExitsWith: .success) {
+            try File.Directory.temporary { directory in
+                try Environment.write("SWIFT_BENCHMARK_DIR", to: Swift.String(directory.path))
+                func exponent(after mode: Swift.String, power: Int) throws -> Double? {
+                    try Environment.write("SWIFT_BENCHMARK_RECORD", to: mode)
+                    Test::Test.Complexity.analyze(sizes: [1, 10, 100, 1000, 10000], baselineKey: "key", diagnostic: .unprinted) { (size: Int) in
+                        Cardinal(UInt((0..<power).reduce(1) { cost, _ in cost * size }))
+                    }
+                    return Test::Test.Complexity.Baseline.load(at: Test::Test.Complexity.Baseline.path(key: "key"))?.exponent.rounded()
+                }
+
+                let never = try exponent(after: "never", power: 1)
+                precondition(never == nil, "never saves nothing")
+                let first = try exponent(after: "normal", power: 1)
+                precondition(first == 1, "normal saves the first result")
+                let second = try exponent(after: "normal", power: 2)
+                precondition(second == 1, "normal keeps the first result")
+                let all = try exponent(after: "all", power: 2)
+                precondition(all == 2, "all replaces it")
+            }
+        }
+    }
+}

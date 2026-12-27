@@ -1,13 +1,10 @@
 public import Cardinal
 import Console
-import Formatter
 public import Kernel_Memory_Allocation
 import Product_Macro
 public import Sample
 import Tagged
 import Time
-
-private let durationFormat = Formatter::Formatter.Duration(numeric: Formatter::Formatter.Number())
 
 extension Test {
     @Memberwise
@@ -30,8 +27,6 @@ extension Test {
 
         public let threshold: Swift.Duration?
 
-        public let exceedanceFactor: Double?
-
         public let allocations: [Memory.Allocation.Statistics.Delta]?
 
         @Default(nil)
@@ -46,311 +41,242 @@ extension Test {
 }
 
 extension Test.Diagnostic {
+    public var exceedanceFactor: Double? {
+        let value = metric.extract(from: measurement)
+        guard let threshold, value > threshold else { return nil }
+        return value.in.seconds / threshold.in.seconds
+    }
+}
 
+extension Test.Diagnostic {
     public func formatted() -> Swift.String {
+        var text = _heading
+        text += _distribution
+        text += _trend
+        if let comparison { text += Self._section(comparison) }
+        if let historyAnalysis { text += Self._section(historyAnalysis) }
+        text += Self._section(environment)
+        return text
+    }
+
+    private var _heading: Swift.String {
+        let actual = Test.Rendering.duration(metric.extract(from: measurement))
+        guard let threshold, let factor = exceedanceFactor else {
+            return """
+                \(Test.Rendering.styled("PERFORMANCE MEASUREMENT", .success))
+                  Test:     \(name.qualified)
+                  Metric:   \(metric)
+                  Value:    \(actual)
+                """
+        }
+        return """
+            \(Test.Rendering.styled("PERFORMANCE THRESHOLD EXCEEDED", .error))
+              Test:     \(name.qualified)
+              Metric:   \(metric)
+              Expected: < \(Test.Rendering.duration(threshold))
+              Actual:   \(actual)
+              Factor:   \(Test.Rendering.styled("\(Test.Rendering.number(factor, digits: 2))x threshold", .error))
+            """
+    }
+
+    private var _distribution: Swift.String {
         let m = measurement
-        let cap = Test.consoleCapability
+        var text = """
 
-        var lines: [Swift.String] = []
 
-        if let factor = exceedanceFactor {
-            let header = Console.Style.error.apply(
-                to: "PERFORMANCE THRESHOLD EXCEEDED",
-                capability: cap
-            )
-            lines.append(header)
-            lines.append("  Test:     \(name.qualified)")
-            lines.append("  Metric:   \(metric)")
-            guard let threshold else {
-                preconditionFailure("an exceedance factor implies a configured threshold")
-            }
-            lines.append("  Expected: < \(threshold.formatted(durationFormat))")
-            lines.append("  Actual:   \(metric.extract(from: m).formatted(durationFormat))")
-            let factorStr =
-                "\(factor.formatted(Formatter::Formatter.Number(fractionDigits: 2)))x threshold"
-            lines.append("  Factor:   \(Console.Style.error.apply(to: factorStr, capability: cap))")
-        } else {
-            let header = Console.Style.success.apply(
-                to: "PERFORMANCE MEASUREMENT",
-                capability: cap
-            )
-            lines.append(header)
-            lines.append("  Test:     \(name.qualified)")
-            lines.append("  Metric:   \(metric)")
-            lines.append("  Value:    \(metric.extract(from: m).formatted(durationFormat))")
-        }
-
-        lines.append("")
-        lines.append("  Distribution:")
-        lines.append(
-            "    Median: \(m.median.formatted(durationFormat))  Mean: \(m.mean.formatted(durationFormat))  StdDev: \(m.deviation.standard.formatted(durationFormat))"
-        )
-
+              Distribution:
+                Median: \(Test.Rendering.duration(m.median))  Mean: \(Test.Rendering.duration(m.mean))  StdDev: \(Test.Rendering.duration(m.deviation.standard))
+            """
         if let cv = coefficientOfVariation {
-            let cvStr = "\(cv.formatted(Formatter::Formatter.Number(fractionDigits: 2)))%"
-            let label: Swift.String =
+            let label =
                 if cv <= 5.0 {
-                    Console.Style.success.apply(
-                        to: "STABLE - result is trustworthy",
-                        capability: cap
-                    )
+                    Test.Rendering.styled("STABLE - result is trustworthy", .success)
                 } else if cv <= 10.0 {
-                    Console.Style.warning.apply(
-                        to: "MODERATE - consider more iterations",
-                        capability: cap
-                    )
+                    Test.Rendering.styled("MODERATE - consider more iterations", .warning)
                 } else {
-                    Console.Style.error.apply(
-                        to: "NOISY - result may be unreliable",
-                        capability: cap
-                    )
+                    Test.Rendering.styled("NOISY - result may be unreliable", .error)
                 }
-            lines.append("    CV:     \(cvStr) (\(label))")
+            text += "\n    CV:     \(Test.Rendering.number(cv, digits: 2))% (\(label))"
         }
+        text += """
 
-        lines.append(
-            "    Min:    \(m.min.formatted(durationFormat))  Max: \(m.max.formatted(durationFormat))"
-        )
-        lines.append(
-            "    p95:    \(m.p95.formatted(durationFormat))  p99: \(m.p99.formatted(durationFormat))"
-        )
-
+                Min:    \(Test.Rendering.duration(m.min))  Max: \(Test.Rendering.duration(m.max))
+                p95:    \(Test.Rendering.duration(m.p95))  p99: \(Test.Rendering.duration(m.p99))
+            """
         if let mad = medianAbsoluteDeviation {
-            let outlierStr = outliers.map { "\($0) of \(m.durations.count)" } ?? "?"
-            lines.append("    MAD:    \(mad.formatted(durationFormat))   Outliers: \(outlierStr)")
+            let outliers = outliers.map { "\($0) of \(m.durations.count)" } ?? "?"
+            text += "\n    MAD:    \(Test.Rendering.duration(mad))   Outliers: \(outliers)"
         }
+        return text
+    }
 
-        lines.append("")
-        lines.append("  Trend:")
-        let zStr = trend.z.formatted(Formatter::Formatter.Number(fractionDigits: 2))
-        let trendLabel: Swift.String =
-            if trend.interpretation == .increasing {
-                Console.Style.error.apply(
-                    to: "INCREASING - possible thermal throttle",
-                    capability: cap
-                )
-            } else if trend.interpretation == .decreasing {
-                Console.Style.warning.apply(
-                    to: "DECREASING - possible caching/warmup effect",
-                    capability: cap
-                )
-            } else {
-                "NO TREND - not thermal throttle"
+    private var _trend: Swift.String {
+        let label =
+            switch trend.interpretation {
+            case .increasing: Test.Rendering.styled("INCREASING - possible thermal throttle", .error)
+            case .decreasing: Test.Rendering.styled("DECREASING - possible caching/warmup effect", .warning)
+            default: "NO TREND - not thermal throttle"
             }
-        lines.append("    Mann-Kendall Z: \(zStr) (\(trendLabel))")
+        return """
 
-        if let comparison {
-            lines.append("")
-            lines.append("  Baseline Comparison:")
-            lines.append("    Baseline: \(comparison.values.baseline.formatted(durationFormat))")
-            lines.append("    Current:  \(comparison.values.current.formatted(durationFormat))")
-            let changePercent = (comparison.change * 100.0).formatted(
-                Formatter::Formatter.Number(fractionDigits: 2)
-            )
+
+              Trend:
+                Mann-Kendall Z: \(Test.Rendering.number(trend.z, digits: 2)) (\(label))
+            """
+    }
+
+    private static func _section(_ comparison: Test.Comparison) -> Swift.String {
+        let percent = Test.Rendering.number(comparison.change * 100.0, digits: 2)
+        let change =
             if comparison.isRegression {
-                let label = Console.Style.error.apply(
-                    to: "REGRESSION +\(changePercent)%",
-                    capability: cap
-                )
-                lines.append("    Change:   \(label)")
+                Test.Rendering.styled("REGRESSION +\(percent)%", .error)
             } else if comparison.isImprovement {
-                let label = Console.Style.success.apply(
-                    to: "IMPROVEMENT \(changePercent)%",
-                    capability: cap
-                )
-                lines.append("    Change:   \(label)")
+                Test.Rendering.styled("IMPROVEMENT \(percent)%", .success)
             } else {
-                lines.append("    Change:   NO CHANGE")
+                "NO CHANGE"
             }
-        } else if baseline == nil, comparison == nil {
-        }
+        return """
 
-        if let history = historyAnalysis {
-            lines.append("")
-            lines.append("  History (\(history.records) runs):")
-            let historyZStr = history.trend.z.formatted(
-                Formatter::Formatter.Number(fractionDigits: 2)
-            )
-            let historyTrendLabel: Swift.String =
-                if history.trend.interpretation == .increasing {
-                    Console.Style.error.apply(
-                        to: "DEGRADING over time",
-                        capability: cap
-                    )
-                } else if history.trend.interpretation == .decreasing {
-                    Console.Style.success.apply(
-                        to: "IMPROVING over time",
-                        capability: cap
-                    )
-                } else {
-                    "STABLE across runs"
-                }
-            lines.append("    Cross-run Z:  \(historyZStr) (\(historyTrendLabel))")
-            lines.append("    Earliest:     \(history.earliest.formatted(durationFormat))")
-            lines.append("    Latest:       \(history.latest.formatted(durationFormat))")
-            let changePercent = (history.overallChange * 100.0).formatted(
-                Formatter::Formatter.Number(fractionDigits: 2)
-            )
-            lines.append("    Overall:      \(changePercent)%")
-        }
 
-        lines.append("")
-        lines.append("  Environment:")
-        lines.append("    Architecture:  \(environment.architecture)")
-        lines.append(
-            "    CPU Cores:     \(environment.processors.physical) (physical) / \(environment.processors.logical) (logical)"
-        )
-        let memGB = Double(Swift.UInt(environment.memoryBytes)) / (1024.0 * 1024.0 * 1024.0)
-        lines.append("    Memory:        \(Int(memGB.rounded())) GB")
-        lines.append("    Swift:         \(environment.version.swift)")
-        lines.append("    Optimization:  \(environment.optimization.description)")
+              Baseline Comparison:
+                Baseline: \(Test.Rendering.duration(comparison.values.baseline))
+                Current:  \(Test.Rendering.duration(comparison.values.current))
+                Change:   \(change)
+            """
+    }
 
-        var flagParts: [Swift.String] = []
-        if environment.features.nonisolatedNonsendingByDefault {
-            flagParts.append("NonisolatedNonsendingByDefault=true")
-        }
-        if environment.features.strictMemorySafety {
-            flagParts.append("StrictMemorySafety=true")
-        }
-        if flagParts.isEmpty {
-            flagParts.append("none")
-        }
-        lines.append("    Feature Flags: \(flagParts.joined(separator: ", "))")
-        lines.append("    OS:            \(environment.version.system)")
+    private static func _section(_ history: Test.History.Analysis) -> Swift.String {
+        let label =
+            switch history.trend.interpretation {
+            case .increasing: Test.Rendering.styled("DEGRADING over time", .error)
+            case .decreasing: Test.Rendering.styled("IMPROVING over time", .success)
+            default: "STABLE across runs"
+            }
+        return """
 
-        return lines.joined(separator: "\n")
+
+              History (\(history.records) runs):
+                Cross-run Z:  \(Test.Rendering.number(history.trend.z, digits: 2)) (\(label))
+                Earliest:     \(Test.Rendering.duration(history.earliest))
+                Latest:       \(Test.Rendering.duration(history.latest))
+                Overall:      \(Test.Rendering.number(history.overallChange * 100.0, digits: 2))%
+            """
+    }
+
+    private static func _section(_ environment: Test.Environment) -> Swift.String {
+        let gigabytes = Double(Swift.UInt(environment.memoryBytes)) / (1024.0 * 1024.0 * 1024.0)
+        let flags =
+            switch (environment.features.nonisolatedNonsendingByDefault, environment.features.strictMemorySafety) {
+            case (true, true): "NonisolatedNonsendingByDefault=true, StrictMemorySafety=true"
+            case (true, false): "NonisolatedNonsendingByDefault=true"
+            case (false, true): "StrictMemorySafety=true"
+            case (false, false): "none"
+            }
+        return """
+
+
+              Environment:
+                Architecture:  \(environment.architecture)
+                CPU Cores:     \(environment.processors.physical) (physical) / \(environment.processors.logical) (logical)
+                Memory:        \(Test.Rendering.number(gigabytes, digits: 0)) GB
+                Swift:         \(environment.version.swift)
+                Optimization:  \(environment.optimization.description)
+                Feature Flags: \(flags)
+                OS:            \(environment.version.system)
+            """
     }
 }
 
 extension Test.Diagnostic {
     public func json() -> Swift.String {
         let m = measurement
-        let metricValue = metric.extract(from: m)
+        let factor = exceedanceFactor
 
-        var json: [Swift.String] = []
-        json.append("<!-- PERFORMANCE_DIAGNOSTIC_BEGIN -->")
-        json.append("{")
-        json.append("  \"test\": \(_jsonString(name.test)),")
-        if let suite = name.suite {
-            json.append("  \"suite\": \(_jsonString(suite)),")
-        }
-        json.append("  \"qualified_name\": \(_jsonString(name.qualified)),")
-        json.append(
-            "  \"status\": \(exceedanceFactor != nil ? "\"THRESHOLD_EXCEEDED\"" : "\"PASS\""),"
-        )
-        json.append("  \"metric\": \(_jsonString("\(metric)")),")
+        var json = """
+            <!-- PERFORMANCE_DIAGNOSTIC_BEGIN -->
+            {
+              "test": \(Test.Rendering.json(name.test)),
+            """
+        if let suite = name.suite { json += "\n  \"suite\": \(Test.Rendering.json(suite))," }
+        json += """
 
-        if let t = threshold {
-            json.append("  \"threshold\": \(t.in.seconds),")
-        }
-        json.append("  \"actual\": \(metricValue.in.seconds),")
+              "qualified_name": \(Test.Rendering.json(name.qualified)),
+              "status": "\(factor == nil ? "PASS" : "THRESHOLD_EXCEEDED")",
+              "metric": "\(metric)",
+            """
+        if let threshold { json += "\n  \"threshold\": \(threshold.in.seconds)," }
+        json += "\n  \"actual\": \(metric.extract(from: m).in.seconds),"
+        if let factor { json += "\n  \"factor\": \(Test.Rendering.json(factor, digits: 2))," }
 
-        if let factor = exceedanceFactor {
-            json.append(
-                "  \"factor\": \(factor.formatted(Formatter::Formatter.Number(fractionDigits: 2))),"
-            )
-        }
+        json += """
 
-        json.append("  \"distribution\": {")
-        json.append("    \"count\": \(m.durations.count),")
-        json.append("    \"min\": \(m.min.in.seconds),")
-        json.append("    \"median\": \(m.median.in.seconds),")
-        json.append("    \"mean\": \(m.mean.in.seconds),")
-        json.append("    \"max\": \(m.max.in.seconds),")
-        json.append("    \"stddev\": \(m.deviation.standard.in.seconds),")
-        if let cv = coefficientOfVariation {
-            json.append(
-                "    \"cv\": \(cv.formatted(Formatter::Formatter.Number(fractionDigits: 2))),"
-            )
-        }
-        if let mad = medianAbsoluteDeviation {
-            json.append("    \"mad\": \(mad.in.seconds),")
-        }
-        json.append("    \"p95\": \(m.p95.in.seconds),")
-        json.append("    \"p99\": \(m.p99.in.seconds),")
-        if let outliers {
-            json.append("    \"outliers\": \(outliers)")
-        } else {
-            json.append("    \"outliers\": null")
-        }
-        json.append("  },")
+              "distribution": {
+                "count": \(m.durations.count),
+                "min": \(m.min.in.seconds),
+                "median": \(m.median.in.seconds),
+                "mean": \(m.mean.in.seconds),
+                "max": \(m.max.in.seconds),
+                "stddev": \(m.deviation.standard.in.seconds),
+            """
+        if let cv = coefficientOfVariation { json += "\n    \"cv\": \(Test.Rendering.json(cv, digits: 2))," }
+        if let mad = medianAbsoluteDeviation { json += "\n    \"mad\": \(mad.in.seconds)," }
+        json += """
 
-        json.append("  \"trend\": {")
-        json.append(
-            "    \"mann_kendall_z\": \(trend.z.formatted(Formatter::Formatter.Number(fractionDigits: 2))),"
-        )
-        json.append("    \"interpretation\": \(_jsonString(trend.interpretation.description))")
-        json.append("  },")
-
-        json.append("  \"environment\": {")
-        json.append("    \"arch\": \(_jsonString(environment.architecture)),")
-        json.append("    \"physical_cores\": \(environment.processors.physical),")
-        json.append("    \"logical_cores\": \(environment.processors.logical),")
-        json.append("    \"memory_bytes\": \(environment.memoryBytes),")
-        json.append("    \"swift_version\": \(_jsonString(environment.version.swift)),")
-        json.append("    \"optimization\": \(_jsonString(environment.optimization.description)),")
-        json.append("    \"feature_flags\": {")
-        json.append(
-            "      \"NonisolatedNonsendingByDefault\": \(environment.features.nonisolatedNonsendingByDefault),"
-        )
-        json.append("      \"StrictMemorySafety\": \(environment.features.strictMemorySafety)")
-        json.append("    },")
-        json.append("    \"os\": \(_jsonString(environment.version.system))")
-        json.append("  },")
+                "p95": \(m.p95.in.seconds),
+                "p99": \(m.p99.in.seconds),
+                "outliers": \(outliers.map { "\($0)" } ?? "null")
+              },
+              "trend": {
+                "mann_kendall_z": \(Test.Rendering.json(trend.z, digits: 2)),
+                "interpretation": \(Test.Rendering.json(trend.interpretation.description))
+              },
+              "environment": {
+                "arch": \(Test.Rendering.json(environment.architecture)),
+                "physical_cores": \(environment.processors.physical),
+                "logical_cores": \(environment.processors.logical),
+                "memory_bytes": \(environment.memoryBytes),
+                "swift_version": \(Test.Rendering.json(environment.version.swift)),
+                "optimization": \(Test.Rendering.json(environment.optimization.description)),
+                "feature_flags": {
+                  "NonisolatedNonsendingByDefault": \(environment.features.nonisolatedNonsendingByDefault),
+                  "StrictMemorySafety": \(environment.features.strictMemorySafety)
+                },
+                "os": \(Test.Rendering.json(environment.version.system))
+              },
+            """
 
         if let comparison {
-            json.append("  \"baseline\": {")
-            json.append("    \"value\": \(comparison.values.baseline.in.seconds),")
-            json.append(
-                "    \"change\": \(comparison.change.formatted(Formatter::Formatter.Number(fractionDigits: 4))),"
-            )
-            json.append("    \"is_regression\": \(comparison.isRegression)")
-            json.append("  },")
+            json += """
+
+                  "baseline": {
+                    "value": \(comparison.values.baseline.in.seconds),
+                    "change": \(Test.Rendering.json(comparison.change, digits: 4)),
+                    "is_regression": \(comparison.isRegression)
+                  },
+                """
         }
 
         if let history = historyAnalysis {
-            json.append("  \"history\": {")
-            json.append("    \"record_count\": \(history.records),")
-            json.append(
-                "    \"mann_kendall_z\": \(history.trend.z.formatted(Formatter::Formatter.Number(fractionDigits: 2))),"
-            )
-            json.append(
-                "    \"interpretation\": \(_jsonString(history.trend.interpretation.description)),"
-            )
-            json.append("    \"earliest_s\": \(history.earliest.in.seconds),")
-            json.append("    \"latest_s\": \(history.latest.in.seconds),")
-            json.append(
-                "    \"overall_change\": \(history.overallChange.formatted(Formatter::Formatter.Number(fractionDigits: 4)))"
-            )
-            json.append("  },")
+            json += """
+
+                  "history": {
+                    "record_count": \(history.records),
+                    "mann_kendall_z": \(Test.Rendering.json(history.trend.z, digits: 2)),
+                    "interpretation": \(Test.Rendering.json(history.trend.interpretation.description)),
+                    "earliest_s": \(history.earliest.in.seconds),
+                    "latest_s": \(history.latest.in.seconds),
+                    "overall_change": \(Test.Rendering.json(history.overallChange, digits: 4))
+                  },
+                """
         }
 
-        let durationsStr = m.durations.map {
-            "\($0.in.seconds.formatted(Formatter::Formatter.Number(fractionDigits: 6)))"
-        }
-        .joined(separator: ", ")
-        json.append("  \"durations_seconds\": [\(durationsStr)]")
+        json += """
 
-        json.append("}")
-        json.append("<!-- PERFORMANCE_DIAGNOSTIC_END -->")
-
-        return json.joined(separator: "\n")
-    }
-
-    private func _jsonString(_ s: Swift.String) -> Swift.String {
-        var result = "\""
-        for c in s {
-            switch c {
-            case "\\": result += "\\\\"
-            case "\"": result += "\\\""
-            case "\n": result += "\\n"
-            case "\r": result += "\\r"
-            case "\t": result += "\\t"
-            default: result.append(c)
+              "durations_seconds": [\(m.durations.map { Test.Rendering.json($0.in.seconds, digits: 6) }.joined(separator: ", "))]
             }
-        }
-        result += "\""
-        return result
+            <!-- PERFORMANCE_DIAGNOSTIC_END -->
+            """
+        return json
     }
 }
 

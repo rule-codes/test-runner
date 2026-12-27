@@ -43,22 +43,16 @@ extension Test.Comparison {
     public var isImprovement: Bool { change < 0 }
 
     public func formatted() -> Swift.String {
-        let changeSymbol = isRegression ? "↑" : "↓"
-        let changeEmoji = isRegression ? "🔴" : "🟢"
-
-        let nameColored = (isRegression ? Console.Style.error : .success)
-            .apply(to: name, capability: Test.consoleCapability)
-
-        let changeText =
-            "\(changeSymbol) \(abs(change).formatted(Formatter::Formatter.Number(fractionDigits: 1, scale: .percent)))"
-        let changeColored = (isRegression ? Console.Style.error : .success)
-            .apply(to: changeText, capability: Test.consoleCapability)
+        let change = change
+        let (emoji, arrow, style) = change > 0 ? ("🔴", "↑", Console.Style.error) : ("🟢", "↓", .success)
+        let percent = abs(change).formatted(Formatter::Formatter.Number(fractionDigits: 1, scale: .percent))
+        let values = values
 
         return """
-            \(changeEmoji) \(nameColored)
-                Baseline: \(values.baseline.formatted(Formatter::Formatter.Duration(numeric: Formatter::Formatter.Number())))
-                Current:  \(values.current.formatted(Formatter::Formatter.Duration(numeric: Formatter::Formatter.Number())))
-                Change:   \(changeColored)
+            \(emoji) \(Test.Rendering.styled(name, style))
+                Baseline: \(Test.Rendering.duration(values.baseline))
+                Current:  \(Test.Rendering.duration(values.current))
+                Change:   \(Test.Rendering.styled("\(arrow) \(percent)", style))
             """
     }
 }

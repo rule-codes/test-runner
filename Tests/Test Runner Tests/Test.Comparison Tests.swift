@@ -1,3 +1,4 @@
+import Console
 import Test_Runner_Test_Support
 import Testing
 
@@ -78,5 +79,55 @@ extension `Test.Comparison Tests`.Test.`Edge Case` {
         #expect(comparison.change == 0.0)
         #expect(!comparison.isRegression)
         #expect(!comparison.isImprovement)
+    }
+}
+
+extension `Test.Comparison Tests`.Test.Unit {
+    @Test(arguments: [
+        (
+            100, 125,
+            """
+            🔴 sorts
+                Baseline: 100 ms
+                Current:  125 ms
+                Change:   ↑ 25.0%
+            """
+        ),
+        (
+            100, 50,
+            """
+            🟢 sorts
+                Baseline: 100 ms
+                Current:  50 ms
+                Change:   ↓ 50.0%
+            """
+        ),
+        (
+            100, 100,
+            """
+            🟢 sorts
+                Baseline: 100 ms
+                Current:  100 ms
+                Change:   ↓ 0.0%
+            """
+        ),
+    ])
+    func `a comparison is written with its direction and size`(baseline: Int, current: Int, text: Swift.String) {
+        let comparison = Test::Test.Comparison(name: "sorts", current: .with([current]), baseline: .with([baseline]))
+        #expect(ECMA.`48`.Control.stripping(comparison.formatted()) == text)
+    }
+
+    @Test
+    func `the metric chooses the value that is compared`() {
+        let comparison = Test::Test.Comparison(name: "sorts", current: .with([1, 2, 9]), baseline: .with([3, 4, 5]), metric: .max)
+        #expect(comparison.values == (current: .milliseconds(9), baseline: .milliseconds(5)))
+        #expect(comparison.isRegression)
+    }
+}
+
+extension `Test.Comparison Tests`.Test.`Edge Case` {
+    @Test
+    func `a baseline of zero gives no change`() {
+        #expect(Test::Test.Comparison(name: "sorts", current: .with([1]), baseline: .with([0])).change == 0)
     }
 }

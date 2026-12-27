@@ -164,13 +164,6 @@ extension Test.Trait.Scope.Provider {
         let trend = Test.Benchmark.Trend(mannKendall: measurement.durations)
 
         let metricValue = config.evaluation.metric.extract(from: measurement)
-        let exceeded = config.evaluation.threshold.map { metricValue > $0 } ?? false
-        let factor: Double? =
-            if let threshold = config.evaluation.threshold, exceeded {
-                metricValue.in.seconds / threshold.in.seconds
-            } else {
-                nil
-            }
 
         var historyAnalysis: Test.History.Analysis? = nil
 
@@ -218,7 +211,6 @@ extension Test.Trait.Scope.Provider {
             outliers: outliers,
             trend: trend,
             threshold: config.evaluation.threshold,
-            exceedanceFactor: factor,
             allocations: allocationStats,
             baseline: storedBaseline,
             comparison: comparison,
@@ -227,7 +219,7 @@ extension Test.Trait.Scope.Provider {
 
         await Test.Diagnostic.Collector.shared.append(diagnostic)
 
-        if exceeded, let threshold = config.evaluation.threshold {
+        if let threshold = config.evaluation.threshold, metricValue > threshold {
             throw .benchmarkFailed(
                 .thresholdExceeded(
                     test: entry.id.name,

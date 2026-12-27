@@ -34,7 +34,6 @@
             outliers: nil,
             trend: Self.trend,
             threshold: nil,
-            exceedanceFactor: nil,
             allocations: nil
         )
 
@@ -112,7 +111,7 @@
         @Test
         func `Test.Diagnostic.init by hand`() {
             Self.record(
-                "Test.Diagnostic.init(name:metric:measurement:environment:coefficientOfVariation:medianAbsoluteDeviation:outliers:trend:threshold:exceedanceFactor:allocations:baseline:comparison:historyAnalysis:)",
+                "Test.Diagnostic.init(name:metric:measurement:environment:coefficientOfVariation:medianAbsoluteDeviation:outliers:trend:threshold:allocations:baseline:comparison:historyAnalysis:)",
                 expected: 0
             ) {
                 Benchmark.consume(
@@ -126,7 +125,6 @@
                         outliers: nil,
                         trend: Self.trend,
                         threshold: nil,
-                        exceedanceFactor: nil,
                         allocations: nil
                     )
                 )

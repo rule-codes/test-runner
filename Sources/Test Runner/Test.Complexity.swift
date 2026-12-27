@@ -165,16 +165,14 @@ extension Test.Complexity {
             }
 
             var durations: [Swift.Duration] = []
-            durations.reserveCapacity(iterations)
+            durations.reserveCapacity(Swift.min(iterations, 1_024))
             for _ in 0..<iterations {
                 let start = Clock::Clock.Continuous.now
                 try operation(size)
-                durations.append(Clock::Clock.Continuous.now.offset - start.offset)
+                durations.append(start.duration(to: Clock::Clock.Continuous.now))
             }
 
-            let measurement = Test.Benchmark.Measurement(durations: durations)
-            let value = metric.extract(from: measurement)
-            points.append((size: size, metric: value))
+            points.append((size: size, metric: metric.extract(from: Test.Benchmark.Measurement(durations: durations))))
         }
 
         return points
@@ -196,16 +194,14 @@ extension Test.Complexity {
             }
 
             var durations: [Swift.Duration] = []
-            durations.reserveCapacity(iterations)
+            durations.reserveCapacity(Swift.min(iterations, 1_024))
             for _ in 0..<iterations {
                 let start = Clock::Clock.Continuous.now
                 try await operation(size)
-                durations.append(Clock::Clock.Continuous.now.offset - start.offset)
+                durations.append(start.duration(to: Clock::Clock.Continuous.now))
             }
 
-            let measurement = Test.Benchmark.Measurement(durations: durations)
-            let value = metric.extract(from: measurement)
-            points.append((size: size, metric: value))
+            points.append((size: size, metric: metric.extract(from: Test.Benchmark.Measurement(durations: durations))))
         }
 
         return points
@@ -221,32 +217,18 @@ extension Test.Complexity {
         guard let key else { return }
 
         let path = Baseline.path(key: key)
-        let recording = Test.Baseline.Recording.current
-
         let previous = Baseline.load(at: path)
+        let current = Baseline(result: result)
+        diagnostic.baselineComparison = previous.map { Baseline.Comparison(previous: $0, current: current) }
 
-        if let previous {
-            let current = Baseline(result: result)
-            diagnostic.baselineComparison = Baseline.Comparison(
-                previous: previous,
-                current: current
-            )
-        }
+        let isSaved =
+            switch Test.Baseline.Recording.current {
+            case .all: true
+            case .normal: previous == nil
+            case .never: false
+            }
 
-        let shouldSave: Bool
-        switch recording {
-        case .all:
-            shouldSave = true
-
-        case .normal:
-            shouldSave = previous == nil
-
-        case .never:
-            shouldSave = false
-        }
-
-        if shouldSave {
-            let current = Baseline(result: result)
+        if isSaved {
             do throws(Test.Baseline.Storage.Error) {
                 try current.save(to: path)
             } catch {
@@ -268,19 +250,17 @@ extension Test.Complexity {
         through: Cardinal,
         factor: some BinaryInteger
     ) -> [Int] {
-        let from = Int(clamping: from)
+        guard var current = Int(exactly: from) else { return [] }
         let through = Int(clamping: through)
-        let factor = Int(clamping: factor)
-        precondition(from > 0, "Starting size must be positive")
-        precondition(through >= from, "End size must be >= start size")
-        precondition(factor >= 2, "Factor must be >= 2")
+        let factor = Int(exactly: factor)
 
         var result: [Int] = []
-        var current = from
         while current <= through {
             result.append(current)
-            let next = current.multipliedReportingOverflow(by: factor)
-            if next.overflow { break }
+            guard let next = factor.map(current.multipliedReportingOverflow(by:)),
+                !next.overflow,
+                next.partialValue > current
+            else { break }
             current = next.partialValue
         }
         return result

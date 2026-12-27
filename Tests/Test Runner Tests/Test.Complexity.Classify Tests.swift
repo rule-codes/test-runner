@@ -205,3 +205,150 @@ extension `Test.Complexity Tests`.Classify.Unit {
         #expect(result.confidence != Test::Test.Complexity.Confidence.inconclusive)
     }
 }
+
+extension `Test.Complexity Tests`.Classify {
+    fileprivate static func candidate(
+        _ complexity: SUT.Benchmark.Complexity.Class,
+        rSquared: Double,
+        slope: Double = 1,
+        exponent: Double = 0
+    ) -> SUT.Benchmark.Complexity.Candidate.Fit {
+        .init(
+            complexity: complexity,
+            regression: .init(slope: slope, intercept: 0, rSquared: rSquared, meanSquaredError: 0),
+            effectiveExponent: exponent
+        )
+    }
+
+    fileprivate static func evidence(
+        trend: SUT.Benchmark.Trend.Interpretation = .increasing,
+        variation: Double = 1,
+        sizes: [Int] = [1, 2, 4],
+        exponent: Double = 0,
+        fit: Double = 1,
+        candidates: [SUT.Benchmark.Complexity.Candidate.Fit] = []
+    ) -> SUT.Benchmark.Complexity.Evidence {
+        .init(
+            exponent: .init(
+                value: exponent,
+                coefficient: 1,
+                fit: .init(slope: 1, intercept: 0, rSquared: fit, meanSquaredError: 0)
+            ),
+            candidates: candidates,
+            growthRatios: [],
+            monotonicity: .init(z: 0, interpretation: trend),
+            points: sizes.map { (size: $0, metric: .seconds(1)) },
+            metricCV: variation
+        )
+    }
+
+    fileprivate static let policy = SUT.Complexity.Policy(
+        candidates: classes,
+        minimum: (points: 3, scale: 4),
+        floor: (logLog: 0.5, candidate: 0.5),
+        separation: (high: 0.25, medium: 0.125),
+        exponentConsistencyTolerance: 0.25,
+        variation: 1
+    )
+}
+
+extension `Test.Complexity Tests`.Classify.`Edge Case` {
+
+    @Test(arguments: [
+        (0.0, SUT.Complexity.Confidence.high),
+        (0.2, .medium),
+        (0.5, .low),
+    ])
+    fileprivate func `flat measurements are constant, surer the less they vary`(variation: Double, confidence: SUT.Complexity.Confidence) {
+        let suite = `Test.Complexity Tests`.Classify.self
+        let result = SUT.Complexity.classify(suite.evidence(trend: .none, variation: variation), under: suite.policy)
+
+        #expect(result.best?.complexity == .constant)
+        #expect(result.best?.regression.rSquared == 0)
+        #expect(result.confidence == confidence)
+        #expect(result.reasons.isEmpty)
+    }
+
+    @Test
+    func `a constant result carries the fit that was measured for it`() {
+        let suite = `Test.Complexity Tests`.Classify.self
+        let fits = [suite.candidate(.linear, rSquared: 0.9), suite.candidate(.constant, rSquared: 0.75)]
+        let result = SUT.Complexity.classify(suite.evidence(trend: .none, variation: 0, candidates: fits), under: suite.policy)
+
+        #expect(result.best == fits[1])
+    }
+
+    @Test
+    func `each gate that evidence does not pass is a reason`() {
+        let suite = `Test.Complexity Tests`.Classify.self
+        func reasons(_ evidence: SUT.Benchmark.Complexity.Evidence) -> [SUT.Complexity.Reason] {
+            let result = SUT.Complexity.classify(evidence, under: suite.policy)
+            #expect(result.best == nil && result.confidence == .inconclusive)
+            return result.reasons
+        }
+
+        #expect(reasons(suite.evidence(trend: .none, variation: 1)) == [.nonMonotone])
+        #expect(reasons(suite.evidence(trend: .decreasing, variation: 0)) == [.nonMonotone])
+        #expect(reasons(suite.evidence(sizes: [1, 4])) == [.insufficientData])
+        #expect(reasons(suite.evidence(sizes: [1, 2, 3])) == [.insufficientScaleRange])
+        #expect(reasons(suite.evidence(sizes: [0, 2, 4])) == [.insufficientScaleRange])
+        #expect(reasons(suite.evidence(sizes: [])) == [.insufficientData, .insufficientScaleRange])
+        #expect(reasons(suite.evidence(fit: 0.25)) == [.weakContinuousFit])
+        #expect(reasons(suite.evidence(fit: 0.5)) == [.noSeparatedWinner])
+    }
+
+    @Test
+    func `a candidate counts from the floor up and only when it grows`() {
+        let suite = `Test.Complexity Tests`.Classify.self
+        let flat = suite.candidate(.linear, rSquared: 1, slope: 0)
+        let weak = suite.candidate(.cubic, rSquared: 0.25)
+        let enough = suite.candidate(.quadratic, rSquared: 0.5)
+
+        #expect(SUT.Complexity.classify(suite.evidence(candidates: [flat, enough, weak]), under: suite.policy).best == enough)
+        #expect(SUT.Complexity.classify(suite.evidence(candidates: [flat, weak]), under: suite.policy).best == nil)
+    }
+
+    @Test(arguments: [
+        (0.75, SUT.Complexity.Confidence.high, SUT.Complexity.Confidence.medium, false),
+        (0.875, .medium, .low, false),
+        (0.9375, .low, .low, true),
+    ])
+    fileprivate func `the lead of the best candidate gives the confidence, one less when the exponent disagrees`(
+        runnerUp: Double,
+        confidence: SUT.Complexity.Confidence,
+        doubted: SUT.Complexity.Confidence,
+        isAmbiguous: Bool
+    ) {
+        let suite = `Test.Complexity Tests`.Classify.self
+        let fits = [suite.candidate(.linear, rSquared: 1), suite.candidate(.quadratic, rSquared: runnerUp)]
+        let agreed = SUT.Complexity.classify(suite.evidence(exponent: 0.25, candidates: fits), under: suite.policy)
+        let disagreed = SUT.Complexity.classify(suite.evidence(exponent: 0.5, candidates: fits), under: suite.policy)
+
+        #expect(agreed.confidence == confidence)
+        #expect(agreed.reasons.isEmpty)
+        #expect(agreed.ambiguousWith == (isAmbiguous ? [.quadratic] : []))
+        #expect(disagreed.confidence == doubted)
+        #expect(disagreed.reasons == [.inconsistentSignals])
+    }
+
+    @Test
+    func `a single candidate is sure, and a steeper one may deviate more`() {
+        let suite = `Test.Complexity Tests`.Classify.self
+        let fits = [suite.candidate(.cubic, rSquared: 1, exponent: -10)]
+        let result = SUT.Complexity.classify(suite.evidence(exponent: -8, candidates: fits), under: suite.policy)
+
+        #expect(result.confidence == .high)
+        #expect(result.reasons.isEmpty)
+    }
+
+    @Test
+    func `a result is no worse than a bound only when what it may also be is not`() {
+        let suite = `Test.Complexity Tests`.Classify.self
+        let fits = [suite.candidate(.linear, rSquared: 1), suite.candidate(.quadratic, rSquared: 0.9375)]
+        let result = SUT.Complexity.classify(suite.evidence(candidates: fits), under: suite.policy)
+
+        #expect(result.isCompatible(with: .linear) && result.isCompatible(with: .quadratic))
+        #expect(!result.isNoWorseThan(.linear))
+        #expect(result.isNoWorseThan(.quadratic))
+    }
+}
