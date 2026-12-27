@@ -109,31 +109,43 @@
         value: Swift.String,
         indent: Swift.String
     ) -> FunctionCallExprSyntax {
-        let closureExpr = buildSnapshotClosure(value: value, indent: indent)
-
-        var updated = node
-
-        let filtered = updated.additionalTrailingClosures.filter {
-            $0.label.text != "matches"
+        let closure = buildSnapshotClosure(value: value, indent: indent).with(\.leadingTrivia, [])
+        guard node.trailingClosure != nil else {
+            return node.with(\.arguments, replacingMatches(of: node.arguments, with: closure))
         }
-        updated = updated.with(
-            \.additionalTrailingClosures,
-            filtered
-        )
 
-        let matchesElement = MultipleTrailingClosureElementSyntax(
+        let others = node.additionalTrailingClosures.filter { $0.label.text != "matches" }
+        let matches = MultipleTrailingClosureElementSyntax(
             leadingTrivia: .space,
             label: .identifier("matches"),
             colon: .colonToken(trailingTrivia: .space),
-            closure: closureExpr.with(\.leadingTrivia, [])
+            closure: closure
         )
+        return node.with(\.additionalTrailingClosures, others + [matches])
+    }
 
-        updated = updated.with(
-            \.additionalTrailingClosures,
-            updated.additionalTrailingClosures + [matchesElement]
+    private func replacingMatches(
+        of arguments: LabeledExprListSyntax,
+        with closure: ClosureExprSyntax
+    ) -> LabeledExprListSyntax {
+        let following: Swift.Set = ["fileID", "filePath", "line", "column", "function"]
+        let kept = arguments.filter { $0.label?.text != "matches" }
+        let before = kept.prefix { argument in !following.contains { $0 == argument.label?.text } }
+        let after = kept.dropFirst(before.count)
+        let old = arguments.first { $0.label?.text == "matches" }
+        let matches = LabeledExprSyntax(
+            leadingTrivia: old?.leadingTrivia ?? [],
+            label: .identifier("matches"),
+            colon: .colonToken(trailingTrivia: .space),
+            expression: closure,
+            trailingComma: after.isEmpty ? nil : old?.trailingComma ?? .commaToken(trailingTrivia: .space)
         )
-
-        return updated
+        let separated = before.map { argument in
+            argument.trailingComma == nil
+                ? argument.with(\.trailingComma, .commaToken(trailingTrivia: .space))
+                : argument
+        }
+        return LabeledExprListSyntax(separated + [matches] + after)
     }
 
     private func buildSnapshotClosure(

@@ -238,6 +238,74 @@
             )
         }
 
+        @Test
+        func `a call without a trailing closure gets its closure between the parentheses`() throws {
+            #expect(
+                try rewritten(
+                    """
+                    snapshot(as: .lines, { a })
+                    snapshot(as: .lines, { b }, matches: { "old" })
+                    snapshot(as: .lines, { c }, matches: { "old" }, filePath: path, line: 3)
+                    snapshot(as: .lines, { d }, line: 4)
+
+                    """,
+                    [(1, "1"), (2, "2"), (3, "3"), (4, "4")]
+                ) == """
+                    snapshot(as: .lines, { a }, matches: {
+                        \"""
+                        1
+                        \"""
+                    })
+                    snapshot(as: .lines, { b }, matches: {
+                        \"""
+                        2
+                        \"""
+                    })
+                    snapshot(as: .lines, { c }, matches: {
+                        \"""
+                        3
+                        \"""
+                    }, filePath: path, line: 3)
+                    snapshot(as: .lines, { d }, matches: {
+                        \"""
+                        4
+                        \"""
+                    }, line: 4)
+
+                    """
+            )
+        }
+
+        @Test
+        func `a call over several lines keeps its lines`() throws {
+            #expect(
+                try rewritten(
+                    """
+                    snapshot(
+                        as: .lines,
+                        { a },
+                        matches: { "old" },
+                        line: 3
+                    )
+
+                    """,
+                    [(1, "1")]
+                ) == """
+                    snapshot(
+                        as: .lines,
+                        { a },
+                        matches: {
+                        \"""
+                        1
+                        \"""
+                    },
+                        line: 3
+                    )
+
+                    """
+            )
+        }
+
         #if os(Linux)
             @Test
             func `a source that cannot be written is an error that names it`() {
