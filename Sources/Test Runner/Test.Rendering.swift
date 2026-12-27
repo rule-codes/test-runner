@@ -12,8 +12,8 @@ extension Test.Rendering {
         value.formatted(Formatter::Formatter.Number(fractionDigits: digits))
     }
 
-    static func duration(_ value: Swift.Duration) -> Swift.String {
-        value.formatted(Formatter::Formatter.Duration(numeric: Formatter::Formatter.Number()))
+    static func duration(_ value: Swift.Duration, digits: Cardinal? = nil) -> Swift.String {
+        value.formatted(Formatter::Formatter.Duration(numeric: Formatter::Formatter.Number(fractionDigits: digits)))
     }
 
     static func styled(_ text: Swift.String, _ style: Console.Style) -> Swift.String {

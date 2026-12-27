@@ -137,6 +137,11 @@
         }
 
         @Test
+        func `Test.Diagnostic.exceedanceFactor by hand`() {
+            Self.record("Test.Diagnostic.exceedanceFactor", expected: 0) { Benchmark.consume(Self.diagnostic.exceedanceFactor) }
+        }
+
+        @Test
         func `Test.Diagnostic.json() by hand`() {
             Self.record("Test.Diagnostic.json()", expected: 61) { Benchmark.consume(Self.diagnostic.json()) }
         }

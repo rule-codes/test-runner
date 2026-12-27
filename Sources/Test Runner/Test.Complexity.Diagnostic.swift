@@ -20,8 +20,10 @@ extension Test.Complexity {
 extension Test.Complexity.Diagnostic {
     public func formatted() -> Swift.String {
         let evidence = result.evidence
-        var text = """
-            \(_heading)
+        var text = _heading
+        text.reserveCapacity(1_024)
+        text += """
+
 
               Continuous Exponent:
                 k = \(Test.Rendering.number(evidence.exponent.value, digits: 3))  (T ≈ c·nᵏ)
@@ -33,9 +35,9 @@ extension Test.Complexity.Diagnostic {
 
 
                   Best Candidate:
-                \(Self._line(best))
-                    Confidence: \(_confidence)
                 """
+            text += Self._line(best)
+            text += "\n    Confidence: \(_confidence)"
             if !result.ambiguousWith.isEmpty {
                 text += "\n    Ambiguous with: \(result.ambiguousWith.map(\.description).joined(separator: ", "))"
             }
@@ -60,7 +62,7 @@ extension Test.Complexity.Diagnostic {
 
         if !evidence.candidates.isEmpty {
             text += "\n\n  Top Candidates:"
-            for candidate in evidence.candidates.prefix(3) { text += "\n\(Self._line(candidate))" }
+            for candidate in evidence.candidates.prefix(3) { text += Self._line(candidate) }
         }
 
         if let baselineComparison { text += Self._section(baselineComparison) }
@@ -87,7 +89,7 @@ extension Test.Complexity.Diagnostic {
     }
 
     private static func _line(_ candidate: Test.Benchmark.Complexity.Candidate.Fit) -> Swift.String {
-        "    \(candidate.complexity.description)  R² = \(Test.Rendering.number(candidate.regression.rSquared, digits: 4))"
+        "\n    \(candidate.complexity.description)  R² = \(Test.Rendering.number(candidate.regression.rSquared, digits: 4))"
     }
 
     private static func _section(_ comparison: Test.Complexity.Baseline.Comparison) -> Swift.String {
@@ -117,7 +119,9 @@ extension Test.Complexity.Diagnostic {
 extension Test.Complexity.Diagnostic {
     public func json() -> Swift.String {
         let evidence = result.evidence
-        return """
+        var json = ""
+        json.reserveCapacity(2_048)
+        json += """
             <!-- COMPLEXITY_DIAGNOSTIC_BEGIN -->
             {
               "exponent": {
@@ -128,13 +132,26 @@ extension Test.Complexity.Diagnostic {
               "confidence": "\(result.confidence)",
               "ambiguous_with": [\(result.ambiguousWith.map { "\"\($0)\"" }.joined(separator: ", "))],
               "reasons": [\(result.reasons.map { "\"\($0)\"" }.joined(separator: ", "))],
-              "candidates": \(Self._array(evidence.candidates.map { "{\"class\": \"\($0.complexity)\", \"r_squared\": \(Test.Rendering.json($0.regression.rSquared, digits: 4))}" })),
-              "points": \(Self._array(points.map { "{\"size\": \($0.size), \"seconds\": \(Test.Rendering.json($0.metric.in.seconds, digits: 6))}" })),
+              "candidates": [
+            """
+        for (index, candidate) in evidence.candidates.enumerated() {
+            json += index == 0 ? "\n" : ",\n"
+            json += "    {\"class\": \"\(candidate.complexity)\", \"r_squared\": \(Test.Rendering.json(candidate.regression.rSquared, digits: 4))}"
+        }
+        json += "\n  ],\n  \"points\": ["
+        for (index, point) in points.enumerated() {
+            json += index == 0 ? "\n" : ",\n"
+            json += "    {\"size\": \(point.size), \"seconds\": \(Test.Rendering.json(point.metric.in.seconds, digits: 6))}"
+        }
+        json += """
+
+              ],
               "growth_ratios": [\(evidence.growthRatios.map { Test.Rendering.json($0, digits: 3) }.joined(separator: ", "))],
               "baseline": \(_baseline)
             }
             <!-- COMPLEXITY_DIAGNOSTIC_END -->
             """
+        return json
     }
 
     private var _best: Swift.String {
@@ -158,9 +175,5 @@ extension Test.Complexity.Diagnostic {
                 "is_regression": \(comparison.isRegression)
               }
             """
-    }
-
-    private static func _array(_ elements: [Swift.String]) -> Swift.String {
-        elements.isEmpty ? "[\n  ]" : "[\n    \(elements.joined(separator: ",\n    "))\n  ]"
     }
 }

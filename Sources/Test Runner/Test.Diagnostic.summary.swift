@@ -1,5 +1,4 @@
 import Console
-import Formatter
 import Time
 
 extension Test.Diagnostic {
@@ -7,9 +6,6 @@ extension Test.Diagnostic {
         guard !diagnostics.isEmpty else { return }
 
         let sorted = diagnostics.sorted { $0.name.qualified < $1.name.qualified }
-        let format = Formatter::Formatter.Duration(
-            numeric: Formatter::Formatter.Number(fractionDigits: 3)
-        )
 
         let displayNames = _stripCommonPrefix(sorted.map(\.name.qualified))
         let nameWidth = displayNames.lazy.map { $0.columns() }.reduce(4) { Swift.max($0, $1) }
@@ -20,8 +16,8 @@ extension Test.Diagnostic {
         print("|-\(Swift.String(title.map { _ in "-" }))-|------------|------------|")
 
         for (diagnostic, displayName) in zip(sorted, displayNames) {
-            let median = _right(diagnostic.measurement.median.formatted(format), width: 10)
-            let min = _right(diagnostic.measurement.min.formatted(format), width: 10)
+            let median = _right(Test.Rendering.duration(diagnostic.measurement.median, digits: 3), width: 10)
+            let min = _right(Test.Rendering.duration(diagnostic.measurement.min, digits: 3), width: 10)
             print("| \(displayName.padded(columns: nameWidth)) | \(median) | \(min) |")
         }
 
