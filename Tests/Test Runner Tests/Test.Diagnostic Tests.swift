@@ -19,6 +19,7 @@ extension `Test.Diagnostic Tests`.Test {
         seconds: [Int] = [2, 4, 6],
         environment: Test::Test.Environment = JSON.`JSON Tests`.environment,
         variation: Double? = nil,
+        absoluteDeviation: Swift.Duration? = nil,
         trend: Test::Test.Benchmark.Trend = .init(z: 0, interpretation: .none),
         threshold: Swift.Duration? = nil,
         baseline: [Int]? = nil,
@@ -31,7 +32,7 @@ extension `Test.Diagnostic Tests`.Test {
             measurement: measurement,
             environment: environment,
             coefficientOfVariation: variation,
-            medianAbsoluteDeviation: nil,
+            medianAbsoluteDeviation: absoluteDeviation,
             outliers: nil,
             trend: trend,
             threshold: threshold,
@@ -267,6 +268,14 @@ extension `Test.Diagnostic Tests`.Test.Unit {
     ])
     func `the variation says how far a result can be trusted`(variation: Double, line: Swift.String) {
         #expect(`Test.Diagnostic Tests`.Test.lines(`Test.Diagnostic Tests`.Test.diagnostic(variation: variation)).contains(line))
+    }
+
+    @Test
+    func `a number of outliers that is not known is a question mark`() {
+        #expect(
+            `Test.Diagnostic Tests`.Test.lines(`Test.Diagnostic Tests`.Test.diagnostic(absoluteDeviation: .seconds(2)))
+                .contains("MAD:    2 s   Outliers: ?")
+        )
     }
 
     @Test

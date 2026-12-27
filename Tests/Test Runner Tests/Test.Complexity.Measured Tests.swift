@@ -96,6 +96,19 @@ extension Test::Test.Complexity.`Measured Tests` {
     }
 
     @Test
+    func `the time of an operation is measured`() async {
+        func tick() {
+            let start = ContinuousClock.now
+            while ContinuousClock.now == start {}
+        }
+        let measured = Test::Test.Complexity.analyze(sizes: [1, 2], warmup: 0, iterations: 1, diagnostic: .unprinted) { (_: Int) in tick() }
+        #expect(measured.points.count == 2 && measured.points.allSatisfy { $0.metric > .zero })
+
+        let awaited = await Test::Test.Complexity.analyze(sizes: [1, 2], warmup: 0, iterations: 1, diagnostic: .unprinted) { (_: Int) async in tick() }
+        #expect(awaited.points.count == 2 && awaited.points.allSatisfy { $0.metric > .zero })
+    }
+
+    @Test
     func `a cost counts as nanoseconds, by size`() async {
         let costs = Test::Test.Complexity.analyze(sizes: [20, 10], diagnostic: .unprinted) { (size: Int) in Cardinal(UInt(size)) }
         #expect(costs.points.map(\.size) == [10, 20])
