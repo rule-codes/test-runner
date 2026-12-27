@@ -1,7 +1,7 @@
 [
   {
     "place": "Sources/Test Runner Inline Snapshot/Test.Snapshot.Inline.Rewriter.swift visit precondition",
-    "digest": "5abda885dbba30a5-9764167886b25729",
+    "digest": "a455bae59664a874-9764167886b25729",
     "claim": "safe",
     "reason": "The count is `Int(clamping:)` of `entry.line.underlying`, a `UInt`, so it is 0 or more; `prefix(_:)` takes any count from 0 on, also one past the end.",
     "writer": 10084
