@@ -22,17 +22,17 @@
   },
   {
     "place": "Sources/Test Runner/Test.Runner.swift execute unseen",
-    "digest": "af3bf7a57ef29110-9474c820451b8f30",
+    "digest": "98953f7d7f0bd16a-f9b282d6dc3f86d1",
     "claim": "safe",
     "reason": "`AsyncStream.makeStream(of:)` is called with its default policy, `.unbounded`; it only makes the stream and its continuation, and takes every element type.",
-    "writer": 10084
+    "writer": 10142
   },
   {
     "place": "Sources/Test Runner/Test.Runner.swift sum arithmetic",
-    "digest": "4e99e59542853766-2892a3f62550c2f4",
+    "digest": "4e99e59542853766-9d4283c89f8a1854",
     "claim": "safe",
     "reason": "The operands are the counts of `Counters`, and each is a sum of the ones that `walk` and `execute` make for one node of the plan in memory: `Counters(passed: 1, …)`, `Counters(passed: 0, failed: 1, …)` or `Counters(passed: 0, failed: 0, skipped: 1)`. Memory holds fewer nodes than `Int.max`.",
-    "writer": 10084
+    "writer": 10142
   },
   {
     "place": "Sources/Test Runner/Test.Trait.Scope.Provider.timeLimit.swift _outcome unseen",
@@ -81,6 +81,34 @@
     "digest": "721f12670e40519d",
     "claim": "unreachable",
     "reason": "`JSON.number` gives nil only for a number that is not finite, and `elapsed.in.seconds` divides an `Int128` count of attoseconds by a constant, which is always finite.",
+    "writer": 10142
+  },
+  {
+    "place": "Sources/Test Runner/Swift.Duration.swift init conversion",
+    "digest": "977a3d5535ea4012-938964e160f858bd",
+    "claim": "safe",
+    "reason": "The guard before it lets only a number through whose magnitude is below 9_000_000_000, which leaves out infinity and what is no number. A `Duration` holds more than 100_000_000_000_000_000_000 seconds.",
+    "writer": 10142
+  },
+  {
+    "place": "Sources/Test Runner/Test.History.Record.Coder.swift parse conversion",
+    "digest": "78891052d58626b7-6e33b31c3be08ece",
+    "claim": "safe",
+    "reason": "`whole` is `output.0.rounded(.down)`, and `Int64(exactly: whole)` let only a finite one through, so the difference is from 0 to 1. `Swift.min` keeps its billionfold at 999_999_999 or less, which fits.",
+    "writer": 10142
+  },
+  {
+    "place": "Sources/Test Runner/Test.History.Record.Coder.swift parse call",
+    "digest": "cf548383732f5bd5-6e33b31c3be08ece",
+    "claim": "safe",
+    "reason": "The initializer needs a fraction from 0 to 999_999_999. It is handed `Int32(Swift.min(…, 999_999_999))` of the difference between a number and `output.0.rounded(.down)`, which is never below 0; every `Int64` of seconds is taken.",
+    "writer": 10142
+  },
+  {
+    "place": "Sources/Test Runner/Test.Reporter.Record.swift text precondition",
+    "digest": "ea6ba2d416544847-2faa82ddad3de3e3",
+    "claim": "safe",
+    "reason": "It is reached only when a coder throws, and the coders handed over are `Record.coder`, those of `Payload` in an `Envelope`, and `JSON.coder`. They are handed strings, booleans, integers, a choice of strings, a value from `JSON.parse(payload)`, and as only number with a fraction `elapsed?.in.seconds`, which is finite for every `Duration`.",
     "writer": 10142
   }
 ]
