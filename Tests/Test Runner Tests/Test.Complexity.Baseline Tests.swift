@@ -345,6 +345,12 @@ extension `Test.Complexity.Baseline Tests`.Test.Unit {
     }
 
     @Test
+    func `a class or confidence that is not known is read as none`() throws {
+        let read = try SUT.Complexity.Baseline.coder.parse(#"{"bestClass":"unheard","exponent":1,"confidence":"unheard"}"#)
+        #expect(read == SUT.Complexity.Baseline(complexity: nil, exponent: 1, confidence: .inconclusive, rSquared: nil))
+    }
+
+    @Test
     func `the path of a baseline is its key below the root`() {
         #expect(SUT.Complexity.Baseline.path(root: "/base", key: "sort") == "/base/complexity/sort.json")
     }

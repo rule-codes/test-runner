@@ -3,11 +3,10 @@ import Time
 
 extension Test.Diagnostic {
     public static func summary(_ diagnostics: [Test.Diagnostic]) {
-        guard !diagnostics.isEmpty else { return }
-
         let sorted = diagnostics.sorted { $0.name.qualified < $1.name.qualified }
+        guard let first = sorted.first else { return }
 
-        let displayNames = _stripCommonPrefix(sorted.map(\.name.qualified))
+        let displayNames = _strip(sorted.map(\.name.qualified), sharedWith: first.name.qualified)
         let nameWidth = displayNames.lazy.map { $0.columns() }.reduce(4) { Swift.max($0, $1) }
 
         print("\n\(Test.Rendering.styled("PERFORMANCE SUMMARY", .bold))\n")
@@ -28,8 +27,7 @@ extension Test.Diagnostic {
         Swift.String(repeating: " ", count: Swift.max(0, width - s.count)) + s
     }
 
-    private static func _stripCommonPrefix(_ names: [Swift.String]) -> [Swift.String] {
-        guard let first = names.first else { return names }
+    private static func _strip(_ names: [Swift.String], sharedWith first: Swift.String) -> [Swift.String] {
         let shared = names.reduce(first[...]) { shared, name in
             shared.prefix(zip(shared, name).prefix { $0 == $1 }.count)
         }

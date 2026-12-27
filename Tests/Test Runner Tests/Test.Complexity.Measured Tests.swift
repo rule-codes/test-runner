@@ -131,14 +131,40 @@ extension Test::Test.Complexity.`Measured Tests` {
         }
     }
 
+    private static func analyzeInEachWay(_ output: Test::Test.Complexity.Diagnostic.Output) async {
+        Test::Test.Complexity.analyze(sizes: [1], warmup: 0, iterations: 1, diagnostic: output) { (_: Int) in }
+        await Test::Test.Complexity.analyze(sizes: [1], warmup: 0, iterations: 1, diagnostic: output) { (_: Int) async in }
+        Test::Test.Complexity.analyze(sizes: [1], diagnostic: output) { (_: Int) in Cardinal.one }
+        await Test::Test.Complexity.analyze(sizes: [1], diagnostic: output) { (_: Int) async in Cardinal.one }
+    }
+
     @Test
-    func `only a printed diagnostic is printed`() async throws {
-        let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
-            Test::Test.Complexity.analyze(sizes: [1]) { (_: Int) in Cardinal.one }
-            Test::Test.Complexity.analyze(sizes: [1], diagnostic: .unprinted) { (_: Int) in Cardinal.one }
+    func `every way to analyze prints its diagnostic, and only when it is to be printed`() async throws {
+        let printed = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
+            await Test::Test.Complexity.`Measured Tests`.analyzeInEachWay(.printed)
         }
-        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
-        #expect(output.split(separator: "COMPLEXITY ANALYSIS", omittingEmptySubsequences: false).count == 2)
+        let unprinted = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
+            await Test::Test.Complexity.`Measured Tests`.analyzeInEachWay(.unprinted)
+        }
+        let output = Swift.String(decoding: try #require(printed).standardOutputContent, as: UTF8.self)
+        #expect(output.split(separator: "COMPLEXITY ANALYSIS", omittingEmptySubsequences: false).count == 5)
+        let silent = Swift.String(decoding: try #require(unprinted).standardOutputContent, as: UTF8.self)
+        #expect(!silent.contains("COMPLEXITY ANALYSIS"))
+    }
+
+    @Test
+    func `a result that cannot be saved is still given`() async {
+        await #expect(processExitsWith: .success) {
+            try File.Directory.temporary { directory in
+                let file = directory.path / "file"
+                try File(file).write.atomic("no directory")
+                try Environment.write("SWIFT_BENCHMARK_DIR", to: Swift.String(file))
+
+                let diagnostic = Test::Test.Complexity.analyze(sizes: [1], baselineKey: "key", diagnostic: .unprinted) { (_: Int) in Cardinal.one }
+
+                precondition(diagnostic.points.count == 1 && diagnostic.baselineComparison == nil, "the result, without a comparison")
+            }
+        }
     }
 
     @Test
