@@ -134,26 +134,17 @@ extension Test.Trait.Scope.Provider {
                     baseline: baseline,
                     metric: config.evaluation.metric
                 )
+            } else if recording == .never {
+                throw .baselineMissing(
+                    test: entry.id.name,
+                    path: Swift.String(baselinePath)
+                )
+            }
 
-                if recording == .all {
-                    do throws(Either<Thread.Pool.Error, Test.Baseline.Storage.Error>) {
-                        try await Test.Baseline.Storage.save(measurement, to: baselinePath)
-                    } catch {
-                    }
-                }
-            } else {
-                switch recording {
-                case .normal, .all:
-                    do throws(Either<Thread.Pool.Error, Test.Baseline.Storage.Error>) {
-                        try await Test.Baseline.Storage.save(measurement, to: baselinePath)
-                    } catch {
-                    }
-
-                case .never:
-                    throw .baselineMissing(
-                        test: entry.id.name,
-                        path: Swift.String(baselinePath)
-                    )
+            if storedBaseline == nil || recording == .all {
+                do throws(Either<Thread.Pool.Error, Test.Baseline.Storage.Error>) {
+                    try await Test.Baseline.Storage.save(measurement, to: baselinePath)
+                } catch {
                 }
             }
         }

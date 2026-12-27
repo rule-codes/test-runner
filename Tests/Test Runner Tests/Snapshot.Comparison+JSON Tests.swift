@@ -195,3 +195,11 @@ extension `Snapshot.Comparison+JSON Tests`.Unit {
         #expect(Snapshot.Comparison<Swift.String>.json.difference("{", "{") == nil)
     }
 }
+
+extension `Snapshot.Comparison+JSON Tests`.Unit {
+    @Test func `an object that is gone is named by its values`() {
+        let difference = Snapshot.Comparison<Swift.String>.json.difference(#"{"a":{"b":1}}"#, "{}")
+
+        #expect(difference?.summary == "1 structural change:\n- a.b: 1")
+    }
+}

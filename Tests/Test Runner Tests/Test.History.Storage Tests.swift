@@ -193,12 +193,12 @@ extension `Test.History.Storage Tests`.Test.`Edge Case` {
 }
 
 extension `Test.History.Storage Tests`.Test.`Edge Case` {
-    static func record(_ second: Int64, value: Double = 1) -> Test::Test.History.Record {
+    static func record(_ second: Int64) -> Test::Test.History.Record {
         .init(
             timestamp: .init(secondsSinceUnixEpoch: second),
             test: .stub("t", module: "M"),
             metric: .median,
-            value: .seconds(value),
+            value: .seconds(1),
             measurement: .init(durations: [.seconds(1)]),
             environment: .capture(),
             coefficientOfVariation: nil,
@@ -295,3 +295,35 @@ extension `Test.History.Storage Tests`.Test.`Edge Case` {
         }
     }
 }
+
+#if os(Linux)
+    extension `Test.History.Storage Tests`.Test.`Edge Case` {
+        @Test(.timeLimit(.minutes(1)))
+        func `a history whose path leaves no room for a shorter copy beside it keeps every record`() async {
+            await #expect(processExitsWith: .success) {
+                try Environment.write("SWIFT_BENCHMARK_HISTORY_MAX", to: "1")
+                let record = Self.record(1)
+                func path(_ root: File.Path) -> File.Path {
+                    Test::Test.History.Storage.path(root: root, testID: record.test, fingerprint: record.environment.fingerprint)
+                }
+                try File.Directory.temporary { directory in
+                    var names: [Int] = []
+                    var room = 4_090 - path(directory.path).count
+                    while room > 1 {
+                        let length = room > 201 ? 200 : room - 1
+                        names.append(length)
+                        room -= length + 1
+                    }
+                    let root = names.reduce(directory.path) {
+                        $0 / File.Path.Component(unchecked: Swift.String(repeating: "d", count: $1))
+                    }
+
+                    try Test::Test.History.Storage.append(record, root: root)
+                    try Test::Test.History.Storage.append(Self.record(2), root: root)
+
+                    precondition(Test::Test.History.Storage.load(at: path(root)).map(\.timestamp.seconds) == [1, 2])
+                }
+            }
+        }
+    }
+#endif

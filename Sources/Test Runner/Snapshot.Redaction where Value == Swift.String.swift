@@ -6,7 +6,10 @@ extension Snapshot.Redaction where Value == Swift.String {
         path jsonPath: Swift.String,
         replacement: Swift.String
     ) -> Self {
-        json(path: jsonPath) { _ in replacement }
+        let segments = jsonPath.split(separator: ".").map(Swift.String.init)
+        return Self { text in
+            redacted(text) { $0.replacing(at: segments[...]) { _ in .string(replacement) } }
+        }
     }
 
     public static func json(

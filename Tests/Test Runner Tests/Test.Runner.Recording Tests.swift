@@ -165,6 +165,10 @@ extension Test::Test.Runner.`Recording Tests` {
                         let broken = try git(head)
                         precondition(broken.sha == nil && broken.branch == nil, head)
                     }
+                    try File(directory.path / ".git" / "HEAD").delete()
+                    try File.Directory(directory.path / ".git" / "HEAD").create.recursive()
+                    let folder = Test::Test.Git.capture()
+                    precondition(folder.sha == nil && folder.branch == nil, "a folder names no commit")
                 }
             }
         }

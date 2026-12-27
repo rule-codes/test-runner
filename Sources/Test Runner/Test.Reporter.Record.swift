@@ -53,13 +53,13 @@ extension Test.Reporter.Record {
     }
 
     static func text<Coder: JSON.Coding>(_ output: Coder.Output, by coder: Coder) -> Swift.String {
+        var bytes: [UInt8] = []
         do throws(JSON.Error) {
-            var bytes: [UInt8] = []
             try coder.serialize(output, into: &bytes)
-            return Swift.String(decoding: bytes, as: UTF8.self)
         } catch {
             preconditionFailure("a report record holds a value that JSON cannot write: \(error)")
         }
+        return Swift.String(decoding: bytes, as: UTF8.self)
     }
 
     static func nanoseconds(_ duration: Swift.Duration) -> Int? {

@@ -27,7 +27,7 @@
         func `snapshot registers passing expectation with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             _ = await Test::Test.Expectation.Collector.with(collector) {
-                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "hello" })
+                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "hello" }, filePath: "/nonexistent/InlineTests.swift")
             }
             let expectations = collector.drain()
             #expect(expectations.count == 1)
@@ -40,7 +40,7 @@
         func `snapshot registers failing expectation with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             _ = await Test::Test.Expectation.Collector.with(collector) {
-                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "world" })
+                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "world" }, filePath: "/nonexistent/InlineTests.swift")
             }
             let expectations = collector.drain()
             #expect(expectations.count == 1)
@@ -53,9 +53,9 @@
         func `snapshot registers multiple expectations with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             await Test::Test.Expectation.Collector.with(collector) {
-                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "hello" })
-                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "world" })
-                await snapshot(as: .lines, record: .never, { "foo" }, matches: { "foo" })
+                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "hello" }, filePath: "/nonexistent/InlineTests.swift")
+                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "world" }, filePath: "/nonexistent/InlineTests.swift")
+                await snapshot(as: .lines, record: .never, { "foo" }, matches: { "foo" }, filePath: "/nonexistent/InlineTests.swift")
             }
             let expectations = collector.drain()
             #expect(expectations.count == 3)
@@ -70,8 +70,8 @@
         func `async snapshot registers with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             await Test::Test.Expectation.Collector.with(collector) {
-                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "hello" })
-                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "world" })
+                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "hello" }, filePath: "/nonexistent/InlineTests.swift")
+                await snapshot(as: .lines, record: .never, { "hello" }, matches: { "world" }, filePath: "/nonexistent/InlineTests.swift")
             }
             let expectations = collector.drain()
             #expect(expectations.count == 2)

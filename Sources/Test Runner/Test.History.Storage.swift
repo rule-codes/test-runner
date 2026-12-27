@@ -87,19 +87,11 @@ extension Test.History.Storage {
     }
 
     private static func _pruneIfNeeded(at path: File.Path, maximum: Int) {
-        let records = load(at: path)
-        guard records.count > maximum else { return }
+        let lines = _records(at: path) { (time: $1.timestamp, text: Swift.String($0)) }
+        guard lines.count > maximum else { return }
 
-        let sorted = records.sorted { $0.timestamp < $1.timestamp }
-        let kept = [Test.History.Record](sorted.suffix(maximum))
-
-        var lines: [Swift.String] = []
-        for record in kept {
-            do throws(JSON.Error) {
-                lines.append(try record.text())
-            } catch {}
-        }
-        let content = lines.joined(separator: "\n") + "\n"
+        let kept = lines.sorted { $0.time < $1.time }.suffix(maximum)
+        let content = kept.map(\.text).joined(separator: "\n") + "\n"
         do throws(File.System.Write.Atomic.Error) {
             try File(path).write.atomic(content)
         } catch {
@@ -122,6 +114,13 @@ extension Test.History.Storage {
 
 extension Test.History.Storage {
     public static func load(at path: File.Path) -> [Test.History.Record] {
+        _records(at: path) { $1 }
+    }
+
+    private static func _records<Kept>(
+        at path: File.Path,
+        keeping keep: (Substring, Test.History.Record) -> Kept
+    ) -> [Kept] {
         let file = File(path)
         guard file.stat.exists else { return [] }
 
@@ -130,7 +129,7 @@ extension Test.History.Storage {
                 let content = span.withUnsafeBufferPointer {
                     unsafe Swift.String(decoding: $0, as: UTF8.self)
                 }
-                return _parseJSONL(content)
+                return _parseJSONL(content, keeping: keep)
             }
         } catch {
             return []
@@ -145,8 +144,11 @@ extension Test.History.Storage {
         load(at: path(root: root, testID: testID, fingerprint: fingerprint))
     }
 
-    private static func _parseJSONL(_ content: Swift.String) -> [Test.History.Record] {
-        var records: [Test.History.Record] = []
+    private static func _parseJSONL<Kept>(
+        _ content: Swift.String,
+        keeping keep: (Substring, Test.History.Record) -> Kept
+    ) -> [Kept] {
+        var records: [Kept] = []
         for line in content.split(separator: "\n", omittingEmptySubsequences: true) {
             let record: Test.History.Record
             do throws(JSON.Error) {
@@ -154,7 +156,7 @@ extension Test.History.Storage {
             } catch {
                 continue
             }
-            records.append(record)
+            records.append(keep(line, record))
         }
         return records
     }

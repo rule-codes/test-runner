@@ -175,3 +175,17 @@ extension `Test.Baseline.Storage Tests`.Test.`Edge Case` {
         }
     }
 }
+
+extension `Test.Baseline.Storage Tests`.Test.`Edge Case` {
+    @Test(.timeLimit(.minutes(1)))
+    func `a baseline in the place of a folder is not written and says where`() throws {
+        try File.Directory.temporary { directory in
+            let error = #expect(throws: Test::Test.Baseline.Storage.Error.self) {
+                try Test::Test.Baseline.Storage.save(.init(durations: [.seconds(1)]), to: directory.path)
+            }
+            var failed: File.Path?
+            if case .writeFailed(let path, _)? = error { failed = path }
+            #expect(failed == directory.path)
+        }
+    }
+}
