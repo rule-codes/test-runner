@@ -49,7 +49,12 @@ extension Test.Complexity.Diagnostic {
         }
 
         text += "\n\n  Measurements:"
-        for point in points { text += "\n    n=\(point.size)  →  \(Test.Rendering.duration(point.metric))" }
+        for point in points {
+            text += "\n    n="
+            text += point.size.description
+            text += "  →  "
+            text += Test.Rendering.duration(point.metric)
+        }
 
         if !evidence.growthRatios.isEmpty {
             text += """
