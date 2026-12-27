@@ -102,7 +102,6 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
         let failing = Test::Test.Expectation(
             id: 1,
             expression: expression,
-            isPassing: false,
             failure: Test::Test.Expectation.Failure(
                 message: "Expectation failed",
                 expected: Test::Test.Expression.Value(string: "1", typeDescription: "Int"),

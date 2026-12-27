@@ -30,11 +30,11 @@ extension Test.Expectation {
 
 extension Test.Expectation {
     static func passing(_ expression: Test.Expression) -> Self {
-        Self(id: _nextExpectationID(), expression: expression, isPassing: true)
+        Self(id: _nextExpectationID(), expression: expression)
     }
 
     static func failing(_ expression: Test.Expression, _ failure: Failure) -> Self {
-        Self(id: _nextExpectationID(), expression: expression, isPassing: false, failure: failure)
+        Self(id: _nextExpectationID(), expression: expression, failure: failure)
     }
 }
 
