@@ -281,8 +281,7 @@
             #expect(
                 try rewritten(
                     """
-                    snapshot(
-                        as: .lines,
+                    snapshot(as: .lines,
                         { a },
                         matches: { "old" },
                         line: 3
@@ -291,8 +290,7 @@
                     """,
                     [(1, "1")]
                 ) == """
-                    snapshot(
-                        as: .lines,
+                    snapshot(as: .lines,
                         { a },
                         matches: {
                         \"""
