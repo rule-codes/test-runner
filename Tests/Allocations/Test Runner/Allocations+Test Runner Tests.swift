@@ -90,7 +90,7 @@
         @Test
         func `Test.Complexity.Baseline.path(root:key:) by hand`() {
             Self.record("Test.Complexity.Baseline.path(root:key:)", expected: 6) {
-                Benchmark.consume(Test.Complexity.Baseline.path(key: Self.text))
+                Benchmark.consume(Test.Complexity.Baseline.path(key: "a"))
             }
         }
 

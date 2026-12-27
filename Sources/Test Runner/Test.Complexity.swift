@@ -1,5 +1,6 @@
 public import Cardinal
 import Kernel
+public import Path
 import Test
 
 extension Test {
@@ -14,7 +15,7 @@ extension Test.Complexity {
         iterations: Cardinal = 10,
         metric: Sample.Metric = .median,
         policy: Policy = .default,
-        baselineKey: Swift.String? = nil,
+        baselineKey: Path::Path.Stem? = nil,
         diagnostic output: Diagnostic.Output = .printed,
         operation: (Int) throws(E) -> Void
     ) throws(E) -> Diagnostic {
@@ -42,7 +43,7 @@ extension Test.Complexity {
         iterations: Cardinal = 10,
         metric: Sample.Metric = .median,
         policy: Policy = .default,
-        baselineKey: Swift.String? = nil,
+        baselineKey: Path::Path.Stem? = nil,
         diagnostic output: Diagnostic.Output = .printed,
         operation: (Int) async throws(E) -> Void
     ) async throws(E) -> Diagnostic {
@@ -69,7 +70,7 @@ extension Test.Complexity {
     public static func analyze<E: Swift.Error>(
         sizes: [Int],
         policy: Policy = .default,
-        baselineKey: Swift.String? = nil,
+        baselineKey: Path::Path.Stem? = nil,
         diagnostic output: Diagnostic.Output = .printed,
         cost: (Int) throws(E) -> Cardinal
     ) throws(E) -> Diagnostic {
@@ -92,7 +93,7 @@ extension Test.Complexity {
     public static func analyze<E: Swift.Error>(
         sizes: [Int],
         policy: Policy = .default,
-        baselineKey: Swift.String? = nil,
+        baselineKey: Path::Path.Stem? = nil,
         diagnostic output: Diagnostic.Output = .printed,
         cost: (Int) async throws(E) -> Cardinal
     ) async throws(E) -> Diagnostic {
@@ -121,7 +122,7 @@ extension Test.Complexity {
         points: [(size: Int, metric: Swift.Duration)],
         metric: Sample.Metric,
         policy: Policy,
-        baselineKey: Swift.String?,
+        baselineKey: Path::Path.Stem?,
         printDiagnostic: Bool
     ) -> Diagnostic {
         let evidence = Test.Benchmark.Complexity.evidence(
@@ -160,13 +161,13 @@ extension Test.Complexity {
         points.reserveCapacity(sizes.count)
 
         for size in sizes.sorted() {
-            for _ in 0..<warmup {
+            for _ in stride(from: 0, to: warmup, by: 1) {
                 try operation(size)
             }
 
             var durations: [Swift.Duration] = []
             durations.reserveCapacity(Swift.min(iterations, 1_024))
-            for _ in 0..<iterations {
+            for _ in stride(from: 0, to: iterations, by: 1) {
                 let start = Clock::Clock.Continuous.now
                 try operation(size)
                 durations.append(start.duration(to: Clock::Clock.Continuous.now))
@@ -189,13 +190,13 @@ extension Test.Complexity {
         points.reserveCapacity(sizes.count)
 
         for size in sizes.sorted() {
-            for _ in 0..<warmup {
+            for _ in stride(from: 0, to: warmup, by: 1) {
                 try await operation(size)
             }
 
             var durations: [Swift.Duration] = []
             durations.reserveCapacity(Swift.min(iterations, 1_024))
-            for _ in 0..<iterations {
+            for _ in stride(from: 0, to: iterations, by: 1) {
                 let start = Clock::Clock.Continuous.now
                 try await operation(size)
                 durations.append(start.duration(to: Clock::Clock.Continuous.now))
@@ -210,7 +211,7 @@ extension Test.Complexity {
 
 extension Test.Complexity {
     private static func _handleBaseline(
-        key: Swift.String?,
+        key: Path::Path.Stem?,
         result: Result,
         diagnostic: inout Diagnostic
     ) {

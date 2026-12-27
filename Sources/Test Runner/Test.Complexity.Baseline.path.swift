@@ -1,14 +1,15 @@
 public import File_System
 import JSON
+public import Path
 
 extension Test.Complexity.Baseline {
 
     public static func path(
         root: File.Path? = nil,
-        key: Swift.String
+        key: Path::Path.Stem
     ) -> File.Path {
         let baseRoot = root ?? Test.Baseline.Storage.root()
-        return baseRoot / "complexity" / File.Path.Component(unchecked: "\(key).json")
+        return baseRoot / "complexity" / File.Path.Component(unchecked: "\(key.string).json")
     }
 
     public static func load(at path: File.Path) -> Test.Complexity.Baseline? {

@@ -15,8 +15,9 @@ extension Test.Diagnostic {
         let nameWidth = displayNames.lazy.map { $0.columns() }.reduce(4) { Swift.max($0, $1) }
 
         print("\n\(Test.Rendering.styled("PERFORMANCE SUMMARY", .bold))\n")
-        print("| \("Test".padded(columns: nameWidth)) |     Median |        Min |")
-        print("|-\(Swift.String(repeating: "-", count: Int(clamping: nameWidth)))-|------------|------------|")
+        let title = "Test".padded(columns: nameWidth)
+        print("| \(title) |     Median |        Min |")
+        print("|-\(Swift.String(title.map { _ in "-" }))-|------------|------------|")
 
         for (diagnostic, displayName) in zip(sorted, displayNames) {
             let median = _right(diagnostic.measurement.median.formatted(format), width: 10)

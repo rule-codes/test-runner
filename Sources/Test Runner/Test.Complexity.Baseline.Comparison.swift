@@ -40,7 +40,7 @@ extension Test.Complexity.Baseline.Comparison {
     }
 
     public func drift(exceeds tolerance: Double) -> Bool {
-        Swift.abs(drift) > tolerance
+        drift.magnitude > tolerance
     }
 
     public var confidenceDegraded: Bool {

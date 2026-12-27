@@ -45,7 +45,7 @@ extension Test.Comparison {
     public func formatted() -> Swift.String {
         let change = change
         let (emoji, arrow, style) = change > 0 ? ("🔴", "↑", Console.Style.error) : ("🟢", "↓", .success)
-        let percent = abs(change).formatted(Formatter::Formatter.Number(fractionDigits: 1, scale: .percent))
+        let percent = change.magnitude.formatted(Formatter::Formatter.Number(fractionDigits: 1, scale: .percent))
         let values = values
 
         return """

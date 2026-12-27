@@ -204,7 +204,7 @@
         @Test
         func `Test.Complexity.analyze with a synchronous cost by hand`() {
             Self.record(
-                "Test.Complexity.analyze(sizes: [Int], policy: Policy, baselineKey: Swift.String?, diagnostic: Diagnostic.Output, cost: (Int) throws(E) -> Cardinal)",
+                "Test.Complexity.analyze(sizes: [Int], policy: Policy, baselineKey: Path.Stem?, diagnostic: Diagnostic.Output, cost: (Int) throws(E) -> Cardinal)",
                 expected: 111
             ) {
                 Benchmark.consume(Test::Test.Complexity.analyze(sizes: [1, 10, 100], cost: { _ in 1 }))
@@ -214,7 +214,7 @@
         @Test
         func `Test.Complexity.analyze with an asynchronous cost by hand`() {
             Self.record(
-                "Test.Complexity.analyze(sizes: [Int], policy: Policy, baselineKey: Swift.String?, diagnostic: Diagnostic.Output, cost: (Int) async throws(E) -> Cardinal)",
+                "Test.Complexity.analyze(sizes: [Int], policy: Policy, baselineKey: Path.Stem?, diagnostic: Diagnostic.Output, cost: (Int) async throws(E) -> Cardinal)",
                 expected: 111
             ) {
                 let cost: (Int) async -> Cardinal = { _ in 1 }
@@ -225,7 +225,7 @@
         @Test
         func `Test.Complexity.analyze with a synchronous operation by hand`() {
             Self.record(
-                "Test.Complexity.analyze(sizes: [Int], warmup: Cardinal, iterations: Cardinal, metric: Sample.Metric, policy: Policy, baselineKey: Swift.String?, diagnostic: Diagnostic.Output, operation: (Int) throws(E) -> Void)",
+                "Test.Complexity.analyze(sizes: [Int], warmup: Cardinal, iterations: Cardinal, metric: Sample.Metric, policy: Policy, baselineKey: Path.Stem?, diagnostic: Diagnostic.Output, operation: (Int) throws(E) -> Void)",
                 expected: 130
             ) {
                 Benchmark.consume(Test::Test.Complexity.analyze(sizes: [1, 10, 100], operation: { _ in }))
@@ -235,7 +235,7 @@
         @Test
         func `Test.Complexity.analyze with an asynchronous operation by hand`() {
             Self.record(
-                "Test.Complexity.analyze(sizes: [Int], warmup: Cardinal, iterations: Cardinal, metric: Sample.Metric, policy: Policy, baselineKey: Swift.String?, diagnostic: Diagnostic.Output, operation: (Int) async throws(E) -> Void)",
+                "Test.Complexity.analyze(sizes: [Int], warmup: Cardinal, iterations: Cardinal, metric: Sample.Metric, policy: Policy, baselineKey: Path.Stem?, diagnostic: Diagnostic.Output, operation: (Int) async throws(E) -> Void)",
                 expected: 130
             ) {
                 let operation: (Int) async -> Void = { _ in }

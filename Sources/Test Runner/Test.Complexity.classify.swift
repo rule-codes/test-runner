@@ -113,11 +113,9 @@ extension Test.Complexity {
 
         let tolerance = Swift.max(
             policy.exponentConsistencyTolerance,
-            0.3 * Swift.abs(best.effectiveExponent)
+            0.3 * best.effectiveExponent.magnitude
         )
-        let deviation = Swift.abs(
-            evidence.exponent.value - best.effectiveExponent
-        )
+        let deviation = (evidence.exponent.value - best.effectiveExponent).magnitude
         if deviation > tolerance {
             switch confidence {
             case .high: confidence = .medium
