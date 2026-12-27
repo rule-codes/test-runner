@@ -80,7 +80,8 @@ extension Test::Test.Runner.`Recording Tests` {
         try File.Directory.temporary { directory in
             let file = directory.path / "file"
             try File(file).write.atomic("x")
-            let below = file / "below" / "value.json"
+            let parent = file / "below"
+            let below = parent / "value.json"
 
             #expect(throws: Test::Test.Snapshot.Storage.Error.self) {
                 try Test::Test.Snapshot.Storage.write(bytes: [], to: below)
@@ -88,12 +89,12 @@ extension Test::Test.Runner.`Recording Tests` {
             do throws(Test::Test.Snapshot.Storage.Error) {
                 try Test::Test.Snapshot.Storage.write(bytes: [], to: below)
             } catch {
-                #expect("\(error)".contains("file/below"))
+                #expect("\(error)".contains("\(parent)"))
             }
             do throws(Test::Test.Baseline.Storage.Error) {
                 try Test::Test.Baseline.Storage.save(.init(durations: []), to: below)
             } catch {
-                #expect("\(error)".contains("file/below"))
+                #expect("\(error)".contains("\(parent)"))
             }
         }
     }
