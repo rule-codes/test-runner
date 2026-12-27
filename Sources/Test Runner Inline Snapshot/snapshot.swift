@@ -30,7 +30,12 @@
             )
         }
 
-        let actual = await effective.capture(value())
+        let actual: Swift.String
+        do throws(Snapshot.Error) {
+            actual = try await effective.capture(value())
+        } catch {
+            return .record(failing: "Failed to capture snapshot: \(error)", sourceCode: "snapshot(as: ...)", at: location)
+        }
         let mode = Test::Test.Snapshot.Configuration.resolve(recording: recording)
         let config = Test::Test.Snapshot.Configuration.current
 
@@ -81,7 +86,12 @@
         let effective = redactions.reduce(strategy) { $0.redacting($1) }
         let location = Source.Location(fileID: fileID, filePath: filePath, line: line, column: column)
 
-        let actual = await effective.capture(value())
+        let actual: Format
+        do throws(Snapshot.Error) {
+            actual = try await effective.capture(value())
+        } catch {
+            return .record(failing: "Failed to capture snapshot: \(error)", sourceCode: "snapshot(as: ..., named: ...)", at: location)
+        }
         let mode = Test::Test.Snapshot.Configuration.resolve(recording: recording)
         let config = Test::Test.Snapshot.Configuration.current
 

@@ -41,7 +41,7 @@ extension Test.Reporter.Destination {
 extension Test.Reporter.Destination {
     mutating func write(_ attachment: Test.Attachment, of event: Test.Event) -> File.Path.Component? {
         guard let path, let directory = path.parent else { return nil }
-        let name = File.Path.Component(unchecked: Self.fileName(for: attachment, of: event))
+        let name = File.Path.Component(escaping: Self.fileName(for: attachment, of: event))
         let file = directory / name
         do throws(File.System.Write.Atomic.Error) {
             try File(file).write.atomic(contentsOf: attachment.bytes)

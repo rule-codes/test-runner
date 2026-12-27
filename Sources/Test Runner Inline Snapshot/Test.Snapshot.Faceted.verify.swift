@@ -18,7 +18,12 @@
     ) async -> Swift.String? {
         let mode = Test::Test.Snapshot.Configuration.resolve(recording: recording)
 
-        let primaryActual = await faceted.primary.capture(value)
+        let primaryActual: Swift.String
+        do throws(Snapshot.Error) {
+            primaryActual = try await faceted.primary.capture(value)
+        } catch {
+            return "[primary] Failed to capture snapshot: \(error)"
+        }
         let primaryName = name ?? "primary"
 
         if let failure = Test::Test.Snapshot.Storage.resolve(
@@ -35,7 +40,12 @@
         for facet in faceted.facets {
             let facetName = facet.name
             let facetStrategy = facet.strategy
-            let facetActual = await facetStrategy.capture(value)
+            let facetActual: Swift.String
+            do throws(Snapshot.Error) {
+                facetActual = try await facetStrategy.capture(value)
+            } catch {
+                return "[\(facetName)] Failed to capture snapshot: \(error)"
+            }
 
             if let expectedClosure = matches[facetName] {
                 if let failure = Test::Test.Snapshot.Inline.resolve(

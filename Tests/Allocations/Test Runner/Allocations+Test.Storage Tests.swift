@@ -337,4 +337,14 @@
             }
         }
     }
+
+    extension Allocations {
+        @Test
+        func `The kinds of the records of a run are written without allocating`() {
+            Self.record("Tagged.plan", expected: 0) { Benchmark.consume(Test::Test.Event.Kind.plan) }
+            Self.record("Tagged.summary", expected: 0) { Benchmark.consume(Test::Test.Event.Kind.summary) }
+            Self.record("Tagged.performance", expected: 0) { Benchmark.consume(Test::Test.Event.Kind.performance) }
+            Self.record("Tagged.benchmarks", expected: 0) { Benchmark.consume(Test::Test.Event.Kind.benchmarks) }
+        }
+    }
 #endif

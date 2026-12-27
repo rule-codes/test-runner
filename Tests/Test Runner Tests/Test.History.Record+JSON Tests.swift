@@ -158,3 +158,34 @@ extension `Test.History.Record Tests`.Test.`Edge Case` {
         #expect(roundtripped.outliers == nil)
     }
 }
+
+extension `Test.History.Record Tests`.Test.`Edge Case` {
+    static func text(ts: Swift.String = "1", value: Swift.String = "1", durations: Swift.String = "1", metric: Swift.String = "max") -> Swift.String {
+        #"{"ts":\#(ts),"id":{"m":"M","n":"t"},"metric":"\#(metric)","value_s":\#(value),"durations_s":[\#(durations)],"#
+            + #""env":{"architecture":"a","physical_cores":1,"logical_cores":2,"memory_bytes":3,"os":"o","swift_version":"6","optimization":"debug"}}"#
+    }
+
+    @Test
+    func `a number too large for its field is refused`() {
+        for number in ["1e300", "-1e300", "1e400"] {
+            #expect(throws: JSON.Error.self) { try Test::Test.History.Record.coder.parse(Self.text(ts: number)) }
+            #expect(throws: JSON.Error.self) { try Test::Test.History.Record.coder.parse(Self.text(value: number)) }
+            #expect(throws: JSON.Error.self) { try Test::Test.History.Record.coder.parse(Self.text(durations: number)) }
+        }
+    }
+
+    @Test(arguments: [("-1e-20", -1, 999_999_999), ("-1.5", -2, 500_000_000), ("0", 0, 0), ("9e18", 9_000_000_000_000_000_000, 0)] as [(Swift.String, Int64, Int32)])
+    func `a time stamp is read at the nanosecond before it`(text: Swift.String, seconds: Int64, nanoseconds: Int32) throws {
+        let record = try Test::Test.History.Record.coder.parse(Self.text(ts: text))
+
+        #expect(record.timestamp.seconds == seconds)
+        #expect(record.timestamp.nanoseconds == nanoseconds)
+        #expect(record.environment.features == .init(nonisolatedNonsendingByDefault: false, strictMemorySafety: false))
+        #expect("\(record.metric)" == "max")
+    }
+
+    @Test
+    func `an unknown metric is read as the median`() throws {
+        #expect("\(try Test::Test.History.Record.coder.parse(Self.text(metric: "mode")).metric)" == "median")
+    }
+}

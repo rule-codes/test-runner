@@ -100,13 +100,13 @@ extension Test.Reporter.StructuredSink {
     private static func json(_ payload: Swift.String) -> JSON? {
         do throws(JSON.Error) {
             let value = try JSON.parse(payload)
-            return value.isNull ? nil : value
+            return value.isNull ? JSON?.none : value
         } catch {
             return .string(payload)
         }
     }
 
-    private static func location(_ location: Source.Location) -> (Swift.String, Int, Int) {
-        (location.file.id, Int(location.line.underlying), Int(clamping: location.column))
+    private static func location(_ location: Source.Location) -> (Swift.String, UInt, UInt) {
+        (location.file.id, location.line.underlying, UInt(location.column.underlying))
     }
 }

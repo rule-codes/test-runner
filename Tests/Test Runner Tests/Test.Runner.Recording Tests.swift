@@ -150,6 +150,21 @@ extension Test::Test.Runner.`Recording Tests` {
                     try File(heads / "topic").write.atomic("\(sha)\n")
                     let inside = await plan()
                     precondition(inside.contains("\"sha\":\"\(sha)\"") && inside.contains("\"branch\":\"topic\""), inside)
+
+                    func git(_ head: Swift.String) throws -> Test::Test.Git {
+                        try File(directory.path / ".git" / "HEAD").write.atomic(head)
+                        return .capture()
+                    }
+                    let detached = try git("\(sha) \t\r\n")
+                    precondition(detached.sha.map { "\($0)" } == sha && detached.branch == nil, "\(detached)")
+                    let unborn = try git("ref: refs/heads/unborn\n")
+                    precondition(unborn.sha == nil && unborn.branch.map { "\($0)" } == "refs/heads/unborn", "\(unborn)")
+                    let tag = try git("ref: refs/tags/v1\n")
+                    precondition(tag.sha == nil && tag.branch == nil, "\(tag)")
+                    for head in ["ref: refs/heads/a\u{0}b\n", " \n", ""] {
+                        let broken = try git(head)
+                        precondition(broken.sha == nil && broken.branch == nil, head)
+                    }
                 }
             }
         }

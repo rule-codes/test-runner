@@ -14,7 +14,10 @@ extension Test.Reporter {
 extension Test.Reporter {
     fileprivate actor Terminal: Sink.Implementation {
         private let capability: Console.Capability
-        private var counts = (passed: 0, failed: 0, skipped: 0, issues: 0)
+        private var passed = 0
+        private var failed = 0
+        private var skipped = 0
+        private var issues = 0
 
         init() {
             self.capability = Console.Capability.detect(stream: .stdout)
@@ -41,17 +44,17 @@ extension Test.Reporter.Terminal {
                 case .passed:
                     symbol = "✓"
                     style = .success
-                    counts.passed += 1
+                    passed += 1
 
                 case .failed:
                     symbol = "✗"
                     style = .error
-                    counts.failed += 1
+                    failed += 1
 
                 case .skipped:
                     symbol = "○"
                     style = .dim
-                    counts.skipped += 1
+                    skipped += 1
 
                 case nil:
                     symbol = "?"
@@ -68,7 +71,7 @@ extension Test.Reporter.Terminal {
             }
 
         case .test.skipped:
-            counts.skipped += 1
+            skipped += 1
             if let id = event.id {
                 var message = "  \(dimmed("○")) \(id.name)\(dimmed(" (skipped)"))"
                 if let reason = event.reason {
@@ -78,7 +81,7 @@ extension Test.Reporter.Terminal {
             }
 
         case .issueRecorded:
-            counts.issues += 1
+            issues += 1
             if let issue = event.issue {
                 print(
                     "    \(Console.Style.warning.apply(to: "⚠", capability: capability)) \(issue.kind)"
@@ -129,25 +132,25 @@ extension Test.Reporter.Terminal {
             print("Test run complete:")
             print(
                 Console.Style.success.apply(
-                    to: "  Passed:  \(counts.passed)",
+                    to: "  Passed:  \(passed)",
                     capability: capability
                 )
             )
-            if counts.failed > 0 {
+            if failed > 0 {
                 print(
                     Console.Style.error.apply(
-                        to: "  Failed:  \(counts.failed)",
+                        to: "  Failed:  \(failed)",
                         capability: capability
                     )
                 )
             }
-            if counts.skipped > 0 {
-                print(dimmed("  Skipped: \(counts.skipped)"))
+            if skipped > 0 {
+                print(dimmed("  Skipped: \(skipped)"))
             }
-            if counts.issues > 0 {
+            if issues > 0 {
                 print(
                     Console.Style.warning.apply(
-                        to: "  Issues:  \(counts.issues)",
+                        to: "  Issues:  \(issues)",
                         capability: capability
                     )
                 )

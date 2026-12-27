@@ -132,3 +132,13 @@ extension `Test.History.Analysis Tests`.Test.`Edge Case` {
         #expect(analysis?.overallChange == 0.0)
     }
 }
+
+extension `Test.History.Analysis Tests`.Test.`Edge Case` {
+    @Test
+    func `a history that starts at zero has no relative change`() {
+        let records = [0, 5, 10].enumerated().map { _makeRecord(secondsSinceUnixEpoch: Int64($0.offset), value: .milliseconds($0.element)) }
+
+        #expect(Test::Test.History.Analysis.analyze(records)?.overallChange == 0)
+        #expect(Test::Test.History.Analysis.analyze(records)?.records == 3)
+    }
+}

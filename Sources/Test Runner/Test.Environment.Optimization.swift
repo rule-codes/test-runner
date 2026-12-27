@@ -14,14 +14,11 @@ extension Test.Environment.Optimization {
     public static let release = Self(rawValue: "release")
 
     public static var current: Self {
-        var isDebug = false
-        assert(
-            {
-                isDebug = true
-                return true
-            }()
-        )
-        return isDebug ? .debug : .release
+        #if DEBUG
+            .debug
+        #else
+            .release
+        #endif
     }
 
     public var description: Swift.String { rawValue }

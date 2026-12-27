@@ -50,7 +50,7 @@ extension Test.Reporter.Payload {
 
     private static let location = JSON.Object(
         JSON.Member("fileID", JSON.String()),
-        JSON.Member("line", JSON.Number<Int>()),
-        JSON.Member("column", JSON.Number<Int>())
+        JSON.Member("line", JSON.Number<UInt>()),
+        JSON.Member("column", JSON.Number<UInt>())
     )
 }

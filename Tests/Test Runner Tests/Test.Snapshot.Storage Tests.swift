@@ -99,3 +99,54 @@ extension Test::Test.Snapshot.Storage.`Storage Tests`.`Edge Case` {
         #expect(Swift.String(path) == Swift.String(File.Path("/custom/MyType/output.txt")))
     }
 }
+
+extension Test::Test.Snapshot.Storage.`Storage Tests`.`Edge Case` {
+    @Test(arguments: [("a/b", "%a%2Fb%2Etxt"), ("a\u{0}", "%a%00%2Etxt"), ("plain", "plain.txt")])
+    func `a name that no file can have is written in a form one can`(name: Swift.String, file: Swift.String) {
+        let named = Test::Test.Snapshot.Storage.path(testFilePath: "/d/T.swift", function: "f()", name: name, counter: 0, pathExtension: "txt")
+        let unnamed = Test::Test.Snapshot.Storage.path(testFilePath: "/d/T.swift", function: name, name: nil, counter: 1, pathExtension: "txt")
+
+        #expect(named.portable == "/d/.snapshots/\(file)")
+        #expect(unnamed.portable == "/d/.snapshots/\(file.replacing(name == "plain" ? ".txt" : "%2Etxt", with: name == "plain" ? ".1.txt" : "%2E1%2Etxt"))")
+    }
+
+    @Test
+    func `a test file without a folder keeps its snapshots below itself`() {
+        let path = Test::Test.Snapshot.Storage.path(testFilePath: "/", function: "f", name: "n", counter: 0, pathExtension: "txt")
+
+        #expect(path.portable == "/.snapshots/n.txt")
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a reference is read as it was written, and is missing before`() throws {
+        try File.Directory.temporary { directory in
+            let path = directory.path / "a" / "b.txt"
+            let bytes = "text".utf8.map(Byte.init(bitPattern:))
+            #expect(Test::Test.Snapshot.Storage.reference(at: path) == nil)
+            #expect(!Test::Test.Snapshot.Storage.exists(at: path))
+
+            try Test::Test.Snapshot.Storage.write(bytes: bytes, to: path)
+
+            #expect(Test::Test.Snapshot.Storage.reference(at: path) == bytes)
+            #expect(Test::Test.Snapshot.Storage.exists(at: path))
+            #expect(Test::Test.Snapshot.Storage.reference(at: directory.path) == nil)
+        }
+    }
+
+    @Test
+    func `each error says what failed, where and why`() {
+        #expect("\(Test::Test.Snapshot.Storage.Error.readFailed(path: "/p", underlying: "u"))" == "Failed to read snapshot at '/p': u")
+        #expect("\(Test::Test.Snapshot.Storage.Error.writeFailed(path: "/p", underlying: "u"))" == "Failed to write snapshot to '/p': u")
+        #expect(
+            "\(Test::Test.Snapshot.Storage.Error.directoryCreationFailed(path: "/p", underlying: "u"))" == "Failed to create snapshot directory '/p': u"
+        )
+        #expect("\(Test::Test.Baseline.Storage.Error.readFailed(path: "/p", underlying: "u"))" == "Failed to read baseline at '/p': u")
+        #expect("\(Test::Test.Baseline.Storage.Error.writeFailed(path: "/p", underlying: "u"))" == "Failed to write baseline to '/p': u")
+        #expect(
+            "\(Test::Test.Baseline.Storage.Error.directoryCreationFailed(path: "/p", underlying: "u"))" == "Failed to create baseline directory '/p': u"
+        )
+        #expect(
+            "\(Test::Test.Baseline.Storage.Error.baselineMissing(path: "/p"))" == "No baseline exists at '/p' and recording mode is 'never'"
+        )
+    }
+}

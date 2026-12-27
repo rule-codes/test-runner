@@ -11,8 +11,8 @@ extension Snapshot.Strategy where Input: JSON.Coded & Sendable, Output == Swift.
             suffix: "json",
             representation: .text,
             comparison: .lines,
-            capture: { (value: Input) -> Swift.String in
-                Self.tree(value).serialize(layout: layout, keys: keys)
+            capture: { (value: Input) throws(Snapshot.Error) -> Swift.String in
+                try Self.tree(value).serialize(layout: layout, keys: keys)
             }
         )
     }
@@ -31,19 +31,19 @@ extension Snapshot.Strategy where Input: JSON.Coded & Sendable, Output == Swift.
             suffix: "json",
             representation: .text,
             comparison: .json,
-            capture: { (value: Input) -> Swift.String in
-                Self.tree(value).serialize(layout: layout, keys: keys)
+            capture: { (value: Input) throws(Snapshot.Error) -> Swift.String in
+                try Self.tree(value).serialize(layout: layout, keys: keys)
             }
         )
     }
 }
 
 extension Snapshot.Strategy where Input: JSON.Coded & Sendable, Output == Swift.String {
-    static func tree(_ value: Input) -> JSON {
+    static func tree(_ value: Input) throws(Snapshot.Error) -> JSON {
         do throws(JSON.Error) {
             return try value.value()
         } catch {
-            preconditionFailure("\(Input.self).coder wrote text that is not JSON: \(error)")
+            throw Snapshot.Error("\(Input.self) could not be written as JSON: \(error)")
         }
     }
 }

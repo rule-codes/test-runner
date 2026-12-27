@@ -23,6 +23,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-3986", branch: "main"),
         .package(url: "https://github.com/rule-codes/test", branch: "main"),
         .package(url: "https://github.com/rule-codes/git", branch: "main"),
         .package(url: "https://github.com/rule-codes/json-schema", branch: "main"),
@@ -110,6 +111,7 @@ let package = Package(
             name: "Test Runner",
             dependencies: [
                 .target(name: "Test Runner Dependency"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
                 .product(name: "Source", package: "source"),
                 .product(name: "Test", package: "test"),
                 .product(name: "Git", package: "git"),

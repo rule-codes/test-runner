@@ -13,7 +13,9 @@ extension Test.Benchmark.Measurement.Coder {
     public var shape: JSON.Shape { object.shape }
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Test.Benchmark.Measurement {
-        Test.Benchmark.Measurement(durations: try object.parse(&input).map { .seconds($0) })
+        Test.Benchmark.Measurement(
+            durations: try object.parse(&input).map { seconds throws(JSON.Error) in try .init(measured: seconds) }
+        )
     }
 
     public func serialize(_ output: borrowing Test.Benchmark.Measurement, into buffer: inout [UInt8]) throws(JSON.Error) {

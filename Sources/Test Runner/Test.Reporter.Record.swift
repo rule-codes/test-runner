@@ -42,8 +42,8 @@ extension Test.Reporter.Record {
                 event.result.map { "\($0)" },
                 event.wall.map { Int($0.seconds) },
                 event.wall.map { Int($0.nanoseconds) },
-                event.monotonic.map(nanoseconds),
-                event.elapsed.map(nanoseconds),
+                event.monotonic.flatMap(nanoseconds),
+                event.elapsed.flatMap(nanoseconds),
                 event.attachment?.name,
                 event.attachment?.contentType.map { "\($0)" },
                 attachmentFile.map(\.string)
@@ -62,8 +62,7 @@ extension Test.Reporter.Record {
         }
     }
 
-    static func nanoseconds(_ duration: Swift.Duration) -> Int {
-        let components = duration.components
-        return Int(components.seconds) * 1_000_000_000 + Int(components.attoseconds / 1_000_000_000)
+    static func nanoseconds(_ duration: Swift.Duration) -> Int? {
+        Int(exactly: duration.attoseconds / 1_000_000_000)
     }
 }

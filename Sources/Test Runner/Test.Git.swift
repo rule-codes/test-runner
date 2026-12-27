@@ -20,7 +20,7 @@ extension Test.Git {
         let refPrefix = "ref: "
         if head.hasPrefix(refPrefix) {
             let ref = Swift.String(head.dropFirst(refPrefix.count))
-            let sha = _read(File.Path(stringLiteral: ".git/\(ref)"))
+            let sha = File.Path(checking: ".git/\(ref)").flatMap(_read)
             let branch = ref.hasPrefix(Self.branches) ? Git::Git.Ref.Name(rawValue: ref) : nil
             return Self(sha: sha.flatMap(Git::Git.Object.ID.init(rawValue:)), branch: branch)
         }
@@ -43,16 +43,9 @@ private func _read(_ path: File.Path) -> Swift.String? {
         return nil
     }
 
-    var end = result.utf8.endIndex
-    while end > result.utf8.startIndex {
-        let before = result.utf8.index(before: end)
-        let byte = result.utf8[before]
-        guard byte == 0x0A || byte == 0x0D || byte == 0x20 || byte == 0x09 else { break }
-        end = before
-    }
-
-    let trimmed = Swift.String(result[..<end])
-    return trimmed.isEmpty ? nil : trimmed
+    var trimmed = Substring(result)
+    while trimmed.last?.isWhitespace == true { _ = trimmed.popLast() }
+    return trimmed.isEmpty ? nil : Swift.String(trimmed)
 }
 
 extension Test.Git: Swift.Equatable {}

@@ -67,3 +67,24 @@ extension Test::Test.Benchmark.Measurement.`Measurement Tests`.JSON {
         return try Test::Test.Benchmark.Measurement.coder.parse(Swift.String(decoding: bytes, as: UTF8.self))
     }
 }
+
+extension Test::Test.Benchmark.Measurement {
+    @Suite struct `Read Tests` {}
+}
+
+extension Test::Test.Benchmark.Measurement.`Read Tests` {
+    @Test(arguments: ["1e300", "-1e300", "9e9", "-9e9", "1e400"])
+    func `a duration too long to be measured is refused`(seconds: Swift.String) {
+        #expect(throws: JSON.Error.self) {
+            try Test::Test.Benchmark.Measurement.coder.parse(#"{"durations_seconds":[1,\#(seconds)]}"#)
+        }
+    }
+
+    @Test
+    func `the longest durations still have a mean`() throws {
+        let text = #"{"durations_seconds":[\#(Swift.Array(repeating: "8999999999", count: 100).joined(separator: ","))]}"#
+        let measurement = try Test::Test.Benchmark.Measurement.coder.parse(text)
+
+        #expect(measurement.mean == .seconds(8_999_999_999))
+    }
+}

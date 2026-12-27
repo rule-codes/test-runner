@@ -1,3 +1,4 @@
+import Environment
 import Test_Runner_Test_Support
 import Testing
 
@@ -22,5 +23,17 @@ extension `Test.Baseline.Recording Tests`.Test.Unit {
     func `current defaults to normal`() {
         let mode = Test::Test.Baseline.Recording.current
         #expect(mode == .normal)
+    }
+}
+
+extension `Test.Baseline.Recording Tests`.Test.Unit {
+    @Test(.timeLimit(.minutes(1)))
+    func `the environment chooses the mode in any case of letters`() async {
+        await #expect(processExitsWith: .success) {
+            for (value, mode) in [("ALL", .all), ("never", .never), ("other", .normal)] as [(Swift.String, Test::Test.Baseline.Recording)] {
+                try Environment.write("SWIFT_BENCHMARK_RECORD", to: value)
+                precondition(Test::Test.Baseline.Recording.current == mode, value)
+            }
+        }
     }
 }

@@ -1,3 +1,5 @@
+import Environment
+import JSON
 import Test_Runner_Test_Support
 import Testing
 import Time
@@ -187,5 +189,109 @@ extension `Test.History.Storage Tests`.Test.`Edge Case` {
         #expect(str.contains("AuthSuite"))
         #expect(str.contains("testLogin"))
         #expect(str.hasSuffix("fp.jsonl"))
+    }
+}
+
+extension `Test.History.Storage Tests`.Test.`Edge Case` {
+    static func record(_ second: Int64, value: Double = 1) -> Test::Test.History.Record {
+        .init(
+            timestamp: .init(secondsSinceUnixEpoch: second),
+            test: .stub("t", module: "M"),
+            metric: .median,
+            value: .seconds(value),
+            measurement: .init(durations: [.seconds(1)]),
+            environment: .capture(),
+            coefficientOfVariation: nil,
+            outliers: nil
+        )
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `the environment turns the history off and bounds it`() async {
+        await #expect(processExitsWith: .success) {
+            precondition(Test::Test.History.Storage.isEnabled)
+            precondition(Test::Test.History.Storage.maxRecords == nil)
+            for (value, enabled) in [("FALSE", false), ("true", true), ("", true)] {
+                try Environment.write("SWIFT_BENCHMARK_HISTORY", to: value)
+                precondition(Test::Test.History.Storage.isEnabled == enabled, value)
+            }
+            for (value, bound) in [("1", 1), ("0", nil), ("-1", nil), ("many", nil)] as [(Swift.String, Int?)] {
+                try Environment.write("SWIFT_BENCHMARK_HISTORY_MAX", to: value)
+                precondition(Test::Test.History.Storage.maxRecords == bound, value)
+            }
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a bounded history keeps the records with the latest time stamps, in order`() async {
+        await #expect(processExitsWith: .success) {
+            try Environment.write("SWIFT_BENCHMARK_HISTORY_MAX", to: "2")
+            try File.Directory.temporary { directory in
+                let path = Test::Test.History.Storage.path(
+                    root: directory.path,
+                    testID: Self.record(0).test,
+                    fingerprint: Test::Test.Environment.capture().fingerprint
+                )
+                func seconds() -> [Int64] { Test::Test.History.Storage.load(at: path).map(\.timestamp.seconds) }
+
+                for second in [3, 1] { try Test::Test.History.Storage.append(Self.record(Int64(second)), root: directory.path) }
+                precondition(seconds() == [3, 1], "a history within its bound is left as it is")
+                try Test::Test.History.Storage.append(Self.record(2), root: directory.path)
+                precondition(seconds() == [2, 3], "\(seconds())")
+                try Test::Test.History.Storage.append(Self.record(4), root: directory.path)
+                precondition(seconds() == [3, 4], "\(seconds())")
+            }
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a line that holds no record is passed over`() throws {
+        try File.Directory.temporary { directory in
+            let path = directory.path / "h.jsonl"
+            let line = try JSON.text(Self.record(5))
+            try File(path).write.atomic("\(line)\n{\n\n\(line)")
+
+            #expect(Test::Test.History.Storage.load(at: path).map(\.timestamp.seconds) == [5, 5])
+            #expect(Test::Test.History.Storage.load(at: directory.path).isEmpty)
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a record that cannot be stored gives an error that names the path`() async throws {
+        try File.Directory.temporary { directory in
+            let file = directory.path / "file"
+            try File(file).write.atomic("x")
+            #expect(throws: Test::Test.History.Storage.Error.self) { try Test::Test.History.Storage.append(Self.record(1), root: file) }
+
+            let path = Test::Test.History.Storage.path(
+                root: directory.path,
+                testID: Self.record(1).test,
+                fingerprint: Test::Test.Environment.capture().fingerprint
+            )
+            try File.Directory(path).create.recursive()
+            let error = #expect(throws: Test::Test.History.Storage.Error.self) {
+                try Test::Test.History.Storage.append(Self.record(1), root: directory.path)
+            }
+            var failed: File.Path?
+            if case .writeFailed(let place, _)? = error { failed = place }
+            #expect(failed == path)
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a record that has no JSON is not stored`() throws {
+        let record = Test::Test.History.Record(
+            timestamp: .init(secondsSinceUnixEpoch: 1),
+            test: .stub("t", module: "M"),
+            metric: .median,
+            value: .seconds(1),
+            measurement: .init(durations: []),
+            environment: .capture(),
+            coefficientOfVariation: .nan,
+            outliers: nil
+        )
+        try File.Directory.temporary { directory in
+            #expect(throws: Test::Test.History.Storage.Error.self) { try Test::Test.History.Storage.append(record, root: directory.path) }
+        }
     }
 }

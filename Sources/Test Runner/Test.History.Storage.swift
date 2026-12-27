@@ -13,16 +13,7 @@ extension Test.History.Storage {
         testID: Test.ID,
         fingerprint: Swift.String
     ) -> File.Path {
-        var result = root / File.Path.Component(unchecked: "\(testID.module)")
-
-        if let suite = testID.suite {
-            for component in suite.split(separator: ".") {
-                // swiftlint:disable:next shorthand_operator
-                result = result / File.Path.Component(unchecked: "\(component)")
-            }
-        }
-
-        return result / File.Path.Component(unchecked: "\(testID.name)") / File.Path.Component(unchecked: "\(fingerprint).jsonl")
+        testID.directory(in: root) / File.Path.Component(escaping: "\(fingerprint).jsonl")
     }
 
 }

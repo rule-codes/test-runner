@@ -97,3 +97,55 @@ extension `Snapshot.Redaction+JSON Tests`.Unit {
         #expect(output == input)
     }
 }
+
+extension `Snapshot.Redaction+JSON Tests`.Unit {
+    @Test(arguments: [
+        ("a", #"{"a":"X","b":[1,{"c":true}]}"#),
+        ("b", #"{"a":null,"b":"X"}"#),
+        ("b.0", #"{"a":null,"b":["X",{"c":true}]}"#),
+        ("b.1", #"{"a":null,"b":[1,"X"]}"#),
+        ("b.1.c", #"{"a":null,"b":[1,{"c":"X"}]}"#),
+        ("b.2", #"{"a":null,"b":[1,{"c":true}]}"#),
+        ("b.-1", #"{"a":null,"b":[1,{"c":true}]}"#),
+        ("b.first", #"{"a":null,"b":[1,{"c":true}]}"#),
+        ("a.c", #"{"a":null,"b":[1,{"c":true}]}"#),
+        ("", #""X""#),
+    ])
+    func `a path and the same glob replace one value and leave the rest`(path: Swift.String, expected: Swift.String) {
+        let input = #"{"b":[1,{"c":true}],"a":null}"#
+
+        #expect(Self.compact(Snapshot.Redaction<Swift.String>.json(path: path, replacement: "X").apply(input)) == expected)
+        #expect(Self.compact(Snapshot.Redaction<Swift.String>.json(glob: path, replacement: "X").apply(input)) == expected)
+    }
+
+    @Test(arguments: [
+        ("*", #"{"a":"X","b":"X"}"#),
+        ("*.*", #"{"a":null,"b":["X","X"]}"#),
+        ("b.*", #"{"a":null,"b":["X","X"]}"#),
+        ("*.*.c", #"{"a":null,"b":[1,{"c":"X"}]}"#),
+        ("**.c", #"{"a":null,"b":[1,{"c":"X"}]}"#),
+        ("**", #""X""#),
+        ("a.*", #"{"a":null,"b":[1,{"c":true}]}"#),
+    ])
+    func `a glob replaces every value it matches`(glob: Swift.String, expected: Swift.String) {
+        let redaction = Snapshot.Redaction<Swift.String>.json(glob: glob, replacement: "X")
+
+        #expect(Self.compact(redaction.apply(#"{"b":[1,{"c":true}],"a":null}"#)) == expected)
+        #expect(redaction.apply("{") == "{")
+    }
+
+    @Test(arguments: [
+        ("text", "word"), ("number", "1.5"), ("flag", "true"), ("nothing", "null"), ("list", "[1]"),
+    ])
+    func `a replacement by function gets the text of any value`(key: Swift.String, text: Swift.String) {
+        let redaction = Snapshot.Redaction<Swift.String>.json(path: key) { "<\($0)>" }
+        let output = redaction.apply(#"{"text":"word","number":1.5,"flag":true,"nothing":null,"list":[1]}"#)
+
+        #expect(output.contains("\"\(key)\": \"<\(text)>\""))
+        #expect(redaction.apply("{") == "{")
+    }
+
+    private static func compact(_ text: Swift.String) -> Swift.String {
+        text.filter { !$0.isWhitespace }
+    }
+}

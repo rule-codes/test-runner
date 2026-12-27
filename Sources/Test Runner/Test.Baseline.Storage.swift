@@ -9,10 +9,7 @@ extension Test.Baseline {
 
 extension Test.Baseline.Storage {
     public static func root() -> File.Path {
-        if let value = Environment.read("SWIFT_BENCHMARK_DIR"), !value.isEmpty {
-            return File.Path(stringLiteral: value)
-        }
-        return File.Path(stringLiteral: ".benchmarks")
+        Environment.read("SWIFT_BENCHMARK_DIR").flatMap { File.Path(checking: $0) } ?? ".benchmarks"
     }
 }
 
@@ -22,16 +19,7 @@ extension Test.Baseline.Storage {
         testID: Test.ID,
         fingerprint: Swift.String
     ) -> File.Path {
-        var result = root / File.Path.Component(unchecked: "\(testID.module)")
-
-        if let suite = testID.suite {
-            for component in suite.split(separator: ".") {
-                // swiftlint:disable:next shorthand_operator
-                result = result / File.Path.Component(unchecked: "\(component)")
-            }
-        }
-
-        return result / File.Path.Component(unchecked: "\(testID.name)") / File.Path.Component(unchecked: "\(fingerprint).json")
+        testID.directory(in: root) / File.Path.Component(escaping: "\(fingerprint).json")
     }
 
 }

@@ -221,4 +221,41 @@
             }
         }
     }
+
+    extension Test::Test.Snapshot.`Faceted Tests` {
+        @Test
+        func `a value that cannot be captured fails its test and writes no reference`() async throws {
+            let failing = Snapshot.Strategy<Double, Swift.String>.json
+            let facets = Snapshot.Faceted<Double, Swift.String>(primary: .description(), facets: [.init(name: "json", strategy: failing)])
+            try await File.Directory.temporary { dir async throws in
+                let file = File.Path(stringLiteral: Swift.String(dir.path / "FailingTests.swift"))
+                func message(_ run: () async -> Test::Test.Expectation) async -> Swift.String {
+                    await Test::Test.Expectation.Collector.with(.init()) { () async -> Test::Test.Expectation in await run() }.failure?.message.plain ?? ""
+                }
+
+                let inline = await message { await snapshot(as: failing, record: .all, { Double.nan }, filePath: file) }
+                let bytes = await message {
+                    await snapshot(
+                        as: Snapshot.Strategy<Double, [UInt8]>(suffix: "bin", representation: .bytes, comparison: .equality()) {
+                            (_: Double) throws(Snapshot.Error) -> [UInt8] in throw Snapshot.Error("none")
+                        },
+                        named: "n",
+                        record: .all,
+                        { 1 },
+                        filePath: file
+                    )
+                }
+                let primary = await message {
+                    await snapshot(of: Double.nan, as: .init(primary: failing, facets: []), record: .all, filePath: file)
+                }
+                let facet = await message { await snapshot(of: Double.nan, as: facets, record: .all, filePath: file) }
+
+                #expect(inline.hasPrefix("Failed to capture snapshot: Double could not be written as JSON"))
+                #expect(bytes == "Failed to capture snapshot: none")
+                #expect(primary.hasPrefix("[primary] Failed to capture snapshot: "))
+                #expect(facet.hasPrefix("[json] Failed to capture snapshot: "))
+                #expect(!File(dir.path / ".snapshots" / "n.bin").stat.exists)
+            }
+        }
+    }
 #endif

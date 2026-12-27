@@ -1,3 +1,4 @@
+import Cardinal
 import Test_Runner_Test_Support
 import Testing
 
@@ -42,5 +43,26 @@ extension Test::Test.Environment.`Environment Tests`.Unit {
     func `fingerprint Contains Optimization`() {
         let env = Test::Test.Environment.capture()
         #expect(env.fingerprint.contains(env.optimization.rawValue))
+    }
+}
+
+extension Test::Test.Environment.`Environment Tests`.Unit {
+    @Test(arguments: [(false, false, "x-4c-debug"), (true, false, "x-4c-debug-nnbd"), (false, true, "x-4c-debug-sms"), (true, true, "x-4c-debug-nnbd-sms")])
+    func `the fingerprint names the features that are on`(nonsending: Bool, strict: Bool, expected: Swift.String) {
+        let environment = Test::Test.Environment(
+            architecture: "x",
+            processors: .init(physical: 4, logical: 8),
+            memoryBytes: 1,
+            version: .init(system: "o", swift: "6"),
+            optimization: .debug,
+            features: .init(nonisolatedNonsendingByDefault: nonsending, strictMemorySafety: strict)
+        )
+
+        #expect(environment.fingerprint == expected)
+    }
+
+    @Test
+    func `the current features are those this package is built with`() {
+        #expect(Test::Test.Environment.Features.current == .init(nonisolatedNonsendingByDefault: true, strictMemorySafety: true))
     }
 }

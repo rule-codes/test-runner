@@ -40,7 +40,7 @@ extension Test.Reporter.Envelope {
                 kind,
                 event.wall.map { Int($0.seconds) },
                 event.wall.map { Int($0.nanoseconds) },
-                event.monotonic.map(Test.Reporter.Record.nanoseconds),
+                event.monotonic.flatMap(Test.Reporter.Record.nanoseconds),
                 payload
             ),
             by: fields

@@ -33,12 +33,15 @@ extension Test.History.Record.Coder {
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Test.History.Record {
         let output = try object.parse(&input)
         let whole = output.0.rounded(.down)
+        guard let seconds = Int64(exactly: whole) else {
+            throw .typeMismatch(expected: "a time stamp in seconds", got: "\(output.0)")
+        }
         let id = output.1
         return Test.History.Record(
             timestamp: Time::Time.Instant(
                 _unchecked: (),
-                secondsSinceUnixEpoch: Int64(whole),
-                nanosecondFraction: Int32((output.0 - whole) * 1_000_000_000)
+                secondsSinceUnixEpoch: seconds,
+                nanosecondFraction: Int32(Swift.min((output.0 - whole) * 1_000_000_000, 999_999_999))
             ),
             test: Test.ID(
                 module: id.0,
@@ -47,8 +50,10 @@ extension Test.History.Record.Coder {
                 sourceLocation: Source.Location(fileID: "\(id.0)/history", filePath: nil, line: 0, column: 0)
             ),
             metric: Self.metric(output.2),
-            value: .seconds(output.3),
-            measurement: Test.Benchmark.Measurement(durations: output.4.map { .seconds($0) }),
+            value: try .init(measured: output.3),
+            measurement: Test.Benchmark.Measurement(
+                durations: try output.4.map { seconds throws(JSON.Error) in try .init(measured: seconds) }
+            ),
             environment: output.5,
             coefficientOfVariation: output.6,
             outliers: output.7.map { Cardinal(UInt(clamping: $0)) }
