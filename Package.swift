@@ -213,6 +213,8 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Snapshot", package: "snapshot"),
+                .product(name: "Console", package: "console"),
+                .product(name: "Path", package: "path"),
             ]
         ),
     ],
