@@ -85,7 +85,9 @@ extension Test.Plan.Registry {
         if var node = Test.Plan.node(at: position, in: tree) {
             passDown += node.modifiers
             node.traits = Test.Trait.Collection(modifiers: passDown)
-            _ = try? tree.update(at: position, node)
+            do {
+                _ = try tree.update(at: position, node)
+            } catch {}
         }
 
         tree.children(of: position)?.forEach { child in
