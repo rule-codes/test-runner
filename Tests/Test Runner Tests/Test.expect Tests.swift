@@ -61,7 +61,7 @@ func `an assertion that fails outside a run is one issue of Swift Testing, at it
         withKnownIssue {
             do { try assertion() } catch {}
         } matching: { issue in
-            issue.comments.contains { $0.rawValue.contains(message) } && issue.sourceLocation?.line == Int(clamping: line.underlying)
+            issue.comments.contains { "\($0)".contains(message) } && issue.sourceLocation?.line == Int(clamping: line.underlying)
         }
     }
 

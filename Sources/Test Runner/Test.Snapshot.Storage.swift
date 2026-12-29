@@ -24,11 +24,9 @@ extension Test.Snapshot.Storage {
             snapshotDir = snapshotDir / subdirectory
         }
 
-        guard let name else {
-            let cleanFunction = functionName(function)
-            return snapshotDir / File.Path.Component(escaping: "\(cleanFunction).\(counter).\(pathExtension)")
-        }
-        return snapshotDir / File.Path.Component(escaping: "\(name).\(pathExtension)")
+        let stem = name ?? "\(functionName(function)).\(counter)"
+        let file = pathExtension.isEmpty ? stem : "\(stem).\(pathExtension)"
+        return snapshotDir / File.Path.Component(escaping: file)
     }
 
     private static func functionName(_ function: Swift.String) -> Swift.String {

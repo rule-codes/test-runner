@@ -21,7 +21,7 @@ extension Test::Test.Reporter.`Terminal Tests` {
             registry.add(id: .stub("off"), modifiers: [.disabled("not today")]) {}
             _ = await Test::Test.Runner(reporter: .console).run(registry.finalize())
         }
-        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+        let output = Swift.String(printed: try #require(exit).standardOutputContent)
 
         #expect(output.contains("Test run started"))
         #expect(output.contains("passes"))
@@ -43,7 +43,7 @@ extension Test::Test.Reporter.`Terminal Tests` {
             for event in Self.events { await sink.send(event) }
             await sink.finish()
         }
-        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+        let output = Swift.String(printed: try #require(exit).standardOutputContent)
         let printed = try #require(output.firstRange(of: "Test run started"))
 
         #expect(
@@ -92,7 +92,7 @@ extension Test::Test.Reporter.`Terminal Tests` {
             await sink.send(.init(kind: .run.ended))
             await sink.finish()
         }
-        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+        let output = Swift.String(printed: try #require(exit).standardOutputContent)
 
         #expect(output.hasSuffix("\nTest run complete:\n  Passed:  0\n"))
     }
@@ -111,7 +111,7 @@ extension Test::Test.Reporter.`Terminal Tests` {
             }
             await sink.finish()
         }
-        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+        let output = Swift.String(printed: try #require(exit).standardOutputContent)
         let lines = output.split(separator: "\n").filter { $0.contains("]") }.map { $0.drop { $0 == " " } }
 
         #expect(
@@ -173,7 +173,7 @@ extension Test::Test.Reporter.`Terminal Tests` {
                 await Test::Test.Reporter.console.sink().send(.init(id: .stub("interrupted"), kind: .test.started))
                 raise(SIGKILL)
             }
-            let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+            let output = Swift.String(printed: try #require(exit).standardOutputContent)
 
             #expect(output.contains("▶ TestModule.interrupted\n"))
         }

@@ -279,17 +279,21 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
     @Test(.timeLimit(.minutes(1)))
     func `a reporter that cannot write says so once, and one without a file prints`() async throws {
         let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
-            let blocked = Test::Test.Reporter.json(to: "/dev/null/report.json").sink()
-            await blocked.send(.init(identifier: Self.id, kind: .attachmentRecorded, attachment: .init(name: "a", string: "x")))
-            await blocked.finish()
+            try await File.Directory.temporary { dir async throws in
+                let file = dir.path / "file"
+                try File(file).write.atomic("x")
+                let blocked = Test::Test.Reporter.json(to: file / "report.json").sink()
+                await blocked.send(.init(identifier: Self.id, kind: .attachmentRecorded, attachment: .init(name: "a", string: "x")))
+                await blocked.finish()
+            }
             let printing = Test::Test.Reporter.json().sink()
             await printing.send(.init(identifier: Self.id, kind: .attachmentRecorded, attachment: .init(name: "a", string: "x")))
             await printing.finish()
         }
-        let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+        let output = Swift.String(printed: try #require(exit).standardOutputContent)
         let record = #"{\#(Self.head)null,"kind":"attachmentRecorded","attachment_name":"a","attachment_type":"text/plain"}"#
 
-        #expect(output.split(separator: "warning: the test reporter could not write to /dev/null/", omittingEmptySubsequences: false).count == 2)
+        #expect(output.split(separator: "warning: the test reporter could not write to ", omittingEmptySubsequences: false).count == 2)
         #expect(output.hasSuffix("{\"events\":[\n\(record)\n]}\n"))
     }
 
@@ -328,13 +332,19 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
     @Test(.timeLimit(.minutes(1)))
     func `a report that cannot be begun is warned about by its path`() async throws {
         let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
-            let sink = Test::Test.Reporter.structured(to: "/dev/null/report.jsonl").sink()
-            await sink.send(.init(kind: .run.started))
-            await sink.finish()
+            try await File.Directory.temporary { dir async throws in
+                let file = dir.path / "file"
+                try File(file).write.atomic("x")
+                let sink = Test::Test.Reporter.structured(to: file / "report.jsonl").sink()
+                await sink.send(.init(kind: .run.started))
+                await sink.finish()
+            }
         }
         let output = Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self)
+        let blocked: File.Path = "file"
 
-        #expect(output.contains("warning: the test reporter could not write to /dev/null/report.jsonl: "))
+        #expect(output.contains("warning: the test reporter could not write to "))
+        #expect(output.contains("\(blocked / "report.jsonl"): "))
     }
 
     @Test(.timeLimit(.minutes(1)))

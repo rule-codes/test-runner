@@ -71,3 +71,9 @@ extension Source.Location {
         .init(fileID: "TestModule/Stub.swift", line: line, column: column)
     }
 }
+
+extension Swift.String {
+    public init(printed bytes: [UInt8]) {
+        self = Swift.String(decoding: bytes, as: UTF8.self).replacing("\r\n", with: "\n")
+    }
+}

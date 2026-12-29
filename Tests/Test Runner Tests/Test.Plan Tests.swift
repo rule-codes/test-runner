@@ -116,6 +116,7 @@ extension Test::Test.Plan.`Plan Tests`.Unit {
 
         #expect(plan.filter(tags: tags(["fast", "smoke"])).entries.map(\.id.name).sorted() == ["both", "one"])
         #expect(plan.filter(tags: tags(["slow"])).entries.map(\.id.name) == ["other"])
-        #expect(plan.filter(tags: tags([])).isEmpty)
+        let untagged = plan.filter(tags: tags([]))
+        #expect(untagged.isEmpty)
     }
 }

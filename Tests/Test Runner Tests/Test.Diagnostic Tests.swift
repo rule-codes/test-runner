@@ -345,7 +345,7 @@ extension `Test.Diagnostic Tests`.Test.Unit {
             ])
             Test::Test.Diagnostic.summary([`Test.Diagnostic Tests`.Test.diagnostic(name: .init(test: "a", qualified: "a"), seconds: [1])])
         }
-        let output = ECMA.`48`.Control.stripping(Swift.String(decoding: try #require(exit).standardOutputContent, as: UTF8.self))
+        let output = ECMA.`48`.Control.stripping(Swift.String(printed: try #require(exit).standardOutputContent))
         #expect(
             output.hasSuffix(
                 """

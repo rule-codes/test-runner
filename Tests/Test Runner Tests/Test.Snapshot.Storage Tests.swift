@@ -135,18 +135,20 @@ extension Test::Test.Snapshot.Storage.`Storage Tests`.`Edge Case` {
 
     @Test
     func `each error says what failed, where and why`() {
-        #expect("\(Test::Test.Snapshot.Storage.Error.readFailed(path: "/p", underlying: "u"))" == "Failed to read snapshot at '/p': u")
-        #expect("\(Test::Test.Snapshot.Storage.Error.writeFailed(path: "/p", underlying: "u"))" == "Failed to write snapshot to '/p': u")
+        let path: File.Path = "/p"
+
+        #expect("\(Test::Test.Snapshot.Storage.Error.readFailed(path: path, underlying: "u"))" == "Failed to read snapshot at '\(path)': u")
+        #expect("\(Test::Test.Snapshot.Storage.Error.writeFailed(path: path, underlying: "u"))" == "Failed to write snapshot to '\(path)': u")
         #expect(
-            "\(Test::Test.Snapshot.Storage.Error.directoryCreationFailed(path: "/p", underlying: "u"))" == "Failed to create snapshot directory '/p': u"
+            "\(Test::Test.Snapshot.Storage.Error.directoryCreationFailed(path: path, underlying: "u"))" == "Failed to create snapshot directory '\(path)': u"
         )
-        #expect("\(Test::Test.Baseline.Storage.Error.readFailed(path: "/p", underlying: "u"))" == "Failed to read baseline at '/p': u")
-        #expect("\(Test::Test.Baseline.Storage.Error.writeFailed(path: "/p", underlying: "u"))" == "Failed to write baseline to '/p': u")
+        #expect("\(Test::Test.Baseline.Storage.Error.readFailed(path: path, underlying: "u"))" == "Failed to read baseline at '\(path)': u")
+        #expect("\(Test::Test.Baseline.Storage.Error.writeFailed(path: path, underlying: "u"))" == "Failed to write baseline to '\(path)': u")
         #expect(
-            "\(Test::Test.Baseline.Storage.Error.directoryCreationFailed(path: "/p", underlying: "u"))" == "Failed to create baseline directory '/p': u"
+            "\(Test::Test.Baseline.Storage.Error.directoryCreationFailed(path: path, underlying: "u"))" == "Failed to create baseline directory '\(path)': u"
         )
         #expect(
-            "\(Test::Test.Baseline.Storage.Error.baselineMissing(path: "/p"))" == "No baseline exists at '/p' and recording mode is 'never'"
+            "\(Test::Test.Baseline.Storage.Error.baselineMissing(path: path))" == "No baseline exists at '\(path)' and recording mode is 'never'"
         )
     }
 }

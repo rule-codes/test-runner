@@ -200,7 +200,7 @@
                 }
 
                 #expect(await check("one", summary, .all) == nil)
-                #expect(try Self.text(at: dir.path / ".snapshots" / "word.") == "one")
+                #expect(try Self.text(at: dir.path / ".snapshots" / "word") == "one")
                 #expect(await check("two", tolerant) == nil)
                 #expect(attachments.drain().isEmpty)
                 #expect(await check("two", unreadable)?.hasPrefix("Failed to deserialize reference snapshot at: ") == true)
