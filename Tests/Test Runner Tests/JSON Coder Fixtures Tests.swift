@@ -5,8 +5,7 @@ import Time
 
 extension JSON {
     static func text<Value: JSON.Coded>(_ value: Value) throws(JSON.Error) -> Swift::String {
-        var bytes: [UInt8] = []
-        try Value.coder.serialize(value, into: &bytes)
+        let bytes: [Byte] = try Value.coder.serialize(value)
         return Swift::String(decoding: bytes, as: UTF8.self)
     }
 }

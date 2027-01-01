@@ -16,6 +16,10 @@ extension `Snapshot.Strategy+JSON Tests` {
         static var coder: Coder { Coder() }
 
         struct Coder: JSON.Coding, Sendable {
+            typealias Input = JSON.Span.Stream
+            typealias Output = Point
+            typealias Failure = JSON.Error
+
             let object = JSON.Object(
                 JSON.Member("x", JSON.Number<Int>()),
                 JSON.Member("y", JSON.Number<Int>())
@@ -28,7 +32,7 @@ extension `Snapshot.Strategy+JSON Tests` {
                 return Point(x: x, y: y)
             }
 
-            func serialize(_ output: Point, into buffer: inout [UInt8]) throws(JSON.Error) {
+            func serialize(_ output: Point, into buffer: inout Self.Buffer) throws(JSON.Error) {
                 try object.serialize((output.x, output.y), into: &buffer)
             }
         }

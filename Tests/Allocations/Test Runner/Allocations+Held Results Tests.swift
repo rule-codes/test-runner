@@ -77,7 +77,7 @@
         @Test
         func `Test.Complexity.Baseline.Coder.serialize(_:into:) by hand`() {
             Self.record("Test.Complexity.Baseline.Coder.serialize(_:into:)", expected: 4) {
-                var buffer: [UInt8] = []
+                var buffer: Test::Test.Complexity.Baseline.Coder.Buffer = []
                 do { try Test::Test.Complexity.Baseline.coder.serialize(Self.heldBaseline, into: &buffer) } catch {}
                 Benchmark.consume(buffer)
             }
@@ -86,7 +86,7 @@
         @Test
         func `Test.Environment.Coder.serialize(_:into:) by hand`() {
             Self.record("Test.Environment.Coder.serialize(_:into:)", expected: 7) {
-                var buffer: [UInt8] = []
+                var buffer: Test::Test.Environment.Coder.Buffer = []
                 do { try Test::Test.Environment.coder.serialize(Self.heldEnvironment, into: &buffer) } catch {}
                 Benchmark.consume(buffer)
             }

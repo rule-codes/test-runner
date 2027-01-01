@@ -27,6 +27,10 @@ extension Test.Environment {
 }
 
 extension Test.Environment.Coder {
+    public typealias Input = JSON.Span.Stream
+    public typealias Output = Test.Environment
+    public typealias Failure = JSON.Error
+
     public var shape: JSON.Shape { object.shape }
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Test.Environment {
@@ -47,7 +51,7 @@ extension Test.Environment.Coder {
         )
     }
 
-    public func serialize(_ output: borrowing Test.Environment, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing Test.Environment, into buffer: inout Self.Buffer) throws(JSON.Error) {
         guard let memory = Int(exactly: output.memoryBytes) else {
             throw .typeMismatch(expected: "memory capacity as a JSON integer", got: "\(output.memoryBytes)")
         }

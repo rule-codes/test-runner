@@ -28,6 +28,10 @@ extension Test.History.Record {
 }
 
 extension Test.History.Record.Coder {
+    public typealias Input = JSON.Span.Stream
+    public typealias Output = Test.History.Record
+    public typealias Failure = JSON.Error
+
     public var shape: JSON.Shape { object.shape }
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Test.History.Record {
@@ -60,7 +64,7 @@ extension Test.History.Record.Coder {
         )
     }
 
-    public func serialize(_ output: borrowing Test.History.Record, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing Test.History.Record, into buffer: inout Self.Buffer) throws(JSON.Error) {
         let seconds = Double(output.timestamp.seconds) + Double(output.timestamp.nanoseconds) / 1_000_000_000
         try object.serialize(
             (

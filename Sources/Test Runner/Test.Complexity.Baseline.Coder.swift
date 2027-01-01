@@ -14,6 +14,10 @@ extension Test.Complexity.Baseline {
 }
 
 extension Test.Complexity.Baseline.Coder {
+    public typealias Input = JSON.Span.Stream
+    public typealias Output = Test.Complexity.Baseline
+    public typealias Failure = JSON.Error
+
     public var shape: JSON.Shape { object.shape }
 
     public func parse(_ input: inout JSON.Span.Stream) throws(JSON.Error) -> Test.Complexity.Baseline {
@@ -26,7 +30,7 @@ extension Test.Complexity.Baseline.Coder {
         )
     }
 
-    public func serialize(_ output: borrowing Test.Complexity.Baseline, into buffer: inout [UInt8]) throws(JSON.Error) {
+    public func serialize(_ output: borrowing Test.Complexity.Baseline, into buffer: inout Self.Buffer) throws(JSON.Error) {
         try object.serialize(
             (output.complexity?.description, output.exponent, output.confidence.description, output.rSquared),
             into: &buffer

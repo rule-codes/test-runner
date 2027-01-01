@@ -53,9 +53,9 @@ extension Test.Reporter.Record {
     }
 
     static func text<Coder: JSON.Coding>(_ output: Coder.Output, by coder: Coder) -> Swift.String {
-        var bytes: [UInt8] = []
+        let bytes: [Byte]
         do throws(JSON.Error) {
-            try coder.serialize(output, into: &bytes)
+            bytes = try coder.serialize(output)
         } catch {
             preconditionFailure("a report record holds a value that JSON cannot write: \(error)")
         }

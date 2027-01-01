@@ -36,27 +36,16 @@
         private static let failed = Test::Test.Requirement.Failed(message: "a", sourceLocation: Self.location)
         private static let event = Test::Test.Event(kind: .run.started)
 
-        private static func bytes(_ serialize: (inout [UInt8]) throws(JSON.Error) -> Void) -> [Byte] {
-            var buffer: [UInt8] = []
-            do { try serialize(&buffer) } catch {}
-            return buffer.map { Byte(bitPattern: $0) }
+        private static func bytes<Value: JSON.Coded>(_ value: Value) -> [Byte] {
+            do throws(JSON.Error) { return try Value.coder.serialize(value) } catch { return [] }
         }
 
-        private static let measurementJSON = Self.bytes { buffer throws(JSON.Error) in
-            try Test::Test.Benchmark.Measurement.coder.serialize(Self.measurement, into: &buffer)
-        }
-        private static let environmentJSON = Self.bytes { buffer throws(JSON.Error) in
-            try Test::Test.Environment.coder.serialize(Self.environment, into: &buffer)
-        }
-        private static let recordJSON = Self.bytes { buffer throws(JSON.Error) in
-            try Test::Test.History.Record.coder.serialize(Self.record, into: &buffer)
-        }
-        private static let baselineJSON = Self.bytes { buffer throws(JSON.Error) in
-            try Test::Test.Complexity.Baseline.coder.serialize(
-                Test::Test.Complexity.Baseline(complexity: .linear, exponent: 1, confidence: .high, rSquared: nil),
-                into: &buffer
-            )
-        }
+        private static let measurementJSON = Self.bytes(Self.measurement)
+        private static let environmentJSON = Self.bytes(Self.environment)
+        private static let recordJSON = Self.bytes(Self.record)
+        private static let baselineJSON = Self.bytes(
+            Test::Test.Complexity.Baseline(complexity: .linear, exponent: 1, confidence: .high, rSquared: nil)
+        )
 
         @Test
         func `Test.Baseline.Storage.path by hand`() {
@@ -84,7 +73,7 @@
         @Test
         func `Test.Benchmark.Measurement.Coder.serialize(_:into:) by hand`() {
             Self.record("Test.Benchmark.Measurement.Coder.serialize(_:into:)", expected: 4) {
-                var buffer: [UInt8] = []
+                var buffer: Test::Test.Benchmark.Measurement.Coder.Buffer = []
                 do { try Test::Test.Benchmark.Measurement.coder.serialize(Self.measurement, into: &buffer) } catch {}
                 Benchmark.consume(buffer)
             }
@@ -120,7 +109,7 @@
         @Test
         func `Test.History.Record.Coder.serialize(_:into:) by hand`() {
             Self.record("Test.History.Record.Coder.serialize(_:into:)", expected: 16) {
-                var buffer: [UInt8] = []
+                var buffer: Test::Test.History.Record.Coder.Buffer = []
                 do { try Test::Test.History.Record.coder.serialize(Self.record, into: &buffer) } catch {}
                 Benchmark.consume(buffer)
             }

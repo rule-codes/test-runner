@@ -62,8 +62,7 @@ extension Test::Test.Benchmark.Measurement.`Measurement Tests`.JSON {
     static func roundtrip(
         _ original: Test::Test.Benchmark.Measurement
     ) throws -> Test::Test.Benchmark.Measurement {
-        var bytes: [UInt8] = []
-        try Test::Test.Benchmark.Measurement.coder.serialize(original, into: &bytes)
+        let bytes: [Byte] = try Test::Test.Benchmark.Measurement.coder.serialize(original)
         return try Test::Test.Benchmark.Measurement.coder.parse(Swift.String(decoding: bytes, as: UTF8.self))
     }
 }
