@@ -4,13 +4,11 @@ import Test_Runner
 import Testing
 
 extension `Test.Complexity Tests` {
-    @Suite(.serialized)
-    struct Smoke {
-        @Suite(.serialized) struct Performance {}
-    }
+    @Suite
+    struct Smoke {}
 }
 
-extension `Test.Complexity Tests`.Smoke.Performance {
+extension `Test.Complexity Tests`.Smoke {
 
     @Test
     func `array sort is no worse than quadratic`() {
