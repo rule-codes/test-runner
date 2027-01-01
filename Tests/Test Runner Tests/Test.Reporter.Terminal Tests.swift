@@ -1,4 +1,5 @@
 import Environment
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 
@@ -7,7 +8,7 @@ import Testing
 #endif
 
 extension Test::Test.Reporter {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Terminal Tests` {}
 }
 

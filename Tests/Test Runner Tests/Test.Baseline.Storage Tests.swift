@@ -1,4 +1,5 @@
 import Environment
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 
@@ -66,7 +67,7 @@ extension `Test.Baseline.Storage Tests`.Test.Unit {
         #expect(Swift.String(path).hasSuffix("arm64-10c-debug-nnbd-sms.json"))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `save and load roundtrip preserves durations`() throws {
         let measurement = Test::Test.Benchmark.Measurement(durations: [
             .seconds(1), .seconds(2), .seconds(3),
@@ -89,7 +90,7 @@ extension `Test.Baseline.Storage Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `save creates parent directories`() throws {
         let measurement = Test::Test.Benchmark.Measurement(durations: [.seconds(1)])
 
@@ -152,7 +153,7 @@ extension `Test.Baseline.Storage Tests`.Test.`Edge Case` {
         #expect(history.hasSuffix("/\(folder)/fp.jsonl"))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a baseline that is no JSON is no baseline, and one with a duration out of range neither`() throws {
         try File.Directory.temporary { directory in
             let path = directory.path / "fp.json"
@@ -164,7 +165,7 @@ extension `Test.Baseline.Storage Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the root is the folder the environment names, and else the default`() async {
         await #expect(processExitsWith: .success) {
             precondition(Test::Test.Baseline.Storage.root() == ".benchmarks")
@@ -177,7 +178,7 @@ extension `Test.Baseline.Storage Tests`.Test.`Edge Case` {
 }
 
 extension `Test.Baseline.Storage Tests`.Test.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a baseline in the place of a folder is not written and says where`() throws {
         try File.Directory.temporary { directory in
             let error = #expect(throws: Test::Test.Baseline.Storage.Error.self) {

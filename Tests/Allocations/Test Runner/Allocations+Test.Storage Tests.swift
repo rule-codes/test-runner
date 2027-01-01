@@ -276,7 +276,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Test.Reporter.Sink.send(_:) by hand`() {
             Self.record("Test.Reporter.Sink.send(_:)", expected: 2) {
                 let sink = Test::Test.Reporter.Sink(Discard())
@@ -300,7 +300,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Test.Reporter.Sink.Sender.send(_:) by hand`() {
             Self.record("Test.Reporter.Sink.Sender.send(_:)", expected: 2) {
                 let sink = Test::Test.Reporter.Sink(Discard())

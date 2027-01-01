@@ -1,6 +1,7 @@
 #if SwiftSyntax
     import File_System
     import Path
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Test_Runner_Inline_Snapshot
     import Test_Runner_Test_Support
@@ -23,7 +24,7 @@
 
     extension Test::Test.Snapshot.Inline.`Inline Tests`.Unit {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `snapshot registers passing expectation with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             _ = await Test::Test.Expectation.Collector.with(collector) {
@@ -36,7 +37,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `snapshot registers failing expectation with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             _ = await Test::Test.Expectation.Collector.with(collector) {
@@ -49,7 +50,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `snapshot registers multiple expectations with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             await Test::Test.Expectation.Collector.with(collector) {
@@ -66,7 +67,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `async snapshot registers with collector`() async {
             let collector = Test::Test.Expectation.Collector()
             await Test::Test.Expectation.Collector.with(collector) {
@@ -101,7 +102,7 @@
             #expect(state.drain().isEmpty)
         }
 
-        @Test(.timeLimit(.minutes(5)))
+        @Test(.hang)
         func `the process writes what its inline snapshots recorded when it ends`() async throws {
             try await File.Directory.temporary { dir async throws in
                 let path = dir.path / "Sample.swift"
@@ -129,7 +130,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(5)))
+        @Test(.hang)
         func `a source that is gone when the process ends is a warning`() async throws {
             let ended = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
                 await Test::Test.Expectation.Collector.with(.init()) {

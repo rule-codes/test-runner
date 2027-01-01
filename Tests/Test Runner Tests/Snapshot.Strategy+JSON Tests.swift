@@ -2,6 +2,7 @@ import File_System
 import JSON
 import JSON_Schema
 import Snapshot
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 
@@ -33,7 +34,7 @@ extension `Snapshot.Strategy+JSON Tests` {
         }
     }
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct Test {
         static let value = JSON.object([("b", .number(2)), ("a", .number(1))])
     }

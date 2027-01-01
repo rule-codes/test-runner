@@ -1,4 +1,5 @@
 import Environment
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 
@@ -27,7 +28,7 @@ extension `Test.Baseline.Recording Tests`.Test.Unit {
 }
 
 extension `Test.Baseline.Recording Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the environment chooses the mode in any case of letters`() async {
         await #expect(processExitsWith: .success) {
             for (value, mode) in [("ALL", .all), ("never", .never), ("other", .normal)] as [(Swift.String, Test::Test.Baseline.Recording)] {

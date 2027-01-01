@@ -1,5 +1,6 @@
 #if SwiftSyntax
     import File_System
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Test_Runner_Inline_Snapshot
     import Test_Runner_Test_Support
@@ -14,7 +15,7 @@
 
     extension Test::Test.Snapshot.`Snapshot Tests`.Unit {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `snapshot registers passing expectation with collector`() async throws {
             try await File.Directory.temporary { directory async throws in
                 let collector = Test::Test.Expectation.Collector()
@@ -36,7 +37,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `snapshot registers failing expectation with collector`() async throws {
             try await File.Directory.temporary { directory async throws in
                 let collector = Test::Test.Expectation.Collector()
@@ -58,7 +59,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `snapshot registers multiple expectations with collector`() async throws {
             try await File.Directory.temporary { directory async throws in
                 let collector = Test::Test.Expectation.Collector()
@@ -89,7 +90,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `record all passes for an inline snapshot as it does for a file-backed one`() async throws {
             try await File.Directory.temporary { directory async throws in
                 let collector = Test::Test.Expectation.Collector()
@@ -120,7 +121,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a missing inline snapshot is recorded and passes as a missing file-backed one does`() async throws {
             try await File.Directory.temporary { directory async throws in
                 let collector = Test::Test.Expectation.Collector()
@@ -141,7 +142,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a non-String file-backed snapshot is stored under the configured subdirectory`() async throws {
             try await File.Directory.temporary { directory async throws in
                 let filePath = directory.path / "SnapshotSubdirectory.swift"

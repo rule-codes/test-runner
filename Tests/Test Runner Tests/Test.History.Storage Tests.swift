@@ -1,5 +1,6 @@
 import Environment
 import JSON
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 import Time
@@ -54,7 +55,7 @@ extension `Test.History.Storage Tests`.Test.Unit {
         #expect(str.contains("Inner"))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `append and load roundtrip preserves records`() throws {
         let id = Test::Test.ID.stub("benchTest", module: "Mod")
         let measurement = Test::Test.Benchmark.Measurement(durations: [
@@ -92,7 +93,7 @@ extension `Test.History.Storage Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `append accumulates multiple records`() throws {
         let id = Test::Test.ID.stub("t", module: "M")
         let environment = Test::Test.Environment.capture()
@@ -127,7 +128,7 @@ extension `Test.History.Storage Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `append creates parent directories`() throws {
         let id = Test::Test.ID.stub("t", module: "Deep")
         let environment = Test::Test.Environment.capture()
@@ -206,7 +207,7 @@ extension `Test.History.Storage Tests`.Test.`Edge Case` {
         )
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the environment turns the history off and bounds it`() async {
         await #expect(processExitsWith: .success) {
             precondition(Test::Test.History.Storage.isEnabled)
@@ -222,7 +223,7 @@ extension `Test.History.Storage Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a bounded history keeps the records with the latest time stamps, in order`() async {
         await #expect(processExitsWith: .success) {
             try Environment.write("SWIFT_BENCHMARK_HISTORY_MAX", to: "2")
@@ -244,7 +245,7 @@ extension `Test.History.Storage Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a line that holds no record is passed over`() throws {
         try File.Directory.temporary { directory in
             let path = directory.path / "h.jsonl"
@@ -256,7 +257,7 @@ extension `Test.History.Storage Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a record that cannot be stored gives an error that names the path`() async throws {
         try File.Directory.temporary { directory in
             let file = directory.path / "file"
@@ -278,7 +279,7 @@ extension `Test.History.Storage Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a record that has no JSON is not stored`() throws {
         let record = Test::Test.History.Record(
             timestamp: .init(secondsSinceUnixEpoch: 1),
@@ -298,7 +299,7 @@ extension `Test.History.Storage Tests`.Test.`Edge Case` {
 
 #if os(Linux)
     extension `Test.History.Storage Tests`.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a history whose path leaves no room for a shorter copy beside it keeps every record`() async {
             await #expect(processExitsWith: .success) {
                 try Environment.write("SWIFT_BENCHMARK_HISTORY_MAX", to: "1")

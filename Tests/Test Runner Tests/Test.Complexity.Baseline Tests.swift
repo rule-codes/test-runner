@@ -1,4 +1,5 @@
 import JSON
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 
@@ -355,7 +356,7 @@ extension `Test.Complexity.Baseline Tests`.Test.Unit {
         #expect(SUT.Complexity.Baseline.path(root: "/base", key: "sort") == "/base/complexity/sort.json")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a saved baseline is read back, and what is no baseline is none`() throws {
         try File.Directory.temporary { directory in
             let path = SUT.Complexity.Baseline.path(root: directory.path / "new", key: "sort")
@@ -369,7 +370,7 @@ extension `Test.Complexity.Baseline Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a baseline that cannot be written says where`() throws {
         try File.Directory.temporary { directory in
             let file = directory.path / "file"

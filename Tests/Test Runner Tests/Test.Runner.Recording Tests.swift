@@ -1,4 +1,5 @@
 import File_System
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Dependency
 import Test_Runner_Test_Support
 import Testing
@@ -10,7 +11,7 @@ import Testing
 #endif
 
 extension Test::Test.Runner {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Recording Tests` {}
 }
 

@@ -1,11 +1,12 @@
 import Environment
 import File_System
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Test_Runner_Test_Support
 import Testing
 
 extension Test::Test.Runner {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Timed Tests` {}
 }
 

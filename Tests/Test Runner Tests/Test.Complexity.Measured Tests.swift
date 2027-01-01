@@ -2,13 +2,14 @@ import Environment
 import File_System
 import JSON
 import JSON_Schema
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 
 @testable import Test_Runner
 
 extension Test::Test.Complexity {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Measured Tests` {
         static func schema(_ shape: JSON.Shape, accepts text: Swift.String) throws -> Bool {
             try `Test.Reporter.Schema Tests`.Test.Unit.schema(of: shape).validate(JSON.parse(text).value).isEmpty
@@ -95,7 +96,7 @@ extension Test::Test.Complexity.`Measured Tests` {
         #expect(runs == [1, 1, 1, 1, 1, 2, 2, 2, 2, 2])
     }
 
-    @Test
+    @Test(.bug("https://github.com/rule-codes/Issues/issues/430"))
     func `the time of an operation is measured`() async {
         func tick() {
             let start = ContinuousClock.now

@@ -1,12 +1,13 @@
 import Console
 import JSON
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 
 enum `Test.Diagnostic Tests` {}
 
 extension `Test.Diagnostic Tests` {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct Test {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}

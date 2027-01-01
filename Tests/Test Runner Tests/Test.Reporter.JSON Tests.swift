@@ -1,5 +1,6 @@
 import File_System
 import JSON
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 import Time
@@ -60,7 +61,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
 
 extension `Test.Reporter.JSON Tests`.Test.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the JSON reporter writes each event before the run finishes`() async throws {
         try await File.Directory.temporary { dir async throws in
             let path = dir.path / "report.json"
@@ -89,7 +90,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the JSON reporter writes an empty events array when nothing was sent`() async throws {
         try await File.Directory.temporary { dir async throws in
             let path = dir.path / "report.json"
@@ -100,7 +101,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the structured reporter writes each record before the run finishes`() async throws {
         try await File.Directory.temporary { dir async throws in
             let path = dir.path / "report.jsonl"
@@ -117,7 +118,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an attachment is written to its own file named after its event and the record refers to it`() async throws {
         try await File.Directory.temporary { dir async throws in
             let path = dir.path / "report.jsonl"
@@ -183,7 +184,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         )
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the structured reporter writes the exact record of each event and leaves out an event without its content`() async throws {
         let location = Source.Location(fileID: "M/F.swift", line: 12, column: Text.Line.Column(_unchecked: Cardinal(UInt.max)))
         let expression = Test::Test.Expression(id: 1, code: "a", sourceLocation: location)
@@ -248,7 +249,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
     }
 
     @Test(
-        .timeLimit(.minutes(1)),
+        .hang,
         arguments: [
             ("a.txt", ".txt"), ("a.tar.gz", ".gz"), ("a", ""), (".hidden", ""), ("a.", ""), ("a.b/c", ""),
         ]
@@ -265,7 +266,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an attachment whose extension no file can have still gets a file`() async throws {
         try await File.Directory.temporary { dir async throws in
             let sink = Test::Test.Reporter.json(to: dir.path / "report.json").sink()
@@ -276,7 +277,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a reporter that cannot write says so once, and one without a file prints`() async throws {
         let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
             try await File.Directory.temporary { dir async throws in
@@ -297,7 +298,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         #expect(output.hasSuffix("{\"events\":[\n\(record)\n]}\n"))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a file that can no longer be written is warned about`() async throws {
         let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
             try await File.Directory.temporary { dir async throws in
@@ -317,7 +318,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
 }
 
 extension `Test.Reporter.JSON Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a report takes the place of an older one`() async throws {
         try await File.Directory.temporary { dir async throws in
             let path = dir.path / "report.json"
@@ -329,7 +330,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a report that cannot be begun is warned about by its path`() async throws {
         let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
             try await File.Directory.temporary { dir async throws in
@@ -347,7 +348,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
         #expect(output.contains("\(blocked / "report.jsonl"): "))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `an attachment that cannot be written is warned about by its path and leaves the report whole`() async throws {
         let exit = await #expect(processExitsWith: .success, observing: [\.standardOutputContent]) {
             try await File.Directory.temporary { dir async throws in

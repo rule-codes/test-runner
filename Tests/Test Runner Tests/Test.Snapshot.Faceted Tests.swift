@@ -4,10 +4,11 @@
     import Test_Runner_Dependency
     import Test_Runner_Inline_Snapshot
     import Test_Runner_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension Test::Test.Snapshot {
-        @Suite(.timeLimit(.minutes(1)))
+        @Suite(.hang)
         struct `Faceted Tests` {
             static let faceted = Snapshot.Faceted<Swift.String, Swift.String>(
                 primary: .lines,

@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Test_Runner_Dependency
 import Test_Runner_Test_Support
@@ -7,7 +8,7 @@ import Time
 @testable import Test_Runner
 
 extension Test::Test.Runner {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang, .bug("https://github.com/rule-codes/Issues/issues/430"))
     struct `Trait Tests` {
         private final class Occupancy: Sendable {
             // SAFETY: a Mutex, not an actor: it guards only short updates of this record, none across an await.
@@ -60,7 +61,9 @@ extension Test::Test.Runner.`Trait Tests` {
             id: .stub("slow"),
             modifiers: [.time(limit: .milliseconds(10))],
             body: .async { () async throws(Test::Test.Body.Error) in
-                do { try await Task.sleep(for: .seconds(30)) } catch {}
+                let never = AsyncStream<Void>.makeStream()
+                for await _ in never.stream {}
+                withExtendedLifetime(never.continuation) {}
             }
         )
         registry.add(id: .stub("quick"), modifiers: [.time(limit: .seconds(30)), .exclusive]) { expect(true) }

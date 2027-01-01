@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Test_Runner_Test_Support
 import Testing
@@ -10,7 +11,7 @@ struct `Serialized Tests` {
         let started = Mutex<[Int]>([])
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     @MainActor
     func `tasks enqueued during the operation run in the order they were made`() async {
         let order = Order()

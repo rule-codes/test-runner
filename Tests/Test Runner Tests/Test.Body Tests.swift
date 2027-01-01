@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 
@@ -24,7 +25,7 @@ extension Test::Test.Body.`Body Tests`.Unit {
         #expect(!body.isSync)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `sync body run succeeds`() async throws {
         let body = Test::Test.Body.sync {}
         do throws(Test::Test.Body.Error) {
@@ -34,7 +35,7 @@ extension Test::Test.Body.`Body Tests`.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `async body run succeeds`() async throws {
         let body = Test::Test.Body.async {}
         do throws(Test::Test.Body.Error) {
@@ -44,7 +45,7 @@ extension Test::Test.Body.`Body Tests`.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `sync body catches thrown error`() async {
         struct TestError: Swift.Error, Swift.CustomStringConvertible {
             var description: Swift.String { "test failure" }
@@ -64,7 +65,7 @@ extension Test::Test.Body.`Body Tests`.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `async body catches thrown error`() async {
         struct TestError: Swift.Error, Swift.CustomStringConvertible {
             var description: Swift.String { "async failure" }
@@ -86,7 +87,7 @@ extension Test::Test.Body.`Body Tests`.Unit {
 }
 
 extension Test::Test.Body.`Body Tests`.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `caught error stores type and description`() async {
         struct SpecificError: Swift.Error, Swift.CustomStringConvertible {
             let detail: Swift.String

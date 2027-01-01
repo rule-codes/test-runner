@@ -1,4 +1,5 @@
 import File_System
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Dependency
 import Test_Runner_Test_Support
 import Testing
@@ -6,7 +7,7 @@ import Testing
 extension Test::Test.Runner {
     @Suite
     struct `Runner Tests` {
-        @Suite(.timeLimit(.minutes(1))) struct Integration {}
+        @Suite(.hang) struct Integration {}
     }
 }
 

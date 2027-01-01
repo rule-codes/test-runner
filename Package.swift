@@ -215,6 +215,7 @@ let package = Package(
                 .product(name: "Snapshot", package: "snapshot"),
                 .product(name: "Console", package: "console"),
                 .product(name: "Path", package: "path"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ],

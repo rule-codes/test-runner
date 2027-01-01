@@ -1,6 +1,7 @@
 import File_System
 import JSON
 import JSON_Schema
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 import Time
@@ -18,7 +19,7 @@ extension `Test.Reporter.Schema Tests` {
 
 extension `Test.Reporter.Schema Tests`.Test.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the document of the JSON reporter keeps to its schema`() async throws {
         let schema = Self.document
         try await File.Directory.temporary { dir async throws in
@@ -33,7 +34,7 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a document without events keeps to its schema`() async throws {
         let schema = Self.document
         try await File.Directory.temporary { dir async throws in
@@ -45,7 +46,7 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `each record of the structured reporter keeps to its schema`() async throws {
         let schema = Self.record
         try await File.Directory.temporary { dir async throws in

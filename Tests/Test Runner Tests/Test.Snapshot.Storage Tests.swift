@@ -1,4 +1,5 @@
 import File_System
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Test_Support
 import Testing
 
@@ -117,7 +118,7 @@ extension Test::Test.Snapshot.Storage.`Storage Tests`.`Edge Case` {
         #expect(path.portable == "/.snapshots/n.txt")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a reference is read as it was written, and is missing before`() throws {
         try File.Directory.temporary { directory in
             let path = directory.path / "a" / "b.txt"

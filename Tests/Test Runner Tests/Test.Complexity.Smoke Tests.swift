@@ -1,4 +1,5 @@
 import Cardinal
+import Standard_Library_Extensions_Test_Support
 import Test_Runner
 import Testing
 
@@ -58,7 +59,7 @@ extension `Test.Complexity Tests`.Smoke.Performance {
         #expect(result.evidence.exponent.value < 1.5)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `async linear scan is no worse than quadratic`() async {
         let scan = `Test.Complexity Tests`.Smoke.Scan(count: 30_000_000)
         defer { scan.report() }

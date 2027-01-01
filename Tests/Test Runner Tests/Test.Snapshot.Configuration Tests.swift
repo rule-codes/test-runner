@@ -1,4 +1,5 @@
 import Environment
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Dependency
 import Test_Runner_Test_Support
 import Testing
@@ -46,7 +47,7 @@ extension Test::Test.Snapshot.Configuration.`Configuration Tests`.`Edge Case` {
 }
 
 extension Test::Test.Snapshot.Configuration.`Configuration Tests`.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the configuration of a scope wins over the environment, which wins over the default`() async {
         await #expect(processExitsWith: .success) {
             try Environment.write("SWIFT_SNAPSHOT_RECORD", to: "never")

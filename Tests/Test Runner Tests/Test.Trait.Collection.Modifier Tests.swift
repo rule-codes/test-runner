@@ -1,10 +1,11 @@
+import Standard_Library_Extensions_Test_Support
 import Test_Runner_Apple_Testing_Bridge
 import Test_Runner_Dependency
 import Test_Runner_Test_Support
 import Testing
 
 extension Test::Test.Trait.Collection.Modifier {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Modifier Tests` {
         private struct Failure: Swift.Error {}
     }
