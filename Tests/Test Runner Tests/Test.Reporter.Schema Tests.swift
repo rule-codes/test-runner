@@ -97,7 +97,7 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
         let location = Source.Location(
             fileID: "Module/File.swift",
             line: Text.Line.Number(12),
-            column: Text.Line.Column(_unchecked: Cardinal(UInt(3)))
+            column: Text.Line.Column(3)
         )
         let expression = Test::Test.Expression(id: 1, code: "a == b", sourceLocation: location)
         let failing = Test::Test.Expectation(
@@ -186,6 +186,7 @@ extension `Test.Reporter.Schema Tests`.Test.Unit {
         case .dictionary(let value): .object(.init([.type(.one(.object)), .additionalProperties(schema(of: value))]))
         case .optional(let wrapped): .object(.init([.anyOf([schema(of: wrapped), .object(.init([.type(.one(.null))]))])]))
         case .choice(let values): .object(.init([.enum(values.map { .string($0) })]))
+        case .union(let shapes): .object(.init([.anyOf(shapes.map { schema(of: $0) })]))
         case .named(_, let named): schema(of: named)
         case .reference: .boolean(false)
 
