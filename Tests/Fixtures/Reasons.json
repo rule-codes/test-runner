@@ -1,42 +1,28 @@
 [
   {
-    "place": "Sources/Test Runner Inline Snapshot/Test.Snapshot.Inline.Rewriter.swift visit precondition",
-    "digest": "a455bae59664a874-9764167886b25729",
-    "claim": "safe",
-    "reason": "The count is `Int(clamping:)` of `entry.line.underlying`, a `UInt`, so it is 0 or more; `prefix(_:)` takes any count from 0 on, also one past the end.",
-    "writer": 10084
-  },
-  {
     "place": "Sources/Test Runner/SerialExecutor.swift unseen",
-    "digest": "a313b393d0c3cb87-d71bc1ff1337fcfc",
+    "digest": "a313b393d0c3cb87-e4ce5d748c837f29",
     "claim": "safe",
     "reason": "`Interceptor` hands over a job once, before it ran, and the closure answers `.taken`, so nobody else runs it. Enqueueing a job on the main actor's executor has no other condition.",
     "writer": 10084
   },
   {
     "place": "Sources/Test Runner/Test.Exclusion.Controller.swift release unseen",
-    "digest": "0d315a46b5c2ead7-9cbd8ca4cbfd2354",
+    "digest": "a6c49d546bfb96cf-1bb88bfec30d32cc",
     "claim": "safe",
     "reason": "A checked continuation traps when it is resumed twice. `exclusive` stores each one once, in `waiters`, and `release` takes it out with `removeFirst()` and stores the shorter list or none before it resumes it, all on this actor without an await between.",
     "writer": 10084
   },
   {
-    "place": "Sources/Test Runner/Test.Runner.swift execute unseen",
-    "digest": "fc7b205815786516-f9b282d6dc3f86d1",
-    "claim": "safe",
-    "reason": "`AsyncStream.makeStream(of:)` is called with its default policy, `.unbounded`; it only makes the stream and its continuation, and takes every element type.",
-    "writer": 10142
-  },
-  {
     "place": "Sources/Test Runner/Test.Runner.swift sum arithmetic",
-    "digest": "4e99e59542853766-18473c2143736952",
+    "digest": "4e99e59542853766-525e2190ae804f74",
     "claim": "safe",
     "reason": "The operands are the counts of `Counters`, and each is a sum of the ones that `walk` and `execute` make for one node of the plan in memory: `Counters(passed: 1, …)`, `Counters(passed: 0, failed: 1, …)` or `Counters(passed: 0, failed: 0, skipped: 1)`. Memory holds fewer nodes than `Int.max`.",
     "writer": 10142
   },
   {
     "place": "Sources/Test Runner/Test.Trait.Scope.Provider.timeLimit.swift _outcome unseen",
-    "digest": "31c2758f865b4d20-f846be5fecd8f16d",
+    "digest": "643315581d8ebfc2-db7c3b801b15eabb",
     "claim": "safe",
     "reason": "`_timeLimitScope` hands over only a limit below `.seconds(UInt32.max)`, which the clock can add to its time and express in seconds; a limit of zero or less ends the sleep at once.",
     "writer": 10084
@@ -85,28 +71,21 @@
   },
   {
     "place": "Sources/Test Runner/Swift.Duration.swift init conversion",
-    "digest": "977a3d5535ea4012-938964e160f858bd",
+    "digest": "81aa85c6b3cb8478-2d6ed798f11c6ae3",
     "claim": "safe",
     "reason": "The guard before it lets only a number through whose magnitude is below 9_000_000_000, which leaves out infinity and what is no number. A `Duration` holds more than 100_000_000_000_000_000_000 seconds.",
     "writer": 10142
   },
   {
-    "place": "Sources/Test Runner/Test.History.Record.Coder.swift parse conversion",
-    "digest": "78891052d58626b7-6e33b31c3be08ece",
-    "claim": "safe",
-    "reason": "`whole` is `output.0.rounded(.down)`, and `Int64(exactly: whole)` let only a finite one through, so the difference is from 0 to 1. `Swift.min` keeps its billionfold at 999_999_999 or less, which fits.",
-    "writer": 10142
-  },
-  {
     "place": "Sources/Test Runner/Test.History.Record.Coder.swift parse call",
-    "digest": "cf548383732f5bd5-6e33b31c3be08ece",
+    "digest": "88653fbbd2ed1d4d-b78b318aa5684220",
     "claim": "safe",
     "reason": "The initializer needs a fraction from 0 to 999_999_999. It is handed `Int32(Swift.min(…, 999_999_999))` of the difference between a number and `output.0.rounded(.down)`, which is never below 0; every `Int64` of seconds is taken.",
     "writer": 10142
   },
   {
     "place": "Sources/Test Runner/Test.Reporter.Record.swift text precondition",
-    "digest": "ea6ba2d416544847-2faa82ddad3de3e3",
+    "digest": "78180979f980da67-21692a4f71e722ca",
     "claim": "safe",
     "reason": "It is reached only when a coder throws, and the coders handed over are `Record.coder`, those of `Payload` in an `Envelope`, and `JSON.coder`. They are handed strings, booleans, integers, a choice of strings, a value from `JSON.parse(payload)`, and as only number with a fraction `elapsed?.in.seconds`, which is finite for every `Duration`.",
     "writer": 10142
