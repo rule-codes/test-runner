@@ -186,7 +186,7 @@ extension `Test.Reporter.JSON Tests`.Test.Unit {
 
     @Test(.hang)
     func `the structured reporter writes the exact record of each event and leaves out an event without its content`() async throws {
-        let location = Source.Location(fileID: "M/F.swift", line: 12, column: Text.Line.Column(_unchecked: Cardinal(UInt.max)))
+        let location = Source.Location(fileID: "M/F.swift", line: 12, column: Text.Line.Column(_unchecked: Cardinal.max))
         let expression = Test::Test.Expression(id: 1, code: "a", sourceLocation: location)
         let failure = Test::Test.Expectation.Failure(
             message: "m",

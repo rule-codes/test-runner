@@ -37,7 +37,7 @@ extension Test.History.Analysis {
 
         return Self(
             trend: trend,
-            records: Cardinal(UInt(records.count)),
+            records: Cardinal(counting: records),
             latest: latest,
             earliest: earliest,
             overallChange: overallChange
